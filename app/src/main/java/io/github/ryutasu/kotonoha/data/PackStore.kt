@@ -1,0 +1,250 @@
+package io.github.ryutasu.kotonoha.data
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.net.Uri
+import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.ryutasu.kotonoha.core.pack.PackCheck
+import io.github.ryutasu.kotonoha.core.pack.PackKind
+import io.github.ryutasu.kotonoha.core.pack.PackMeta
+import io.github.ryutasu.kotonoha.core.vocab.VocabExample
+import io.github.ryutasu.kotonoha.core.vocab.VocabRow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import java.io.File
+import java.io.InputStream
+import javax.inject.Inject
+import javax.inject.Singleton
+
+data class InstalledPack(val meta: PackMeta, val vocabCount: Int, val file: File)
+
+data class SourceInfo(val title: String, val author: String, val license: String, val attribution: String, val url: String?)
+
+/** A candidate study item: merge_key with its easiest level and suggested order. */
+data class Candidate(val mergeKey: String, val level: Int?, val sortKey: Double?, val fromPublic: Boolean)
+
+class PackImportException(message: String) : Exception(message)
+
+/**
+ * Installed content packs (read-only SQLite files in filesDir/packs, docs/content-pack.md).
+ * Packs are attached to one in-memory connection so all queries see public and personal packs together.
+ */
+@Singleton
+class PackStore @Inject constructor(@ApplicationContext private val context: Context) {
+    private val dir = File(context.filesDir, "packs").apply { mkdirs() }
+    private val lock = Any()
+    private var db: SQLiteDatabase? = null
+    private var attached: List<Pair<String, InstalledPack>> = emptyList()
+
+    private val _packs = MutableStateFlow<List<InstalledPack>>(emptyList())
+    val packs: StateFlow<List<InstalledPack>> = _packs
+
+    init { reopen() }
+
+    /** Validates [input] as a .kpack and installs it, replacing any pack with the same pack_id. */
+    suspend fun import(input: InputStream): PackMeta = withContext(Dispatchers.IO) {
+        val tmp = File(context.cacheDir, "import-${System.nanoTime()}.kpack")
+        try {
+            input.use { src -> tmp.outputStream().use { src.copyTo(it) } }
+            val meta = validate(tmp)
+            synchronized(lock) {
+                closeLocked()
+                val target = File(dir, "${meta.packId}.kpack")
+                if (!tmp.renameTo(target)) {
+                    tmp.copyTo(target, overwrite = true)
+                }
+                reopenLocked()
+            }
+            meta
+        } finally {
+            tmp.delete()
+        }
+    }
+
+    suspend fun importUri(uri: Uri): PackMeta =
+        import(context.contentResolver.openInputStream(uri) ?: throw PackImportException("無法開啟檔案"))
+
+    suspend fun delete(packId: String) = withContext(Dispatchers.IO) {
+        synchronized(lock) {
+            closeLocked()
+            File(dir, "$packId.kpack").delete()
+            reopenLocked()
+        }
+    }
+
+    private fun validate(file: File): PackMeta {
+        val pack = try {
+            SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY)
+        } catch (e: Exception) {
+            throw PackImportException("這不是內容包檔案（.kpack）")
+        }
+        pack.use { p ->
+            val meta = try {
+                p.rawQuery("SELECT key, value FROM pack_meta", null).use { c ->
+                    buildMap { while (c.moveToNext()) put(c.getString(0), c.getString(1)) }
+                }
+            } catch (e: Exception) {
+                throw PackImportException("這不是內容包檔案（缺少 pack_meta）")
+            }
+            val m = when (val r = PackMeta.check(meta, p.version)) {
+                is PackCheck.Ok -> r.meta
+                PackCheck.NeedsNewerApp -> throw PackImportException("此內容包需要較新版的言の葉，請更新 APP")
+                PackCheck.TooOld -> throw PackImportException("內容包太舊，請重新產生或下載")
+                is PackCheck.Invalid -> throw PackImportException("內容包格式錯誤：${r.reason}")
+            }
+            try {
+                p.rawQuery("SELECT COUNT(*) FROM vocab", null).use { it.moveToFirst() }
+                val notRedistributable = p.rawQuery("SELECT COUNT(*) FROM source WHERE redistributable = 0", null)
+                    .use { it.moveToFirst(); it.getInt(0) }
+                if (m.kind == PackKind.Public && notRedistributable > 0) {
+                    throw PackImportException("公開包不可含有僅限個人使用的來源")
+                }
+            } catch (e: PackImportException) {
+                throw e
+            } catch (e: Exception) {
+                throw PackImportException("內容包缺少必要的資料表")
+            }
+            return m
+        }
+    }
+
+    private fun reopen() = synchronized(lock) { reopenLocked() }
+
+    private fun closeLocked() {
+        db?.close()
+        db = null
+        attached = emptyList()
+    }
+
+    private fun reopenLocked() {
+        closeLocked()
+        val installed = dir.listFiles { f -> f.name.endsWith(".kpack") }.orEmpty().sortedBy { it.name }.mapNotNull { f ->
+            runCatching { readInstalled(f) }.getOrNull()
+        }
+        // SQLite allows 10 attached databases by default.
+        val usable = installed.take(10)
+        val conn = SQLiteDatabase.create(null)
+        attached = usable.mapIndexed { i, pack ->
+            conn.execSQL("ATTACH DATABASE ? AS p$i", arrayOf(pack.file.path))
+            "p$i" to pack
+        }
+        db = conn
+        _packs.value = usable
+    }
+
+    private fun readInstalled(f: File): InstalledPack =
+        SQLiteDatabase.openDatabase(f.path, null, SQLiteDatabase.OPEN_READONLY).use { p ->
+            val meta = p.rawQuery("SELECT key, value FROM pack_meta", null).use { c ->
+                buildMap { while (c.moveToNext()) put(c.getString(0), c.getString(1)) }
+            }
+            val m = (PackMeta.check(meta, p.version) as PackCheck.Ok).meta
+            val count = p.rawQuery("SELECT COUNT(*) FROM vocab", null).use { it.moveToFirst(); it.getInt(0) }
+            InstalledPack(m, count, f)
+        }
+
+    private fun <T> query(block: (SQLiteDatabase, List<Pair<String, InstalledPack>>) -> T): T =
+        synchronized(lock) { block(checkNotNull(db), attached) }
+
+    /** Every vocab merge_key whose easiest level is in [levels]; public-pack order first. */
+    suspend fun vocabCandidates(levels: Set<Int>): List<Candidate> = withContext(Dispatchers.IO) {
+        query { conn, packs ->
+            val byKey = HashMap<String, Candidate>()
+            for ((alias, pack) in packs) {
+                val isPublic = pack.meta.kind == PackKind.Public
+                conn.rawQuery("SELECT merge_key, level, sort_key FROM $alias.vocab", null).use { c ->
+                    while (c.moveToNext()) {
+                        val key = c.getString(0)
+                        val level = if (c.isNull(1)) null else c.getInt(1)
+                        val sort = if (c.isNull(2)) null else c.getDouble(2)
+                        val old = byKey[key]
+                        byKey[key] = if (old == null) {
+                            Candidate(key, level, sort, isPublic)
+                        } else {
+                            Candidate(
+                                key,
+                                listOfNotNull(old.level, level).maxOrNull(),
+                                if (old.fromPublic || !isPublic) old.sortKey ?: sort else sort ?: old.sortKey,
+                                old.fromPublic || isPublic,
+                            )
+                        }
+                    }
+                }
+            }
+            byKey.values
+                .filter { it.level in levels }
+                .sortedWith(
+                    compareByDescending<Candidate> { it.level }
+                        .thenBy { !it.fromPublic }
+                        .thenBy(nullsLast()) { it.sortKey }
+                        .thenBy { it.mergeKey },
+                )
+        }
+    }
+
+    /** All rows of every pack sharing [mergeKey], with their examples. */
+    suspend fun vocabRows(mergeKey: String): List<VocabRow> = withContext(Dispatchers.IO) {
+        query { conn, packs ->
+            packs.flatMap { (alias, pack) ->
+                val origin = if (hasColumn(conn, alias, "vocab", "origin")) "origin" else "NULL"
+                val rows = conn.rawQuery(
+                    "SELECT vocab_key, level, sort_key, headword, reading, pitch, pos, meaning_zh, tags, $origin " +
+                        "FROM $alias.vocab WHERE merge_key = ?",
+                    arrayOf(mergeKey),
+                ).use { c ->
+                    buildList {
+                        while (c.moveToNext()) {
+                            add(
+                                VocabRow(
+                                    packId = pack.meta.packId,
+                                    packTitle = pack.meta.title,
+                                    packKind = pack.meta.kind,
+                                    vocabKey = c.getString(0),
+                                    mergeKey = mergeKey,
+                                    level = if (c.isNull(1)) null else c.getInt(1),
+                                    sortKey = if (c.isNull(2)) null else c.getDouble(2),
+                                    headword = c.getString(3),
+                                    reading = c.getString(4),
+                                    pitch = c.getString(5),
+                                    pos = c.getString(6),
+                                    meaningZh = c.getString(7) ?: "",
+                                    tags = parseTags(c.getString(8)),
+                                    examples = emptyList(),
+                                    origin = c.getString(9),
+                                ),
+                            )
+                        }
+                    }
+                }
+                rows.map { r -> r.copy(examples = examples(conn, alias, r.vocabKey)) }
+            }
+        }
+    }
+
+    private fun hasColumn(conn: SQLiteDatabase, alias: String, table: String, column: String): Boolean =
+        conn.rawQuery("PRAGMA $alias.table_info($table)", null).use { c ->
+            generateSequence { if (c.moveToNext()) c.getString(1) else null }.any { it == column }
+        }
+
+    private fun examples(conn: SQLiteDatabase, alias: String, vocabKey: String): List<VocabExample> =
+        runCatching {
+            conn.rawQuery("SELECT kind, ja, ruby, zh FROM $alias.vocab_example WHERE vocab_key = ? ORDER BY ord", arrayOf(vocabKey)).use { c ->
+                buildList { while (c.moveToNext()) add(VocabExample(c.getString(0), c.getString(1), c.getString(2) ?: c.getString(1), c.getString(3))) }
+            }
+        }.getOrDefault(emptyList())
+
+    suspend fun sources(): List<SourceInfo> = withContext(Dispatchers.IO) {
+        query { conn, packs ->
+            packs.flatMap { (alias, _) ->
+                conn.rawQuery("SELECT title, author, license, attribution, url FROM $alias.source", null).use { c ->
+                    buildList { while (c.moveToNext()) add(SourceInfo(c.getString(0), c.getString(1), c.getString(2), c.getString(3), c.getString(4))) }
+                }
+            }.distinct()
+        }
+    }
+
+    private fun parseTags(json: String?): List<String> =
+        json?.let { runCatching { Json.decodeFromString<List<String>>(it) }.getOrNull() }.orEmpty()
+}

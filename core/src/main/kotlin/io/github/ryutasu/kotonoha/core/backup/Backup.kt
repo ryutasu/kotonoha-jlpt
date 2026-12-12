@@ -29,6 +29,7 @@ data class Backup(
             }
             require(b.format == FORMAT) { "不是言の葉備份檔" }
             require(b.version <= VERSION) { "備份檔來自較新版的言の葉，請先更新 APP" }
+            require(b.cards.all { it.state in 1..3 } && b.logs.all { it.rating in 1..4 }) { "備份檔內容損毀" }
             return b
         }
     }

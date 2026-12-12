@@ -19,6 +19,9 @@ class BackupTest {
     @Test(expected = IllegalArgumentException::class)
     fun rejectsNewerVersion() { Backup.decode(Backup.encode(sample).replace("\"version\":1", "\"version\":99")) }
 
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsCorruptState() { Backup.decode(Backup.encode(sample.copy(cards = listOf(sample.cards[0].copy(state = 9))))) }
+
     @Test fun ignoresUnknownFields() =
         assertEquals(sample, Backup.decode(Backup.encode(sample).replaceFirst("{", "{\"extra\":true,")))
 }

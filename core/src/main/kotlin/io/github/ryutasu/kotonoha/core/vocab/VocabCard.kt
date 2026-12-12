@@ -20,11 +20,14 @@ data class VocabRow(
     val meaningZh: String,
     val tags: List<String>,
     val examples: List<VocabExample>,
+    /** Loanword origin, e.g. "camera" (schema 1.1). */
+    val origin: String? = null,
 )
 
 data class Sense(
     val vocabKey: String,
     val pos: String?,
+    val origin: String?,
     val meanings: List<String>,
     val examples: List<VocabExample>,
 )
@@ -58,7 +61,7 @@ data class VocabCard(
                         senses = packRows
                             .sortedWith(compareBy(nullsLast()) { it.sortKey })
                             .map { r ->
-                                Sense(r.vocabKey, r.pos, r.meaningZh.split('；').map { it.trim() }.filter { it.isNotEmpty() }, r.examples)
+                                Sense(r.vocabKey, r.pos, r.origin, r.meaningZh.split('；').map { it.trim() }.filter { it.isNotEmpty() }, r.examples)
                             },
                     )
                 }
