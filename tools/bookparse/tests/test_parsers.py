@@ -99,3 +99,15 @@ def test_listening_script_block():
     (q,) = ichisatsu.parse_listening([(1, page)])
     assert (q["track"], q["stem"], q["options"], q["answer"]) == ("01-02", "男はこのあと何をしますか。", ["あ", "い", "う", "え"], 2)
     assert q["script"].endswith("男：例の会話。")
+
+
+def test_mock_script_headers_and_grouped_answers():
+    text = "\n".join(["問題1", "【例 01-01 正答 ③】", "例の会話。", "1 a", "2 b", "3 c",
+                      "【1番", "01-02 正答 ④】", "会話。", "何をしますか。", "1 あ", "2 い", "3 う", "4 え",
+                      "【2番 正答】", "会話二。", "どうしますか。", "1 か", "2 き", "3 く", "4 け"])
+    qs = ichisatsu.parse_mock_scripts([text], 1, {"1:1-2": 3})
+    assert [(q["no"], q["track"], q["answer"], q["stem"]) for q in qs] == [
+        (1, "01-02", 4, "何をしますか。"), (2, None, 3, "どうしますか。")]
+    page = "\n".join(["問題4", "1番", "音声 00-20", "男：文。", "女：1 あ", "2 い", "3 う",
+                      "2番", "音声 00-21", "女：文二。", "男：1 か", "2 き", "3 く", "正答 (1番) 3 (2番) 1"])
+    assert [(q["no"], q["answer"], q["options"][0]) for q in ichisatsu.parse_listening([(1, page)])] == [(1, 3, "あ"), (2, 1, "か")]

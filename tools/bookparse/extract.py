@@ -81,7 +81,7 @@ def attach_ruby(body, ruby):
 def page_text(page, ruby=False, ruby_max=RUBY_MAX_SIZE):
     """ruby=False drops furigana; ruby=True keeps it as {漢字|かな}."""
     small = [c for c in page.chars if c["size"] <= ruby_max]
-    edge = page.width - 22  # mock-exam side tabs ('1 回') live in the outer margin
+    edge = page.bbox[2] - 22  # mock-exam side tabs ('1 回') live in the outer margin
     page = page.filter(lambda o: o.get("object_type") != "char" or (o["size"] > ruby_max and o["x0"] < edge))
     if ruby:
         attach_ruby(page.chars, small)
@@ -94,6 +94,20 @@ def page_text(page, ruby=False, ruby_max=RUBY_MAX_SIZE):
 def extract(pdf_path, ruby=False):
     with pdfplumber.open(pdf_path) as pdf:
         return [page_text(p, ruby) for p in pdf.pages]
+
+
+def extract_columns(pdf_path, page_numbers):
+    """Two-column pages (mock-exam listening scripts): left column text, then right column text."""
+    out = {}
+    with pdfplumber.open(pdf_path) as pdf:
+        for n in page_numbers:
+            p = pdf.pages[n - 1]
+            body = [c for c in p.chars if c["size"] > RUBY_MAX_SIZE]
+            # gutter = the x near the middle crossed by the fewest characters
+            mid = min(range(int(p.width * 0.4), int(p.width * 0.6)),
+                      key=lambda x: (sum(c["x0"] < x < c["x1"] for c in body), abs(x - p.width / 2)))
+            out[n] = page_text(p.crop((0, 0, mid, p.height))) + "\n" + page_text(p.crop((mid, 0, p.width, p.height)))
+    return out
 
 
 if __name__ == "__main__":

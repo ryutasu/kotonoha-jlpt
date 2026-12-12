@@ -369,12 +369,31 @@ TRACK = re.compile(r"^\d{2}\s?-\s?\d{2}$")
 LISTEN_TYPE = {1: "課題理解", 2: "ポイント理解", 3: "概要理解", 4: "即時応答", 5: "統合理解"}
 
 
+GROUP_ANS = re.compile(r"[（(](\d+)番[）)]\s*(\d)")
+
+
+def listening_question(blk):
+    """Script block -> question dict, or None when it is not a 3/4-choice item with one answer."""
+    body, opts = list(blk["lines"]), []
+    while body and re.match(r"^(\S{1,3}：\s*)?[1-4]\s+\S", body[-1]):
+        opts.insert(0, re.sub(r"^(\S{1,3}：\s*)?[1-4]\s+", "", body.pop()))
+    if not blk.get("answer") or len(opts) < 3:
+        return None
+    if re.match(r"^\S{1,3}：\s*$", body[-1] if body else ""):
+        body.pop()  # speaker label left alone after its inline options ('男： 1 …')
+    question = body.pop() if body and blk["mondai"] in (1, 2, 3) and body[-1].endswith(("か。", "か", "か？")) else ""
+    return {"section": "listening", "mondai": blk["mondai"], "instruction": LISTEN_TYPE.get(blk["mondai"]),
+            "no": blk.get("ban") or 0, "stem": question, "options": opts, "answer": blk["answer"],
+            "page": blk["page"], "track": blk["track"], "script": "\n".join(body)}
+
+
 def parse_listening(pages):
     """Listening practice scripts: '音声' [track], script, question, options, '正答 N' (several per page).
 
+    即時応答 answers come grouped after the last item ('正答 (1番) 2 (2番) 1 …').
     The audio itself is not in the PDF; the track id lets the app link the user's own audio files later.
     """
-    qs, mondai, blocks = [], None, []
+    mondai, ban, blocks, open_blk = None, None, [], None
     for pno, text in pages:
         if "〇問題" in text:  # worked example pages, not questions
             continue
@@ -382,44 +401,84 @@ def parse_listening(pages):
         for i, l in enumerate(lines):
             m = re.match(r"^問題(\d)$", l)
             if m:
-                mondai = int(m.group(1))
+                mondai, open_blk = int(m.group(1)), None
+            m = re.fullmatch(r"(\d{1,2})番", l)
+            if m:
+                ban = int(m.group(1))
+                continue
             if l.startswith("音声"):
                 track = l[2:].strip().replace(" ", "")
                 for near in (lines[i - 1] if i else "", lines[i + 1] if i + 1 < len(lines) else ""):
                     if not track and TRACK.match(near):
                         track = near.replace(" ", "")
-                blocks.append({"mondai": mondai, "track": track or None, "page": pno, "lines": []})
-            elif blocks and blocks[-1]["lines"] is not None:
-                if TRACK.match(l) or re.fullmatch(r"\d{1,2}番", l) or l == "ばん":
-                    continue
-                if l.startswith("正答"):
+                open_blk = {"mondai": mondai, "ban": ban, "track": track or None, "page": pno, "lines": []}
+                blocks.append(open_blk)
+                continue
+            if l.startswith("正答") or GROUP_ANS.match(l):
+                pairs = GROUP_ANS.findall(l)
+                if pairs:
+                    for n, a in pairs:
+                        for blk in blocks:
+                            if blk["mondai"] == mondai and blk["ban"] == int(n) and not blk.get("answer"):
+                                blk["answer"] = int(a)
+                else:
                     a = re.fullmatch(r"正答\s*(\d)", l)
-                    blocks[-1]["answer"] = int(a.group(1)) if a else None
-                    blocks[-1]["lines"] = blocks[-1]["lines"]  # block closed below
-                    blocks.append({"closed": True, "lines": None})
-                    continue
-                blocks[-1]["lines"].append(l)
+                    if open_blk and a:
+                        open_blk["answer"] = int(a.group(1))
+                open_blk = None
+                continue
+            if open_blk is not None and not TRACK.match(l) and l != "ばん":
+                open_blk["lines"].append(l)
+    return [q for q in map(listening_question, blocks) if q]
+
+
+SCRIPT_HEAD = re.compile(r"【\s*(例|\d{1,2}\s*番)([^正】]*)正\s*答\s*([①-⑳])?\s*】")
+
+
+def parse_mock_scripts(pdf_pages, exam, key=None):
+    """Mock-exam listening scripts: two columns per page, items headed '【3番 01-04 正答 ②】'."""
+    text = "\n".join(pdf_pages)
+    text = re.sub(r"【([^】]*?)\n([^】]*?)】", r"【\1 \2】", text)  # headers wrapped over two lines
+    mondai, blocks, cur, key = None, [], None, key or {}
+    for l in clean_lines(text):
+        m = re.match(r"^問題\s*([1-5１-５])$", l)
+        if m:
+            mondai = int(unicodedata.normalize("NFKC", m.group(1))); cur = None
+            continue
+        h = SCRIPT_HEAD.search(l)
+        if h:
+            ban = re.sub(r"\D", "", h.group(1))
+            t = re.search(r"(\d{2})\s*-\s*(\d{2})", re.sub(r"[［］]", "", h.group(2)))
+            cur = None if h.group(1) == "例" else {
+                "mondai": mondai, "ban": int(ban), "page": None, "lines": [],
+                "track": f"{t.group(1)}-{t.group(2)}" if t else None,
+                "answer": CIRCLED[h.group(3)] if h.group(3) else key.get(f"{exam}:{mondai}-{ban}")}
+            if cur:
+                blocks.append(cur)
+            continue
+        if cur is not None and not l.startswith(("模擬試験", "聴解スクリプト")):
+            cur["lines"].append(l)
+    out = []
     for blk in blocks:
-        if blk.get("closed") or not blk.get("answer"):
-            continue
-        body, opts = list(blk["lines"]), []
-        while body and re.match(r"^(\S{1,3}：)?[1-4]\s+\S", body[-1]):
-            opts.insert(0, re.sub(r"^(\S{1,3}：)?[1-4]\s+", "", body.pop()))
-        if len(opts) < 3:
-            continue
-        question = body.pop() if body and blk["mondai"] in (1, 2, 3) and body[-1].endswith(("か。", "か")) else ""
-        qs.append({"section": "listening", "mondai": blk["mondai"], "instruction": LISTEN_TYPE.get(blk["mondai"]),
-                   "no": len(qs) + 1, "stem": question, "options": opts, "answer": blk["answer"],
-                   "page": blk["page"], "track": blk["track"], "script": "\n".join(body)})
-    return qs
+        q = listening_question(blk)
+        if q:
+            q.update(exam=exam, page=None)
+            out.append(q)
+    return out
 
 
 def norm(s):
     return re.sub(r"[\s【】]", "", s)
 
 
-def parse_book(pages, ruby_pages=None):
-    """pages: furigana-free text; ruby_pages: same pages with {漢字|かな} (needed for N1 word lists)."""
+def script_pages(pages):
+    """Page numbers of the mock-exam listening scripts (they need column-wise text)."""
+    return [i + 1 for i, k in enumerate(classify(pages)) if isinstance(k, tuple) and k[0] == "mock_script"]
+
+
+def parse_book(pages, ruby_pages=None, column_pages=None):
+    """pages: furigana-free text; ruby_pages: same pages with {漢字|かな} (needed for N1 word lists);
+    column_pages: {page_no: text read column by column} for script_pages()."""
     kinds = classify(pages)
     ruby_pages = ruby_pages or pages
     pick = lambda k: [(i + 1, t) for i, t in enumerate(pages) if kinds[i] == k]
@@ -459,9 +518,16 @@ def parse_book(pages, ruby_pages=None):
             q["exam"] = exam
         mq += [q for q in qs if q["answer"]]
         mp += ps
+    out["mock_listening_key"] = {f"{e}:{m}-{n}": a for e, k in keys.items() for (m, n), a in k["listen"].items()}
     lq = parse_listening(pick("listening"))
+    by_exam = {}
+    for n, t in sorted((column_pages or {}).items()):
+        m = re.search(r"第\s*(\d)\s*回", pages[n - 1][:300])
+        exam = int(m.group(1)) if m else (max(by_exam) if by_exam else 1)
+        by_exam.setdefault(exam, []).append(t)
+    for exam, texts in by_exam.items():
+        lq += parse_mock_scripts(texts, exam, out["mock_listening_key"])
     out["questions"] = vq + gq + rq + mq + lq
     out["passages"] = vp + gp + rp + mp
     out["unanswered_reading"] = [(q["page"], q["stem"][:30]) for q in unanswered]
-    out["mock_listening_key"] = {f"{e}:{m}-{n}": a for e, k in keys.items() for (m, n), a in k["listen"].items()}
     return out

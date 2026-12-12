@@ -93,7 +93,12 @@ def add_ichisatsu(db, data, sid, level):
     questions, keys = [], set()
     for q in data["questions"]:
         exam = q.get("exam")
-        key = f"{sid}:q:" + (f"mock{exam}:{q['no']}" if exam else f"{q['section']}:p{q['page']}:{q['mondai']}-{q['no']}")
+        if exam and q["section"] == "listening":
+            key = f"{sid}:q:mock{exam}:listening{q['mondai']}-{q['no']}"
+        elif exam:
+            key = f"{sid}:q:mock{exam}:{q['no']}"
+        else:
+            key = f"{sid}:q:{q['section']}:p{q['page']}:{q['mondai']}-{q['no']}"
         if key in keys:
             continue
         keys.add(key)
@@ -106,7 +111,8 @@ def add_ichisatsu(db, data, sid, level):
         subtype = (q["instruction"] if section == "listening" else
                    subtype_of({**q, "section": "vocabulary" if section == "vocab" else section})
                    if section in ("vocab", "grammar") else None)
-        ref = f"模擬試験第{exam}回 問{q['no']}" if exam else (f"音声 {q['track']}" if q.get("track") else f"p.{q['page']}")
+        ref = (f"模擬試験第{exam}回 聴解 問題{q['mondai']} {q['no']}番" if exam and section == "listening" else
+               f"模擬試験第{exam}回 問{q['no']}") if exam else (f"音声 {q['track']}" if q.get("track") else f"p.{q['page']}")
         questions.append(dict(question_key=key, source_id=sid, level=level, section=section, subtype=subtype,
                               exam_ref=ref, passage_key=passage_key, ord=q["no"], stem=u(q["stem"]),
                               choices=json.dumps([strip_marks(c) for c in q["options"]], ensure_ascii=False),
@@ -150,8 +156,12 @@ def main():
             print("略過（找不到檔案）：", pdf); continue
         else:
             print("解析中：", fname, flush=True)
-            data = (ichisatsu.parse_book(extract.extract(pdf), extract.extract(pdf, ruby=True))
-                    if kind == "ichisatsu" else oishii.parse(pdf))
+            if kind == "ichisatsu":
+                pages = extract.extract(pdf)
+                data = ichisatsu.parse_book(pages, extract.extract(pdf, ruby=True),
+                                            extract.extract_columns(pdf, ichisatsu.script_pages(pages)))
+            else:
+                data = oishii.parse(pdf)
         (out / "intermediate" / f"{sid}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         parsed.append((sid, title, level, kind, data))
         report[sid] = {k: len(v) for k, v in data.items()} if isinstance(data, dict) else {"kanji": len(data)}
