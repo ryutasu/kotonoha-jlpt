@@ -145,6 +145,15 @@ jobs:
             adb exec-out run-as io.github.ryutasu.kotonoha tar -c -C files screens | tar -x -C . || true
             test ! -f smoke-failed
 
+      - name: Print screenshots for reviewers who cannot download artifacts
+        if: always()
+        run: |
+          ls -la screens/screens || exit 0
+          for f in screens/screens/*.png; do
+            if command -v convert > /dev/null; then convert "$f" -resize 540x "$f"; fi
+            echo "SCREENSHOT-BEGIN $(basename "$f")"; base64 -w0 "$f"; echo; echo "SCREENSHOT-END"
+          done
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
