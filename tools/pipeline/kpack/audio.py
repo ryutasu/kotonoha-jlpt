@@ -1,5 +1,6 @@
 """VOICEVOX synthesis of vocab words and example sentences (needs voicevox_core + ffmpeg; CI only)."""
 import dataclasses
+import hashlib
 import json
 import random
 import sqlite3
@@ -7,9 +8,22 @@ import subprocess
 import time
 from pathlib import Path
 
-from . import voice
+from . import build, pack, voice
 
 VOICE_NAME, STYLE_NAME = "四国めたん", "ノーマル"
+SOURCE = dict(
+    source_id="voicevox-shikoku-metan",
+    title="VOICEVOX:四国めたん（語音合成）",
+    author="VOICEVOX（Hiroshiba Kazuyuki）；四国めたん（東北ずん子・ずんだもんプロジェクト）",
+    url="https://voicevox.hiroshiba.jp/product/shikoku_metan/",
+    version=None,
+    license="LicenseRef-VOICEVOX-Shikoku-Metan",  # SPDX LicenseRef allows ASCII only
+    license_url="https://zunko.jp/con_ongen_kiyaku.html",
+    attribution=("VOICEVOX:四国めたん。音檔以 VOICEVOX（https://voicevox.hiroshiba.jp/）的「四国めたん」合成，"
+                 "依 VOICEVOX 與四国めたん音源利用規約使用：https://zunko.jp/con_ongen_kiyaku.html 。"
+                 "朗讀的單字與例句文字來自言の葉公開內容包，授權見同表的文字來源。"),
+    redistributable=1,
+)
 PITCH_OVERRIDE_DEMO = ["せっかく", "大体", "繰り返し", "あまり", "たった"]
 
 
@@ -132,3 +146,102 @@ def _index(clips: list[Clip], stats: dict) -> str:
                      f"{','.join(map(str, c.final_accents))} | {c.seconds:.1f} |")
     lines.append("\n署名：VOICEVOX:四国めたん")
     return "\n".join(lines) + "\n"
+
+
+def targets(pack_path: Path, kind: str, level: int) -> list[tuple[str, tuple]]:
+    """(media_key, Voicevox.word/sentence args) for one level. media_key = "<table>:<row key>" (docs §4.7)."""
+    db = sqlite3.connect(pack_path)
+    if kind == "words":
+        rows = db.execute("SELECT vocab_key, headword, reading, pitch FROM vocab WHERE level=? ORDER BY vocab_key",
+                          (level,)).fetchall()
+        table = "vocab"
+    else:
+        rows = db.execute("SELECT e.vocab_key || '#' || e.ord, e.ja, e.ruby FROM vocab_example e JOIN vocab v "
+                          "USING (vocab_key) WHERE v.level=? AND e.kind='example' ORDER BY v.vocab_key, e.ord",
+                          (level,)).fetchall()
+        table = "vocab_example"
+    db.close()
+    return [(f"{table}:{r[0]}", tuple(r)) for r in rows]
+
+
+def _stem(out: Path, media_key: str, args: tuple) -> Path:
+    """File name from the key and its text: a changed word or sentence gets a new clip, an unchanged one is reused."""
+    return out / hashlib.sha1(json.dumps([media_key, *args], ensure_ascii=False).encode()).hexdigest()[:20]
+
+
+def synthesize(items, make_voice, out: Path, encode=to_opus) -> dict:
+    """Synthesize every item not already in out (resumable). Failures go to out/failures.json and are retried next run."""
+    out.mkdir(parents=True, exist_ok=True)
+    vv, failures, done, skipped, t0 = None, [], 0, 0, time.perf_counter()
+    for media_key, args in items:
+        stem = _stem(out, media_key, args)
+        if stem.with_suffix(".json").exists():  # written last: the clip is complete
+            skipped += 1
+            continue
+        vv = vv or make_voice()
+        try:
+            clip, wav = (vv.word if media_key.startswith("vocab:") else vv.sentence)(*args)
+            clip.seconds = encode(wav, stem.with_suffix(".opus"))
+        except Exception as e:  # one bad clip must not stop hours of work
+            failures.append(dict(media_key=media_key, text=args[1], error=repr(e)))
+            continue
+        stem.with_suffix(".json").write_text(json.dumps(dict(media_key=media_key, **dataclasses.asdict(clip)),
+                                                        ensure_ascii=False), encoding="utf-8")
+        done += 1
+    (out / "failures.json").write_text(json.dumps(failures, ensure_ascii=False, indent=1), encoding="utf-8")
+    return dict(done=done, skipped=skipped, failed=len(failures), seconds=round(time.perf_counter() - t0))
+
+
+def assemble(base_pack: Path, kind: str, level_dirs: list[tuple[int, Path]], out: Path, version: str,
+             build_id: str | None = None, voice_version: str | None = None) -> str:
+    """Write one audio pack (media rows only) from synthesized clips; return its Markdown report."""
+    db = sqlite3.connect(base_pack)
+    base_version, = db.execute("SELECT value FROM pack_meta WHERE key='pack_version'").fetchone()
+    cur = db.execute("SELECT * FROM source WHERE source_id IN (SELECT source_id FROM vocab)")  # the spoken text
+    text_sources = [dict(zip([c[0] for c in cur.description], row)) for row in cur]
+    db.close()
+    levels = "".join(f"n{lv}" for lv, _ in level_dirs)
+    pack_id = "kotonoha-audio-words" if kind == "words" else f"kotonoha-audio-examples-{levels}"
+    title = f"言の葉 音檔包：{'單字' if kind == 'words' else '例句 ' + levels.upper()}（VOICEVOX:四国めたん）"
+    clips, missing = [], []
+    with pack.create(out, pack_id=pack_id, pack_version=version, kind="public", title=title,
+                     sources=[dict(SOURCE, version=voice_version), *text_sources], build=build_id) as w:
+        w.execute("INSERT INTO pack_meta VALUES ('base_pack_version', ?)", (base_version,))
+        for level, d in level_dirs:
+            failed = {f["media_key"]: f["error"] for f in _load(d / "failures.json", [])}
+            for media_key, args in targets(base_pack, kind, level):
+                stem = _stem(d, media_key, args)
+                if not stem.with_suffix(".json").exists():
+                    missing.append((media_key, args[1], failed.get(media_key, "沒有生成（job 中斷或逾時）")))
+                    continue
+                clips.append(_load(stem.with_suffix(".json"), None))
+                pack.insert(w, "media", [dict(media_key=media_key, source_id=SOURCE["source_id"], mime="audio/ogg",
+                                              data=stem.with_suffix(".opus").read_bytes())])
+    lines = [f"# {title} {version}\n", f"- 對應公開內容包 {base_version}",
+             f"- 音檔 {len(clips):,} 段，共 {sum(c['seconds'] for c in clips) / 3600:.1f} 小時，"
+             f"{out.stat().st_size / 1e6:.1f} MB；缺 {len(missing):,} 段"]
+    errors = pack.validate(out)
+    lines.append(f"- 驗證：{'通過' if not errors else '失敗'}")
+    lines += [f"  - {e}" for e in errors]
+    lines += _table("缺少的音檔（下次執行會重試）", ["key", "文字", "原因"], missing)
+    lines += _table("engine-fallback：我們的讀音無法解析，改用引擎讀音（請人工確認）", ["key", "文字", "資料讀音", "引擎讀音"],
+                    [(c["media_key"], c["text"], c["reading"], c["engine_reading"])
+                     for c in clips if c["reading_source"] == "engine-fallback"])
+    lines += _table("data：引擎讀錯，已改用資料讀音（可抽聽）", ["key", "文字", "資料讀音", "引擎讀音"],
+                    [(c["media_key"], c["text"], c["reading"], c["engine_reading"])
+                     for c in clips if c["reading_source"] == "data"])
+    lines.append("\n署名：VOICEVOX:四国めたん")
+    (out.parent / f"{pack_id}-LICENSES.md").write_text(
+        build._licenses([dict(SOURCE, version=voice_version), *text_sources]), encoding="utf-8")
+    return "\n".join(lines) + "\n"
+
+
+def _load(path: Path, default):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+
+
+def _table(title: str, head: list[str], rows: list) -> list[str]:
+    if not rows:
+        return [f"\n## {title}\n", "無。"]
+    return ([f"\n## {title}（{len(rows):,}）\n", "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+            + ["| " + " | ".join(str(x).replace("|", "\\|") for x in r) + " |" for r in rows])

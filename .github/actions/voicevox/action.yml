@@ -1,0 +1,23 @@
+name: Install VOICEVOX CORE
+description: VOICEVOX CORE (CPU) Python wheel, ffmpeg and voice model 0.vvm (四国めたん) into tools/pipeline/voicevox
+inputs:
+  version:
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: tools/pipeline
+      env:
+        VV: ${{ inputs.version }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        command -v ffmpeg || sudo apt-get install -y ffmpeg
+        gh release download "$VV" -R VOICEVOX/voicevox_core -p download-linux-x64 -O download
+        chmod +x download
+        # the downloader asks to accept the voice model terms (reviewed: docs/content-pack.md, audio pack)
+        echo y | ./download -o voicevox --exclude c-api --models-pattern 0.vvm
+        wheel=$(gh release view "$VV" -R VOICEVOX/voicevox_core --json assets -q '.assets[].name' \
+          | grep -E '^voicevox_core-.*x86_64\.whl$' | grep -iv cuda | grep -E 'linux' | head -1)
+        gh release download "$VV" -R VOICEVOX/voicevox_core -p "$wheel"
+        pip install "$wheel"

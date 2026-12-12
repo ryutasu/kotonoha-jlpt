@@ -20,3 +20,8 @@ tag = "r20260714"
 mirror_repo = "scriptin/jmdict-simplified"
 mirror_tag = "3.6.2+20261208010459"
 url = "https://www.edrdg.org/kanjidic/kanjidic2.xml.gz"
+
+[audio]
+# Audio packs (VOICEVOX:四国めたん): tag audio-v<version>, spoken from the public pack below.
+version = "1.0.0"
+base_pack = "1.1.0"

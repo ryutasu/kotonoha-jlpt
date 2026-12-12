@@ -30,7 +30,7 @@
 
 不用 `releases/latest`：之後 APK 也發在同一倉庫的 Releases，latest 會被 APK 搶走。
 
-**版本號**：`pack_version` 用語意化版本 `MAJOR.MINOR.PATCH`。MAJOR＝`schema_version`；MINOR＝新增內容或來源；PATCH＝修正。公開包的版本號寫在 `tools/pipeline/sources.toml` 的 `[pack].version`，CI 只在該版本還沒有 Release 時發佈，變更摘要取自 `tools/pipeline/CHANGELOG.md`。之後的音檔包用同一規則，標籤為 `audio-vX.Y.Z`。
+**版本號**：`pack_version` 用語意化版本 `MAJOR.MINOR.PATCH`。MAJOR＝`schema_version`；MINOR＝新增內容或來源；PATCH＝修正。公開包的版本號寫在 `tools/pipeline/sources.toml` 的 `[pack].version`，CI 只在該版本還沒有 Release 時發佈，變更摘要取自 `tools/pipeline/CHANGELOG.md`。音檔包用同一規則，版本寫在 `[audio].version`，標籤為 `audio-vX.Y.Z`（格式見 §4.7.1）。
 
 ## 3. 文字標記
 
@@ -152,6 +152,19 @@ APP 可直接用 Android `PathParser` 繪出並做筆順動畫。
 ### 4.7 `media` 多媒體（個人包用；公開包 v1 為空表）
 
 `media_key TEXT PK, source_id TEXT, mime TEXT, data BLOB`。音檔建議 `audio/mpeg` 或 `audio/ogg`。
+
+#### 4.7.1 音檔包
+
+音檔包是只放 `media` 的 .kpack（`kind=public`），和公開包分開下載：
+
+| 檔名 | 內容 |
+|---|---|
+| `kotonoha-audio-words.kpack` | 全部單字（N5–N1） |
+| `kotonoha-audio-examples-n5.kpack` … `-n1.kpack` | 各級例句（`vocab_example.kind='example'`） |
+
+- 音訊：Ogg Opus 單聲道 24 kbps，`mime='audio/ogg'`；聲音為 VOICEVOX:四国めたん，APP 須在授權頁顯示署名「VOICEVOX:四国めたん」。
+- `media_key` 直接指向公開包的資料列：`vocab:<vocab_key>`、`vocab_example:<vocab_key>#<ord>`。公開包的 `audio_media_key` 維持 NULL，APP 依這個規則到已安裝的音檔包找，找不到就用 TTS。
+- `pack_meta.base_pack_version`：朗讀所依據的公開包版本。公開包更新後，只有文字改了的段落需要重新生成。
 
 ### 4.8 預留表（v1 先定案，公開包 v1 為空表；個人包、之後的文法與模考使用）
 
