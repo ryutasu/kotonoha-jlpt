@@ -156,7 +156,7 @@ fun SettingsScreen(onOpenAbout: () -> Unit, vm: SettingsViewModel = hiltViewMode
             if (hasAudio) {
                 Text("已安裝音檔包：有錄音的單字與例句會播放錄音（VOICEVOX:四国めたん），其餘使用手機內建語音。", fontSize = 13.sp, color = Kc.Muted)
             }
-            Text(
+            if (!(hasAudio && tts == TtsStatus.Ready)) Text(
                 when (tts) {
                     TtsStatus.Ready -> "使用手機內建的日語語音。"
                     TtsStatus.MissingJapanese -> "手機還沒有日語語音，請到系統設定的「文字轉語音」安裝日文。"

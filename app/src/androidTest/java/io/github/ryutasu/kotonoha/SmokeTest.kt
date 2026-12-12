@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -124,7 +125,7 @@ class SmokeTest {
             compose.waitUntilAtLeastOneExists(hasText("備份"), 5_000)
             shot("6-settings")
 
-            compose.onNodeWithText("關於與授權").performClick()
+            compose.onNodeWithText("關於與授權").performScrollTo().performClick()
             compose.waitUntilAtLeastOneExists(hasText("VOICEVOX:四国めたん（語音合成）"), 5_000)
             shot("7-about")
         }
