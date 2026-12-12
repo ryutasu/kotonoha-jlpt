@@ -68,7 +68,7 @@ class PackStoreTest {
     @Test
     fun rejectsBadPacks() = runTest {
         val store = PackStore(context)
-        fun expectReject(f: File, contains: String) = runTest {
+        suspend fun expectReject(f: File, contains: String) {
             try {
                 store.import(f.inputStream())
                 fail("should reject")
