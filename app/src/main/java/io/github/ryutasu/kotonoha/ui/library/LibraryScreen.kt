@@ -45,7 +45,6 @@ import io.github.ryutasu.kotonoha.data.InstalledPack
 import io.github.ryutasu.kotonoha.data.PackDownloader
 import io.github.ryutasu.kotonoha.data.PackImportException
 import io.github.ryutasu.kotonoha.data.PackStore
-import io.github.ryutasu.kotonoha.data.SourceInfo
 import io.github.ryutasu.kotonoha.ui.theme.Kc
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -59,13 +58,6 @@ class LibraryViewModel @Inject constructor(private val store: PackStore, private
     val packs: StateFlow<List<InstalledPack>> = store.packs
     private val _status = MutableStateFlow(LibraryStatus())
     val status: StateFlow<LibraryStatus> = _status
-    private val _sources = MutableStateFlow<List<SourceInfo>>(emptyList())
-    val sources: StateFlow<List<SourceInfo>> = _sources
-
-    init { refreshSources() }
-
-    private fun refreshSources() = viewModelScope.launch { _sources.value = runCatching { store.sources() }.getOrDefault(emptyList()) }
-
     private fun run(block: suspend () -> String) {
         if (_status.value.busy) return
         _status.value = LibraryStatus(busy = true)
@@ -80,7 +72,6 @@ class LibraryViewModel @Inject constructor(private val store: PackStore, private
                 "發生錯誤：${e.message}"
             }
             _status.value = LibraryStatus(message = msg)
-            refreshSources()
         }
     }
 
@@ -99,10 +90,9 @@ class LibraryViewModel @Inject constructor(private val store: PackStore, private
 }
 
 @Composable
-fun LibraryScreen(vm: LibraryViewModel = hiltViewModel()) {
+fun LibraryScreen(onOpenAbout: () -> Unit, vm: LibraryViewModel = hiltViewModel()) {
     val packs by vm.packs.collectAsStateWithLifecycle()
     val status by vm.status.collectAsStateWithLifecycle()
-    val sources by vm.sources.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf<InstalledPack?>(null) }
     // Most file pickers don't know the .kpack type, so accept any file and validate on import.
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::import) }
@@ -144,14 +134,8 @@ fun LibraryScreen(vm: LibraryViewModel = hiltViewModel()) {
         }
         packs.forEach { pack -> PackRow(pack, onDelete = { confirmDelete = pack }) }
 
-        if (sources.isNotEmpty()) {
-            Text("資料來源與授權", fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp).semantics { heading() })
-            sources.forEach { src ->
-                Column {
-                    Text("${src.title}（${src.license}）", fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                    Text(src.attribution, fontSize = 13.sp, color = Kc.Muted)
-                }
-            }
+        if (packs.isNotEmpty()) {
+            TextButton(onClick = onOpenAbout) { Text("資料來源與授權 ›", color = Kc.Leaf) }
         }
     }
 
@@ -176,7 +160,8 @@ private fun PackRow(pack: InstalledPack, onDelete: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(pack.meta.title, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             val kind = if (pack.meta.kind == PackKind.Public) "公開包" else "個人包"
-            Text("$kind，${pack.vocabCount} 個單字，版本 ${pack.meta.packVersion}", fontSize = 12.sp, color = Kc.Muted)
+            val size = if (pack.vocabCount == 0 && pack.mediaCount > 0) "音檔 ${pack.mediaCount} 段" else "${pack.vocabCount} 個單字"
+            Text("$kind，$size，版本 ${pack.meta.packVersion}", fontSize = 12.sp, color = Kc.Muted)
         }
         TextButton(onClick = onDelete) { Text("移除", color = Kc.Forget) }
     }

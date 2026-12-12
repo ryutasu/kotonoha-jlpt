@@ -3,10 +3,8 @@
 package io.github.ryutasu.kotonoha.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -16,7 +14,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.ryutasu.kotonoha.core.pack.Ruby
 import io.github.ryutasu.kotonoha.ui.theme.Kc
@@ -29,7 +26,8 @@ fun RubyText(markup: String, modifier: Modifier = Modifier, fontSize: TextUnit =
     val plain = remember(markup) { Ruby.strip(markup) }
     FlowRow(
         modifier = modifier.clearAndSetSemantics { contentDescription = plain },
-        verticalArrangement = Arrangement.Bottom,
+        // Every item ends with base text of the same size, so bottom-aligning puts them on one baseline.
+        itemVerticalAlignment = Alignment.Bottom,
     ) {
         for (seg in segments) {
             val mark = if (seg.bold) Modifier.background(Kc.Highlight) else Modifier
@@ -43,7 +41,7 @@ fun RubyText(markup: String, modifier: Modifier = Modifier, fontSize: TextUnit =
                 for (ch in seg.text) {
                     Text(
                         ch.toString(),
-                        modifier = mark.padding(top = 0.dp),
+                        modifier = mark,
                         fontFamily = SerifJp,
                         fontSize = fontSize,
                         fontWeight = if (seg.bold) FontWeight.Bold else null,

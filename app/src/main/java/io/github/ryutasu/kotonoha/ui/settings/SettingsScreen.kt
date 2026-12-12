@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,7 +36,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +51,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.ryutasu.kotonoha.BuildConfig
+import io.github.ryutasu.kotonoha.data.PackStore
 import io.github.ryutasu.kotonoha.data.Settings
 import io.github.ryutasu.kotonoha.data.SettingsRepository
 import io.github.ryutasu.kotonoha.data.StudyRepository
@@ -58,6 +62,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -70,9 +75,12 @@ class SettingsViewModel @Inject constructor(
     private val repo: SettingsRepository,
     private val study: StudyRepository,
     tts: JapaneseTts,
+    packs: PackStore,
 ) : ViewModel() {
     val settings: StateFlow<Settings> = repo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, Settings())
     val ttsStatus: StateFlow<TtsStatus> = tts.status
+    val hasAudioPack: StateFlow<Boolean> =
+        packs.packs.map { list -> list.any { it.mediaCount > 0 } }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message
 
@@ -101,9 +109,10 @@ class SettingsViewModel @Inject constructor(
 }
 
 @Composable
-fun SettingsScreen(vm: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(onOpenAbout: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val tts by vm.ttsStatus.collectAsStateWithLifecycle()
+    val hasAudio by vm.hasAudioPack.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
     var confirmRestore by remember { mutableStateOf<Uri?>(null) }
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { it?.let(vm::export) }
@@ -144,7 +153,10 @@ fun SettingsScreen(vm: SettingsViewModel = hiltViewModel()) {
                     colors = SwitchDefaults.colors(checkedTrackColor = Kc.Leaf),
                 )
             }
-            Text(
+            if (hasAudio) {
+                Text("已安裝音檔包：有錄音的單字與例句會播放錄音（VOICEVOX:四国めたん），其餘使用手機內建語音。", fontSize = 13.sp, color = Kc.Muted)
+            }
+            if (!(hasAudio && tts == TtsStatus.Ready)) Text(
                 when (tts) {
                     TtsStatus.Ready -> "使用手機內建的日語語音。"
                     TtsStatus.MissingJapanese -> "手機還沒有日語語音，請到系統設定的「文字轉語音」安裝日文。"
@@ -175,7 +187,14 @@ fun SettingsScreen(vm: SettingsViewModel = hiltViewModel()) {
             }
         }
 
-        Text("言の葉 ${BuildConfig.VERSION_NAME}　開源於 github.com/ryutasu/kotonoha-jlpt", fontSize = 12.sp, color = Kc.Muted)
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onOpenAbout)
+                .heightIn(min = 48.dp).padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("關於與授權", fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            Text("言の葉 ${BuildConfig.VERSION_NAME}　›", fontSize = 13.sp, color = Kc.Muted)
+        }
     }
 
     confirmRestore?.let { uri ->

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -59,6 +60,31 @@ class SmokeTest {
             db.execSQL("INSERT INTO vocab_example VALUES ('v1', 1, 'example', '明日の天気はどうですか', '{明日|あした}の<b>{天気|てんき}</b>はどうですか', '明天天氣如何？', 's', NULL)")
             db.execSQL("INSERT INTO vocab_example VALUES ('v1', 2, 'related', '晴れ', '{晴|は}れ', NULL, 's', NULL)")
         }
+        // An audio pack whose clip is not playable: the speaker button must fall back to TTS without crashing.
+        SQLiteDatabase.openOrCreateDatabase(File(packs, "kotonoha-audio-words.kpack"), null).use { db ->
+            db.version = 1
+            db.execSQL("CREATE TABLE pack_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            mapOf(
+                "format" to "kotonoha-pack", "schema_version" to "1", "schema_minor" to "1", "pack_id" to "kotonoha-audio-words",
+                "pack_version" to "1.0.0", "kind" to "public", "title" to "言の葉 音檔包：單字（VOICEVOX:四国めたん）",
+                "created_at" to "2026-12-12T00:00:00Z", "generator" to "smoke-test",
+            ).forEach { (k, v) -> db.execSQL("INSERT INTO pack_meta VALUES (?, ?)", arrayOf(k, v)) }
+            db.execSQL(
+                "CREATE TABLE source (source_id TEXT PRIMARY KEY, title TEXT, author TEXT, url TEXT, version TEXT, license TEXT, " +
+                    "license_url TEXT, attribution TEXT, redistributable INTEGER)",
+            )
+            db.execSQL(
+                "INSERT INTO source VALUES ('voicevox-shikoku-metan', 'VOICEVOX:四国めたん（語音合成）', 'VOICEVOX；四国めたん', " +
+                    "'https://voicevox.hiroshiba.jp/product/shikoku_metan/', NULL, 'LicenseRef-VOICEVOX-Shikoku-Metan', NULL, 'VOICEVOX:四国めたん', 1)",
+            )
+            db.execSQL(
+                "CREATE TABLE vocab (vocab_key TEXT PRIMARY KEY, merge_key TEXT NOT NULL, source_id TEXT NOT NULL, level INTEGER, " +
+                    "freq_band TEXT, sort_key REAL, headword TEXT, reading TEXT, origin TEXT, pitch TEXT, pos TEXT, meaning_zh TEXT, " +
+                    "note_ja TEXT, tags TEXT, audio_media_key TEXT)",
+            )
+            db.execSQL("CREATE TABLE media (media_key TEXT PRIMARY KEY, source_id TEXT NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL)")
+            db.execSQL("INSERT INTO media VALUES ('vocab:v1', 'voicevox-shikoku-metan', 'audio/ogg', ?)", arrayOf(byteArrayOf(0, 1, 2, 3)))
+        }
     }
 
     private fun shot(name: String) {
@@ -81,6 +107,8 @@ class SmokeTest {
             compose.onNodeWithText("顯示答案").performClick()
             compose.waitUntilAtLeastOneExists(hasText("記得"), 5_000)
             shot("3-review-answer")
+            compose.onNodeWithContentDescription("播放發音").performClick()
+            compose.onNodeWithContentDescription("明日の天気はどうですか", useUnmergedTree = true).performClick()
 
             compose.onNodeWithText("記得").performClick()
             compose.waitUntilAtLeastOneExists(hasText("已完成 1 張"), 5_000)
@@ -96,6 +124,10 @@ class SmokeTest {
             compose.onNodeWithText("我的").performClick()
             compose.waitUntilAtLeastOneExists(hasText("備份"), 5_000)
             shot("6-settings")
+
+            compose.onNodeWithText("關於與授權").performScrollTo().performClick()
+            compose.waitUntilAtLeastOneExists(hasText("VOICEVOX:四国めたん（語音合成）"), 5_000)
+            shot("7-about")
         }
     }
 }

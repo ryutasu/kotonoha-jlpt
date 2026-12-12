@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.Font as ResFont
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.googlefonts.Font
 import androidx.compose.ui.text.googlefonts.GoogleFont
@@ -39,10 +41,10 @@ private val provider = GoogleFont.Provider(
     certificates = R.array.com_google_android_gms_fonts_certs,
 )
 
-/** Japanese serif for headwords and example sentences; falls back to the system font offline. */
+/** Japanese serif for headwords and example sentences, bundled (variable font, see tools/subset_font.py). */
 val SerifJp = FontFamily(
-    Font(GoogleFont("Noto Serif JP"), provider, FontWeight.Medium),
-    Font(GoogleFont("Noto Serif JP"), provider, FontWeight.Bold),
+    ResFont(R.font.noto_serif_jp, FontWeight.Medium, variationSettings = FontVariation.Settings(FontVariation.weight(500))),
+    ResFont(R.font.noto_serif_jp, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
 )
 
 /** Traditional Chinese UI text. */

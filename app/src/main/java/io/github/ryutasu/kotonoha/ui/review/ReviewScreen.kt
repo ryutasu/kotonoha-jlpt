@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -51,6 +52,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ryutasu.kotonoha.core.fsrs.Rating
 import io.github.ryutasu.kotonoha.core.vocab.VocabCard
+import io.github.ryutasu.kotonoha.core.vocab.VocabExample
 import io.github.ryutasu.kotonoha.tts.TtsStatus
 import io.github.ryutasu.kotonoha.ui.components.Icons
 import io.github.ryutasu.kotonoha.ui.components.RubyText
@@ -61,6 +63,7 @@ import io.github.ryutasu.kotonoha.ui.theme.SerifJp
 fun ReviewScreen(onClose: () -> Unit, vm: ReviewViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val tts by vm.ttsStatus.collectAsStateWithLifecycle()
+    val canSpeak by vm.canSpeak.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().background(Kc.Paper).padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) { Icon(Icons.Close, contentDescription = "結束複習", tint = Kc.Ink) }
@@ -73,7 +76,7 @@ fun ReviewScreen(onClose: () -> Unit, vm: ReviewViewModel = hiltViewModel()) {
             ReviewUi.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Kc.Leaf) }
             is ReviewUi.Finished -> Finished(s.done, onClose)
             is ReviewUi.Showing -> {
-                CardFace(s, tts, onSpeak = vm::speak, onReveal = vm::reveal, modifier = Modifier.weight(1f))
+                CardFace(s, tts, canSpeak, onSpeak = vm::speak, onSpeakExample = vm::speakExample, onReveal = vm::reveal, modifier = Modifier.weight(1f))
                 Spacer(Modifier.height(16.dp))
                 if (s.revealed) RatingButtons(s.intervals, vm::answer)
                 else Button(
@@ -88,7 +91,15 @@ fun ReviewScreen(onClose: () -> Unit, vm: ReviewViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun CardFace(s: ReviewUi.Showing, tts: TtsStatus, onSpeak: () -> Unit, onReveal: () -> Unit, modifier: Modifier) {
+private fun CardFace(
+    s: ReviewUi.Showing,
+    tts: TtsStatus,
+    canSpeak: Boolean,
+    onSpeak: () -> Unit,
+    onSpeakExample: (String, VocabExample) -> Unit,
+    onReveal: () -> Unit,
+    modifier: Modifier,
+) {
     val card = s.card
     Column(
         modifier
@@ -119,9 +130,9 @@ private fun CardFace(s: ReviewUi.Showing, tts: TtsStatus, onSpeak: () -> Unit, o
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() },
             )
-            if (s.revealed) SpeakButton(tts, onSpeak)
+            if (s.revealed) SpeakButton(tts, canSpeak, onSpeak)
         }
-        AnimatedVisibility(s.revealed, enter = fadeIn()) { Answer(card) }
+        AnimatedVisibility(s.revealed, enter = fadeIn()) { Answer(card, if (canSpeak) onSpeakExample else null) }
         if (!s.revealed) {
             Text("先在心裡想讀音和意思，再點一下卡片", fontSize = 13.sp, color = Kc.Muted, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         }
@@ -129,7 +140,7 @@ private fun CardFace(s: ReviewUi.Showing, tts: TtsStatus, onSpeak: () -> Unit, o
 }
 
 @Composable
-private fun Answer(card: VocabCard) {
+private fun Answer(card: VocabCard, onSpeakExample: ((String, VocabExample) -> Unit)?) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         card.sections.forEachIndexed { i, section ->
             Column(
@@ -153,9 +164,18 @@ private fun Answer(card: VocabCard) {
                     val detail = listOfNotNull(sense.pos?.takeIf { section.senses.size > 1 }, sense.origin?.let { "源自 $it" })
                     if (detail.isNotEmpty()) Text(detail.joinToString("　"), fontSize = 13.sp, color = Kc.Muted)
                     sense.examples.filter { it.kind == "example" }.take(2).forEach { ex ->
-                        Column(Modifier.fillMaxWidth().background(Kc.Paper, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 12.dp)) {
-                            RubyText(ex.ruby)
-                            ex.zh?.let { Text(it, fontSize = 13.sp, color = Kc.Muted, modifier = Modifier.padding(top = 2.dp)) }
+                        val play = onSpeakExample?.let { f -> Modifier.clickable(role = Role.Button, onClickLabel = "播放例句") { f(sense.vocabKey, ex) } } ?: Modifier
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Kc.Paper).then(play)
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                RubyText(ex.ruby)
+                                ex.zh?.let { Text(it, fontSize = 13.sp, color = Kc.Muted, modifier = Modifier.padding(top = 2.dp)) }
+                            }
+                            if (onSpeakExample != null) {
+                                Icon(Icons.Speaker, contentDescription = null, tint = Kc.Muted, modifier = Modifier.padding(start = 8.dp, top = 4.dp).size(16.dp))
+                            }
                         }
                     }
                     val related = sense.examples.filter { it.kind == "related" }.joinToString("・") { it.ja }
@@ -176,10 +196,10 @@ private fun Answer(card: VocabCard) {
 }
 
 @Composable
-private fun SpeakButton(tts: TtsStatus, onSpeak: () -> Unit) {
+private fun SpeakButton(tts: TtsStatus, canSpeak: Boolean, onSpeak: () -> Unit) {
     val context = LocalContext.current
-    when (tts) {
-        TtsStatus.Ready -> OutlinedButton(
+    when {
+        canSpeak -> OutlinedButton(
             onClick = onSpeak,
             modifier = Modifier.padding(top = 8.dp).size(48.dp),
             shape = CircleShape,
@@ -187,7 +207,7 @@ private fun SpeakButton(tts: TtsStatus, onSpeak: () -> Unit) {
             contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
             colors = ButtonDefaults.outlinedButtonColors(containerColor = Kc.Paper, contentColor = Kc.Leaf),
         ) { Icon(Icons.Speaker, contentDescription = "播放發音", modifier = Modifier.size(20.dp)) }
-        TtsStatus.MissingJapanese -> TextButton(onClick = {
+        tts == TtsStatus.MissingJapanese -> TextButton(onClick = {
             runCatching { context.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
         }) { Text("安裝日語語音以播放發音", color = Kc.Leaf, fontSize = 13.sp) }
         else -> Unit

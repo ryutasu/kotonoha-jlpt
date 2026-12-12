@@ -14,6 +14,7 @@ object TestPacks {
         schema: Int = 1,
         redistributable: Int = 1,
         withOrigin: Boolean = true,
+        media: Map<String, ByteArray> = emptyMap(),
     ): File {
         val f = File(context.cacheDir, "$id-${System.nanoTime()}.kpack")
         SQLiteDatabase.openOrCreateDatabase(f, null).use { db ->
@@ -44,6 +45,10 @@ object TestPacks {
                 )
             }
             db.execSQL("INSERT INTO vocab_example VALUES ('p1', 1, 'example', '本を読む', '<b>{本|ほん}</b>を{読|よ}む', '讀書', 's', NULL)")
+            if (media.isNotEmpty()) {
+                db.execSQL("CREATE TABLE media (media_key TEXT PRIMARY KEY, source_id TEXT NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL)")
+                media.forEach { (k, v) -> db.execSQL("INSERT INTO media VALUES (?, 's', 'audio/ogg', ?)", arrayOf(k, v)) }
+            }
         }
         return f
     }

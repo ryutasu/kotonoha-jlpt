@@ -18,6 +18,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import io.github.ryutasu.kotonoha.ui.about.AboutScreen
 import io.github.ryutasu.kotonoha.ui.components.Icons
 import io.github.ryutasu.kotonoha.ui.library.LibraryScreen
 import io.github.ryutasu.kotonoha.ui.review.ReviewScreen
@@ -76,8 +77,9 @@ fun KotonohaNavHost() {
                 TodayScreen(onStartReview = { nav.navigate("review") }, onOpenLibrary = { nav.navigate("library") })
             }
             composable("review") { ReviewScreen(onClose = { nav.popBackStack() }) }
-            composable("library") { LibraryScreen() }
-            composable("settings") { SettingsScreen() }
+            composable("library") { LibraryScreen(onOpenAbout = { nav.navigate("about") }) }
+            composable("settings") { SettingsScreen(onOpenAbout = { nav.navigate("about") }) }
+            composable("about") { AboutScreen(onBack = { nav.popBackStack() }) }
         }
     }
 }
