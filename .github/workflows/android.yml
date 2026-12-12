@@ -5,7 +5,7 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
-    paths-ignore: ["tools/pipeline/**", "docs/**"]
+    paths-ignore: ["tools/pipeline/**", "tools/bookparse/**", "docs/**", "*.md", ".github/workflows/content-pack.yml"]
   workflow_dispatch:
 
 permissions:
