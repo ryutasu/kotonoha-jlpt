@@ -140,7 +140,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: |
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest || touch smoke-failed
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true || touch smoke-failed
             mkdir -p screens
             adb exec-out run-as io.github.ryutasu.kotonoha tar -c -C files screens | tar -x -C . || true
             test ! -f smoke-failed
