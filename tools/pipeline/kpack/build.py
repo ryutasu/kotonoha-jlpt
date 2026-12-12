@@ -7,7 +7,9 @@ import random
 import re
 import sqlite3
 import tarfile
+import time
 import tomllib
+import urllib.error
 import urllib.request
 from collections import Counter
 from pathlib import Path
@@ -27,11 +29,22 @@ class Inputs:
     kanjivg_version: str
 
 
+def configured_version() -> str:
+    return tomllib.loads(SOURCES_TOML.read_text(encoding="utf-8"))["pack"]["version"]
+
+
 def _download(url: str, dest: Path) -> Path:
     if not dest.exists():
         dest.parent.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(url, timeout=120) as r:
-            data = r.read()
+        for attempt in range(4):  # EDRDG times out now and then; one slow response must not fail the build
+            try:
+                with urllib.request.urlopen(url, timeout=120) as r:
+                    data = r.read()
+                break
+            except (urllib.error.URLError, TimeoutError):
+                if attempt == 3:
+                    raise
+                time.sleep(15 * (attempt + 1))
         tmp = dest.with_suffix(dest.suffix + ".part")
         tmp.write_bytes(data)
         tmp.replace(dest)  # an interrupted download must not leave a truncated file in the cache
@@ -57,7 +70,7 @@ def fetch(cache: Path, kanjidic2_path: Path | None = None) -> Inputs:
     return Inputs(notes, f"{e['commit']}", Path(kd), kanjivg_dir, v["tag"])
 
 
-def build(inputs: Inputs, out: Path, pack_version: str) -> dict:
+def build(inputs: Inputs, out: Path, pack_version: str, build_id: str | None = None) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     vocab, examples = eggrolls.parse(inputs.notes)
     kanji, kd_version = kanjidic2.parse(inputs.kanjidic2)
@@ -68,7 +81,7 @@ def build(inputs: Inputs, out: Path, pack_version: str) -> dict:
 
     path = out / PACK_FILE
     with pack.create(path, pack_id="kotonoha-public", pack_version=pack_version, kind="public",
-                     title="言の葉 公開內容包", sources=sources) as db:
+                     title="言の葉 公開內容包", sources=sources, build=build_id) as db:
         pack.insert(db, "vocab", vocab)
         pack.insert(db, "vocab_example", examples)
         pack.insert(db, "kanji", kanji)
@@ -77,7 +90,7 @@ def build(inputs: Inputs, out: Path, pack_version: str) -> dict:
     errors = pack.validate(path)
     manifest = dict(
         format="kotonoha-pack", schema_version=pack.SCHEMA_VERSION, schema_minor=pack.SCHEMA_MINOR,
-        pack_id="kotonoha-public", pack_version=pack_version, file=PACK_FILE,
+        pack_id="kotonoha-public", pack_version=pack_version, build=build_id, file=PACK_FILE,
         size=path.stat().st_size, sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
         counts={"vocab": len(vocab), "vocab_example": len(examples), "kanji": len(kanji), "kanji_strokes": len(strokes)},
         sources=[{k: s[k] for k in ("source_id", "license", "version")} for s in sources],

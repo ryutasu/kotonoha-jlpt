@@ -25,7 +25,8 @@ LEVEL_TABLES = ("vocab", "grammar", "passage", "question", "synonym_note")
 
 
 @contextlib.contextmanager
-def create(path: Path, *, pack_id: str, pack_version: str, kind: str, title: str, sources: list[dict]):
+def create(path: Path, *, pack_id: str, pack_version: str, kind: str, title: str, sources: list[dict],
+           build: str | None = None):
     """Yield a connection to a fresh pack; commit + VACUUM on success, delete the file on failure."""
     if kind not in ("public", "personal") or not re.fullmatch(r"[a-z0-9-]+", pack_id):
         raise ValueError("kind must be public|personal and pack_id [a-z0-9-]+")
@@ -39,6 +40,8 @@ def create(path: Path, *, pack_id: str, pack_version: str, kind: str, title: str
                     pack_id=pack_id, pack_version=pack_version, kind=kind, title=title,
                     created_at=datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds"),
                     generator=GENERATOR)
+        if build:
+            meta["build"] = build  # optional: date + git sha of the build, for tracing
         db.executemany("INSERT INTO pack_meta VALUES (?, ?)", [(k, str(v)) for k, v in meta.items()])
         insert(db, "source", sources)
         yield db
@@ -76,6 +79,10 @@ def validate(path: Path, limit: int = 5) -> list[str]:
         errors.append("pack_meta.format 必須是 kotonoha-pack")
     if meta.get("schema_version") != str(db.execute("PRAGMA user_version").fetchone()[0]):
         errors.append("pack_meta.schema_version 與 PRAGMA user_version 不符")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", meta.get("pack_version", "")):
+        errors.append("pack_version 必須是語意化版本號 MAJOR.MINOR.PATCH（例 1.0.0）")
+    elif meta["pack_version"].split(".")[0] != meta.get("schema_version"):
+        errors.append("pack_version 的 MAJOR 必須等於 schema_version")
     if meta.get("kind") not in ("public", "personal"):
         errors.append("pack_meta.kind 必須是 public 或 personal")
 

@@ -26,9 +26,11 @@
 | 發佈位置 | GitHub Releases（內容包**不進 git**） |
 | 固定下載網址 | `https://github.com/ryutasu/kotonoha-jlpt/releases/download/pack-latest/kotonoha-public.kpack` |
 | 更新檢查 | 同目錄 `pack-manifest.json`（見 §6） |
-| 版本化標籤 | `pack-YYYYMMDD-<git短sha>`，永久保留；`pack-latest` 是每次建置覆寫的滾動標籤 |
+| 版本化標籤 | `pack-vX.Y.Z`（語意化版本，見下），發佈後不再改動；`pack-latest` 是滾動標籤，內容永遠等於最新的 `pack-vX.Y.Z` |
 
 不用 `releases/latest`：之後 APK 也發在同一倉庫的 Releases，latest 會被 APK 搶走。
+
+**版本號**：`pack_version` 用語意化版本 `MAJOR.MINOR.PATCH`。MAJOR＝`schema_version`；MINOR＝新增內容或來源；PATCH＝修正。公開包的版本號寫在 `tools/pipeline/sources.toml` 的 `[pack].version`，CI 只在該版本還沒有 Release 時發佈，變更摘要取自 `tools/pipeline/CHANGELOG.md`。之後的音檔包用同一規則，標籤為 `audio-vX.Y.Z`。
 
 ## 3. 文字標記
 
@@ -52,11 +54,12 @@
 | `schema_version` | 大版本，整數 | `1` |
 | `schema_minor` | 小版本，整數 | `0` |
 | `pack_id` | 包的全域 ID，`[a-z0-9-]+` | `kotonoha-public`、`personal-books` |
-| `pack_version` | 包版本，字串可排序 | `20261212-ab12cd3` |
+| `pack_version` | 語意化版本，MAJOR 必須等於 `schema_version` | `1.0.0` |
 | `kind` | `public` 或 `personal` | |
 | `title` | 顯示名稱（繁中） | `言の葉 公開內容包` |
 | `created_at` | ISO 8601 UTC | |
 | `generator` | 產生工具與版本 | `kotonoha-pipeline 1.0` |
+| `build` | 選填：建置識別（日期＋git sha） | `20261212-ab12cd3` |
 
 ### 4.2 `source`（必有）
 
@@ -185,7 +188,7 @@ APP 可直接用 Android `PathParser` 繪出並做筆順動畫。
 
 建置與匯入前都要通過：
 
-1. `pack_meta` 必要 key 齊全，`format=kotonoha-pack`，`schema_version` 與 `PRAGMA user_version` 相符。
+1. `pack_meta` 必要 key 齊全，`format=kotonoha-pack`，`schema_version` 與 `PRAGMA user_version` 相符，`pack_version` 是語意化版本且 MAJOR＝`schema_version`。
 2. 每個內容表的 `source_id` 都存在於 `source`。
 3. `kind=public` 的包，所有來源 `redistributable=1`。
 4. JSON 欄位都能解析為陣列。
@@ -201,7 +204,8 @@ APP 可直接用 Android `PathParser` 繪出並做筆順動畫。
   "schema_version": 1,
   "schema_minor": 0,
   "pack_id": "kotonoha-public",
-  "pack_version": "20261212-ab12cd3",
+  "pack_version": "1.0.0",
+  "build": "20261212-ab12cd3",
   "file": "kotonoha-public.kpack",
   "size": 31457280,
   "sha256": "…",
@@ -210,7 +214,7 @@ APP 可直接用 Android `PathParser` 繪出並做筆順動畫。
 }
 ```
 
-APP 流程：讀 manifest → `schema_version` 不支援就停止並提示更新 → `pack_version` 比本機新才下載 → 驗 `sha256` → 驗證 §5 → 原子替換舊檔。
+APP 流程：讀 manifest → `schema_version` 不支援就停止並提示更新 → `pack_version` 依語意化版本比較，比本機新才下載 → 驗 `sha256` → 驗證 §5 → 原子替換舊檔。
 
 ## 7. 給 APP 的使用建議（非格式要求）
 
