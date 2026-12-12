@@ -1,0 +1,14 @@
+# Pinned inputs of the public content pack. Bump a pin in a PR; CI rebuilds and publishes.
+
+[eggrolls]
+repo = "5mdld/anki-jlpt-decks"
+commit = "bfcaf2f3829b6aef38bf4eff967f974bf32b2dc2"  # 2026-11-20, v3.5 (v26.11.20)
+notes = "deck-source/notes.csv"
+
+[kanjivg]
+repo = "KanjiVG/kanjivg"
+tag = "r20260714"
+
+[kanjidic2]
+# EDRDG publishes only the latest file; the pack records its database_version and sha256.
+url = "https://www.edrdg.org/kanjidic/kanjidic2.xml.gz"
