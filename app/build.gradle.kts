@@ -29,6 +29,7 @@ android {
         if (releaseStore != null) {
             create("release") {
                 storeFile = releaseStore
+                storeType = "pkcs12"
                 storePassword = System.getenv("KOTONOHA_KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("KOTONOHA_KEY_ALIAS")
                 keyPassword = System.getenv("KOTONOHA_KEY_PASSWORD")
