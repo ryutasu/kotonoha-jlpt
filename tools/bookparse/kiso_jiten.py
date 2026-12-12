@@ -46,7 +46,7 @@ def words(s):
 
 
 def headword(h):
-    """'いちじるしい　〔著しい〕<span>形容詞</span>' -> (kana, kanji or None, pos)."""
+    """'あおい　〔青い〕<span>形容詞</span>' -> (kana, kanji or None, pos)."""
     head, _, pos = h.partition("<span")
     text = strip(head)
     m = re.match(r"\s*([^〔]+?)\s*(?:〔([^〕]*)〕)?\s*$", text)
