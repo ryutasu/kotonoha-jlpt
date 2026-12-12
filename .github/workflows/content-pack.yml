@@ -2,7 +2,7 @@ name: content-pack
 
 on:
   pull_request:
-    paths: ["tools/pipeline/**", "docs/content-pack.md", ".github/workflows/content-pack.yml"]
+    paths: ["tools/pipeline/**", "tools/bookparse/**", "docs/content-pack.md", ".github/workflows/content-pack.yml"]
   push:
     branches: [main]
     paths: ["tools/pipeline/**", "docs/content-pack.md", ".github/workflows/content-pack.yml"]
@@ -34,6 +34,9 @@ jobs:
           key: sources-${{ hashFiles('tools/pipeline/sources.toml') }}-${{ steps.week.outputs.week }}
       - name: Unit tests
         run: python -m unittest discover -s tests -v
+      - name: Personal-pack tool tests (synthetic samples only)
+        working-directory: tools/bookparse
+        run: pip install pdfplumber pytest && python -m pytest tests -q
       - name: Build public pack
         run: python -m kpack build --out dist --build-id "$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
       - name: Validate
