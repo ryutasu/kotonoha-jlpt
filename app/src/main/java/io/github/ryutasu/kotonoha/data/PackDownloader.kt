@@ -27,7 +27,7 @@ class PackDownloader @Inject constructor(private val store: PackStore) {
         val manifest = json.decodeFromString<PackManifest>(String(fetch("$BASE/pack-manifest.json"), Charsets.UTF_8))
         if (manifest.schemaVersion > PackMeta.SUPPORTED_SCHEMA) throw PackImportException("此內容包需要較新版的言の葉，請更新 APP")
         val installed = store.packs.value.firstOrNull { it.meta.packId == manifest.packId }
-        if (installed != null && installed.meta.packVersion >= manifest.packVersion) {
+        if (installed != null && installed.meta.packVersion == manifest.packVersion) {
             return@withContext DownloadResult.UpToDate(installed.meta.packVersion)
         }
         val bytes = fetch("$BASE/${manifest.file}", manifest.size, onProgress)

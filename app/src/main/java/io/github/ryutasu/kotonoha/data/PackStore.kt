@@ -52,11 +52,12 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
             val meta = validate(tmp)
             synchronized(lock) {
                 closeLocked()
-                val target = File(dir, "${meta.packId}.kpack")
-                if (!tmp.renameTo(target)) {
-                    tmp.copyTo(target, overwrite = true)
+                try {
+                    val target = File(dir, "${meta.packId}.kpack")
+                    if (!tmp.renameTo(target)) tmp.copyTo(target, overwrite = true)
+                } finally {
+                    reopenLocked()
                 }
-                reopenLocked()
             }
             meta
         } finally {
@@ -70,8 +71,11 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
     suspend fun delete(packId: String) = withContext(Dispatchers.IO) {
         synchronized(lock) {
             closeLocked()
-            File(dir, "$packId.kpack").delete()
-            reopenLocked()
+            try {
+                File(dir, "$packId.kpack").delete()
+            } finally {
+                reopenLocked()
+            }
         }
     }
 
