@@ -1,0 +1,84 @@
+package io.github.ryutasu.kotonoha.data
+
+import android.database.sqlite.SQLiteDatabase
+import androidx.test.core.app.ApplicationProvider
+import io.github.ryutasu.kotonoha.core.vocab.VocabCard
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.File
+
+@RunWith(RobolectricTestRunner::class)
+class PackStoreTest {
+    private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+
+    private fun pack(id: String, kind: String, rows: List<Array<Any?>>, schema: Int = 1, redistributable: Int = 1, withOrigin: Boolean = true) =
+        TestPacks.build(context, id, kind, rows, schema, redistributable, withOrigin)
+
+    @Test
+    fun importsPublicAndPersonalAndMergesByMergeKey() = runTest {
+        val store = PackStore(context)
+        store.import(pack("kotonoha-public", "public", listOf(arrayOf("p1", "本|ほん", 5, 1.0, "本", "ほん", "書本；書籍"), arrayOf("p2", "犬|いぬ", 5, 2.0, "犬", "いぬ", "狗"), arrayOf("p3", "懸念|けねん", 2, 1.0, "懸念", "けねん", "擔憂"))).inputStream())
+        store.import(pack("personal-books", "personal", listOf(arrayOf("b1", "本|ほん", 2, 1.0, "本", "ほん", "書"))).inputStream())
+
+        assertEquals(2, store.packs.value.size)
+        assertEquals(listOf("本|ほん", "犬|いぬ"), store.vocabCandidates(setOf(5)).map { it.mergeKey })
+        val card = VocabCard.assemble(store.vocabRows("本|ほん"))
+        assertEquals(5, card.level)
+        assertEquals(listOf("包 personal-books"), card.alsoIn)
+        assertEquals("<b>{本|ほん}</b>を{読|よ}む", card.sections[0].senses[0].examples.single().ruby)
+        assertEquals(listOf("t"), card.tags)
+        assertEquals(listOf("來源"), store.sources().map { it.title })
+
+        store.delete("personal-books")
+        assertEquals(listOf("kotonoha-public"), store.packs.value.map { it.meta.packId })
+    }
+
+    @Test
+    fun reimportReplacesSamePackAndOldSchemaWithoutOriginStillReads() = runTest {
+        val store = PackStore(context)
+        store.import(pack("kotonoha-public", "public", listOf(arrayOf("p1", "本|ほん", 5, 1.0, "本", "ほん", "書")), withOrigin = false).inputStream())
+        store.import(pack("kotonoha-public", "public", listOf(arrayOf("p1", "本|ほん", 5, 1.0, "本", "ほん", "書本")), withOrigin = false).inputStream())
+        assertEquals(1, store.packs.value.size)
+        assertEquals("書本", store.vocabRows("本|ほん").single().meaningZh)
+    }
+
+    /** Runs against the real public pack when CI downloads it (KOTONOHA_TEST_PACK). */
+    @Test
+    fun importsRealPublicPack() = runTest {
+        val path = System.getenv("KOTONOHA_TEST_PACK")
+        org.junit.Assume.assumeTrue("KOTONOHA_TEST_PACK not set", path != null && File(path).exists())
+        val store = PackStore(context)
+        store.import(File(path!!).inputStream())
+        val pack = store.packs.value.single()
+        assertEquals("kotonoha-public", pack.meta.packId)
+        assertTrue(pack.vocabCount > 10_000)
+        val n5 = store.vocabCandidates(setOf(5))
+        assertTrue(n5.size > 500)
+        val home = VocabCard.assemble(store.vocabRows("ホーム|ホーム"))
+        assertTrue("homographs become senses of one card", home.sections.single().senses.size >= 2)
+        val first = VocabCard.assemble(store.vocabRows(n5.first().mergeKey))
+        assertTrue(first.sections.single().senses.any { s -> s.examples.isNotEmpty() })
+    }
+
+    @Test
+    fun rejectsBadPacks() = runTest {
+        val store = PackStore(context)
+        suspend fun expectReject(f: File, contains: String) {
+            try {
+                store.import(f.inputStream())
+                fail("should reject")
+            } catch (e: PackImportException) {
+                assertTrue(e.message!!, e.message!!.contains(contains))
+            }
+        }
+        expectReject(pack("x", "public", emptyList(), schema = 2), "較新版")
+        expectReject(pack("x", "public", emptyList(), redistributable = 0), "個人使用")
+        expectReject(File(context.cacheDir, "junk").apply { writeText("not sqlite") }, "內容包")
+        assertTrue(store.packs.value.isEmpty())
+    }
+}
