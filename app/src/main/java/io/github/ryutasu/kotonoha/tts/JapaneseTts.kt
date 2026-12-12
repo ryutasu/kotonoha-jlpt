@@ -13,11 +13,13 @@ enum class TtsStatus { Initializing, Ready, MissingJapanese, Unavailable }
 
 /** Pronunciation through the phone's built-in TTS engine (no audio files ship with the app). */
 @Singleton
-class JapaneseTts @Inject constructor(@ApplicationContext context: Context) {
+class JapaneseTts @Inject constructor(@ApplicationContext context: Context) : TextToSpeech.OnInitListener {
     private val _status = MutableStateFlow(TtsStatus.Initializing)
     val status: StateFlow<TtsStatus> = _status
 
-    private val tts: TextToSpeech = TextToSpeech(context.applicationContext) { code ->
+    private val tts = TextToSpeech(context.applicationContext, this)
+
+    override fun onInit(code: Int) {
         _status.value = if (code != TextToSpeech.SUCCESS) {
             TtsStatus.Unavailable
         } else {

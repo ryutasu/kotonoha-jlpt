@@ -89,7 +89,7 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
         pack.use { p ->
             val meta = try {
                 p.rawQuery("SELECT key, value FROM pack_meta", null).use { c ->
-                    buildMap { while (c.moveToNext()) put(c.getString(0), c.getString(1)) }
+                    buildMap<String, String> { while (c.moveToNext()) put(c.getString(0), c.getString(1)) }
                 }
             } catch (e: Exception) {
                 throw PackImportException("這不是內容包檔案（缺少 pack_meta）")
@@ -144,7 +144,7 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
     private fun readInstalled(f: File): InstalledPack =
         SQLiteDatabase.openDatabase(f.path, null, SQLiteDatabase.OPEN_READONLY).use { p ->
             val meta = p.rawQuery("SELECT key, value FROM pack_meta", null).use { c ->
-                buildMap { while (c.moveToNext()) put(c.getString(0), c.getString(1)) }
+                buildMap<String, String> { while (c.moveToNext()) put(c.getString(0), c.getString(1)) }
             }
             val m = (PackMeta.check(meta, p.version) as PackCheck.Ok).meta
             val count = p.rawQuery("SELECT COUNT(*) FROM vocab", null).use { it.moveToFirst(); it.getInt(0) }

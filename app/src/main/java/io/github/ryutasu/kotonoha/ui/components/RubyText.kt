@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package io.github.ryutasu.kotonoha.ui.components
 
 import androidx.compose.foundation.background
