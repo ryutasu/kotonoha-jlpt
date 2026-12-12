@@ -1,0 +1,5 @@
+# outputs contain copyrighted book text: never commit
+*.kpack
+intermediate/
+*.json
+__pycache__/
