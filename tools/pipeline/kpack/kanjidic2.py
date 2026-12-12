@@ -40,7 +40,7 @@ def parse(path: Path) -> tuple[list[dict], str]:
 
 
 def _parse_json(path: Path) -> tuple[list[dict], str]:
-    """scriptin/jmdict-simplified kanjidic2-en-*.json.zip: same data, GitHub-hosted and versioned."""
+    """scriptin/jmdict-simplified kanjidic2-all-*.json.zip: same data, GitHub-hosted and versioned (the -en file drops characters without English meanings)."""
     with zipfile.ZipFile(path) as z:
         d = json.loads(z.read(z.namelist()[0]))
     rows = []

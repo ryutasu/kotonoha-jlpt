@@ -74,8 +74,8 @@ def fetch(cache: Path, kanjidic2_path: Path | None = None) -> Inputs:
         tag = k["mirror_tag"]
         try:
             kd = _download(f"https://github.com/{k['mirror_repo']}/releases/download/"
-                           f"{urllib.parse.quote(tag)}/kanjidic2-en-{urllib.parse.quote(tag)}.json.zip",
-                           cache / f"kanjidic2-en-{tag}.json.zip")
+                           f"{urllib.parse.quote(tag)}/kanjidic2-all-{urllib.parse.quote(tag)}.json.zip",
+                           cache / f"kanjidic2-all-{tag}.json.zip")
         except urllib.error.URLError as err:
             print(f"KANJIDIC2 mirror failed ({err}); falling back to EDRDG")
             kd = _download(k["url"], cache / "kanjidic2.xml.gz")
