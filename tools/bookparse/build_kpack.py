@@ -181,8 +181,8 @@ def add_scanned(db, entries, sid, level):
                          meaning_zh=e.get("meaning_zh") or None, note_ja=note,
                          tags=json.dumps([e["tag"]] if e.get("tag") else [], ensure_ascii=False)))
         ex = []
-        if e.get("example_ruby"):
-            ex.append(("example", e["example_ruby"], e.get("example_zh")))
+        if e.get("example_ruby"):  # the scans set digits apart with a space ("10 年"); the sentence has none
+            ex.append(("example", re.sub(r"(?<=\d) | (?=\d)", "", e["example_ruby"]), e.get("example_zh")))
         for r in e.get("related") or []:
             w = r.get("word") or r.get("text")
             if w:

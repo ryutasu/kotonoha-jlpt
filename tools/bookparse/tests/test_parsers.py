@@ -148,7 +148,7 @@ def test_scanned_pages_to_pack(tmp_path):
     from build_kpack import add_scanned, kpack
     page = {"pdf_page": 7, "printed_page": "006", "entries": [
         {"id": "006-01", "word": "見る", "reading": "みる", "alt_words": ["観る"], "alt_readings": [],
-         "meaning_zh": "看", "pos": "動II他", "pitch": "1", "example_ruby": "{空|そら}を<b>{見|み}</b>る。",
+         "meaning_zh": "看", "pos": "動II他", "pitch": "1", "example_ruby": "{空|そら}を 1 <b>{見|み}</b>る。",
          "example_zh": "看天空。", "forms": {"て": "見て"}, "note": None, "uncertain": [],
          "related": [{"type": "相反字", "word": "隠す", "reading": "かくす", "meaning_zh": "藏", "text": None},
                      {"type": "相似字", "word": None, "reading": None, "meaning_zh": None, "text": "{壊|こわ"}]}],
@@ -166,4 +166,4 @@ def test_scanned_pages_to_pack(tmp_path):
     assert db.execute("SELECT headword, note_ja, tags FROM vocab ORDER BY sort_key").fetchall() == [
         ("見る", "別寫：観る／活用：て 見て", "[]"), ("わくわく", None, '["擬聲擬態語"]')]
     assert db.execute("SELECT kind, ja, ruby FROM vocab_example ORDER BY ord").fetchall() == [
-        ("example", "空を見る。", "{空|そら}を<b>{見|み}</b>る。"), ("antonym", "隠す", "{隠す|かくす}")]
+        ("example", "空を1見る。", "{空|そら}を1<b>{見|み}</b>る。"), ("antonym", "隠す", "{隠す|かくす}")]
