@@ -134,7 +134,7 @@ class PackTest(unittest.TestCase):
     def make(self, d, kind="public", redistributable=1):
         p = Path(d) / "t.kpack"
         src = [dict(SOURCES[0], redistributable=redistributable)]
-        with pack.create(p, pack_id="t", pack_version="1", kind=kind, title="測試", sources=src) as db:
+        with pack.create(p, pack_id="t", pack_version="1.0.0", kind=kind, title="測試", sources=src) as db:
             pack.insert(db, "vocab", [dict(vocab_key="k", merge_key="字|じ", source_id="s1", level=5, freq_band=None,
                                            sort_key=1.0, headword="字", reading="じ", origin=None, pitch=None, pos=None,
                                            meaning_zh="字", note_ja=None, tags="[]", audio_media_key=None)])
@@ -175,6 +175,28 @@ class PackTest(unittest.TestCase):
             for word in ("ruby", "level", "source_id", "tags", "ghost"):
                 self.assertIn(word, errors)
 
+    def test_pack_version_must_be_semver(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.make(d)
+            db = sqlite3.connect(p)
+            db.execute("UPDATE pack_meta SET value='20261212-abc' WHERE key='pack_version'")
+            db.commit()
+            db.close()
+            self.assertTrue(any("pack_version" in e for e in pack.validate(p)))
+
+    def test_pack_version_major_must_equal_schema_version(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.make(d)
+            db = sqlite3.connect(p)
+            db.execute("UPDATE pack_meta SET value='2.0.0' WHERE key='pack_version'")
+            db.commit()
+            db.close()
+            self.assertTrue(any("MAJOR" in e for e in pack.validate(p)))
+
+    def test_default_pack_version_comes_from_sources_toml(self):
+        from kpack import build
+        self.assertRegex(build.configured_version(), r"^\d+\.\d+\.\d+$")
+
     def test_validate_catches_bad_answer_index(self):
         with tempfile.TemporaryDirectory() as d:
             p = self.make(d)
@@ -198,12 +220,16 @@ class BuildTest(unittest.TestCase):
             inputs = build.Inputs(notes=FIX / "notes.csv", notes_version="abc",
                                   kanjidic2=FIX / "kanjidic2.xml", kanjivg_dir=FIX / "kanjivg" / "kanji",
                                   kanjivg_version="r1")
-            manifest = build.build(inputs, out, pack_version="20261212-test")
+            manifest = build.build(inputs, out, pack_version="1.2.3", build_id="b1")
             kpack_file = out / "kotonoha-public.kpack"
             self.assertEqual(pack.validate(kpack_file), [])
             self.assertEqual(manifest["counts"], {"vocab": 9, "vocab_example": 14, "kanji": 2, "kanji_strokes": 2})
             self.assertEqual(json.loads((out / "pack-manifest.json").read_text())["sha256"], manifest["sha256"])
             self.assertEqual(manifest["size"], kpack_file.stat().st_size)
+            self.assertEqual(manifest["build"], "b1")
+            db = sqlite3.connect(kpack_file)
+            self.assertEqual(dict(db.execute("SELECT key, value FROM pack_meta"))["build"], "b1")
+            db.close()
             report = (out / "report.md").read_text(encoding="utf-8")
             self.assertIn("高校", report)
             self.assertIn("驗證：通過", report)
