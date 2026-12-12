@@ -1,6 +1,6 @@
-# 言の葉 Kotonoha 內容包格式規格（.kpack）v1
+# 言の葉 Kotonoha 內容包格式規格（.kpack）v1.1
 
-狀態：草案 v1（2026-12-12，資料工程師起草）。Android 匯入、公開資料管線、個人內容包腳本三方都依此規格。
+狀態：schema_version 1、schema_minor 1（2026-12-12）。Android 匯入、公開資料管線、個人內容包腳本三方都依此規格。
 變更規則：新增欄位或新表＝小版本（`schema_minor` +1）；改名、刪除、改語意＝大版本（`schema_version` +1）。
 
 **相容規則（APP 必須遵守）**
@@ -38,6 +38,7 @@
 
 - **振假名**：`{漢字|かな}`，例：`{妹|いもうと}は{高校|こうこう}に{通|かよ}っています`。
 - **高亮（例句中的目標詞）**：`<b>…</b>`，可包住振假名，例：`<b>{高校|こうこう}</b>`。
+- **底線（考題標的）**：`<u>…</u>`，只允許用在 `question.stem` 與 `passage.ruby`。
 - 純文字欄位（如 `ja`）不含任何標記；`ruby` 欄位去掉標記後必須等於對應的純文字欄位（管線會驗證）。
 
 ## 4. 資料表
@@ -52,7 +53,7 @@
 |---|---|---|
 | `format` | 固定 `kotonoha-pack` | |
 | `schema_version` | 大版本，整數 | `1` |
-| `schema_minor` | 小版本，整數 | `0` |
+| `schema_minor` | 小版本，整數 | `1` |
 | `pack_id` | 包的全域 ID，`[a-z0-9-]+` | `kotonoha-public`、`personal-books` |
 | `pack_version` | 語意化版本，MAJOR 必須等於 `schema_version` | `1.0.0` |
 | `kind` | `public` 或 `personal` | |
@@ -90,7 +91,7 @@
 | `origin` | TEXT? | 外來語語源，例 `camera`、`(フ) kilomètre` |
 | `pitch` | TEXT? | 音調核位置，逗號分隔整數，例 `0` 或 `0,3` |
 | `pos` | TEXT? | 詞性（日文原文，例 `名・他動3`） |
-| `meaning_zh` | TEXT | 繁體中文釋義，義項以全形分號「；」分隔 |
+| `meaning_zh` | TEXT? | 繁體中文釋義，義項以全形分號「；」分隔；來源沒有中文時為 NULL（不要用空字串）（minor 1 起可為 NULL） |
 | `note_ja` | TEXT? | 日文補充（漢字表記、語源、用法） |
 | `tags` | JSON | 例 `["カタカナ語","オノマトペ"]` |
 | `audio_media_key` | TEXT? | 指向 `media`；公開包一律 NULL（APP 用 TTS） |
@@ -156,7 +157,7 @@ APP 可直接用 Android `PathParser` 繪出並做筆順動畫。
 
 書庫整理師的中間結構確定後，若需調整會在這一節以小版本更新。
 
-**`grammar`**：`grammar_key TEXT PK, merge_key TEXT（NFKC 句型）, source_id, level INTEGER?, pattern TEXT（句型，可含 §3 標記）, meaning_zh TEXT, connection TEXT?（接續）, explanation_zh TEXT?, note TEXT?, sort_key REAL?`
+**`grammar`**：`grammar_key TEXT PK, merge_key TEXT（NFKC 句型）, source_id, level INTEGER?, pattern TEXT（句型，可含 §3 標記）, meaning_zh TEXT?, connection TEXT?（接續）, explanation_zh TEXT?, note TEXT?, sort_key REAL?`；minor 1 新增 `meaning_ja TEXT?`（日文意思）、`forms JSON?`（變化形，例 `["ばかりだ","ばかりの"]`）、`chapter TEXT?`（所屬章節名），`meaning_zh` 改為可 NULL。
 
 **`grammar_example`**：`grammar_key, ord, ja, ruby, zh, source_id, audio_media_key?`，PK `(grammar_key, ord)`。
 
@@ -178,11 +179,31 @@ APP 可直接用 Android `PathParser` 繪出並做筆順動畫。
 | `exam_ref` | TEXT? | 出處，例 `2019-07` 或書名頁碼 |
 | `passage_key` | TEXT? | FK → passage |
 | `ord` | INTEGER? | 在同一文章／大題中的順序 |
-| `stem` | TEXT | 題幹（§3 標記，底線部分用 `<u>…</u>`；這是 §3 之外唯一允許的額外標記，僅限題幹） |
+| `stem` | TEXT | 題幹（§3 標記，底線部分用 `<u>…</u>`） |
 | `choices` | JSON | 選項字串陣列 |
 | `answer` | INTEGER | 正解在 `choices` 的索引，0 起算 |
 | `explanation_zh` | TEXT? | 繁中解說 |
 | `audio_media_key` | TEXT? | |
+| `explanation_ja` | TEXT? | 日文解說（minor 1） |
+
+### 4.9 漢字記憶法（minor 1，個人包用）
+
+**`kanji_mnemonic`**：一個來源對一個漢字的記憶法與讀音整理。PK `(literal, source_id)`。
+
+| 欄位 | 型別 | 說明 |
+|---|---|---|
+| `literal` | TEXT | 漢字（與 `kanji.literal` 對應，跨包合併鍵） |
+| `source_id` | TEXT | |
+| `level` | INTEGER? | 5..1 |
+| `components` | JSON | 構成部件，例 `["宀","子"]` |
+| `mnemonic_ja` | TEXT? | 日文記憶口訣 |
+| `on_readings` | JSON | 該書列出的音讀 |
+| `kun_readings` | JSON | 該書列出的訓讀 |
+| `glosses_ja` | JSON | 日文字義 |
+| `family` | TEXT? | 同族字分組名（例：同一聲符） |
+| `sort_key` | REAL? | 書中順序 |
+
+**`kanji_example`**：記憶法附帶的例詞。PK `(literal, source_id, ord)`。欄位：`literal`, `source_id`, `ord INTEGER`, `ja TEXT`（純文字）, `ruby TEXT`（§3 標記，去標記後等於 `ja`）, `reading TEXT?`（整詞讀音）。
 
 ## 5. 驗證規則（`python -m kpack validate <檔案>`）
 
@@ -202,7 +223,7 @@ APP 可直接用 Android `PathParser` 繪出並做筆順動畫。
 {
   "format": "kotonoha-pack",
   "schema_version": 1,
-  "schema_minor": 0,
+  "schema_minor": 1,
   "pack_id": "kotonoha-public",
   "pack_version": "1.0.0",
   "build": "20261212-ab12cd3",
