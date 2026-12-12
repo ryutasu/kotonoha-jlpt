@@ -47,6 +47,22 @@ class PackStoreTest {
         assertEquals("書本", store.vocabRows("本|ほん").single().meaningZh)
     }
 
+    @Test
+    fun audioPackServesClipsByMediaKey() = runTest {
+        val store = PackStore(context)
+        store.import(pack("kotonoha-public", "public", listOf(arrayOf("p1", "本|ほん", 5, 1.0, "本", "ほん", "書"))).inputStream())
+        val clips = mapOf("vocab:p1" to byteArrayOf(1, 2), "vocab_example:p1#1" to byteArrayOf(3))
+        store.import(TestPacks.build(context, "kotonoha-audio-words", "public", emptyList(), media = clips).inputStream())
+
+        assertEquals(mapOf("kotonoha-audio-words" to 2, "kotonoha-public" to 0), store.packs.value.associate { it.meta.packId to it.mediaCount })
+        assertEquals(listOf("本|ほん"), store.vocabCandidates(setOf(5)).map { it.mergeKey })
+        val example = VocabCard.assemble(store.vocabRows("本|ほん")).sections[0].senses[0].examples.single()
+        assertEquals(1, example.ord)
+        assertEquals(listOf<Byte>(1, 2), store.media("vocab:p1")?.toList())
+        assertEquals(listOf<Byte>(3), store.media("vocab_example:p1#${example.ord}")?.toList())
+        assertEquals(null, store.media("vocab:missing"))
+    }
+
     /** Runs against the real public pack when CI downloads it (KOTONOHA_TEST_PACK). */
     @Test
     fun importsRealPublicPack() = runTest {

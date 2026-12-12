@@ -2,7 +2,8 @@ package io.github.ryutasu.kotonoha.core.vocab
 
 import io.github.ryutasu.kotonoha.core.pack.PackKind
 
-data class VocabExample(val kind: String, val ja: String, val ruby: String, val zh: String?)
+/** [ord] is the row's position within its vocab entry; audio packs key example clips by it (§4.7.1). */
+data class VocabExample(val kind: String, val ja: String, val ruby: String, val zh: String?, val ord: Int = 0)
 
 /** One `vocab` row of one pack, with its examples (docs/content-pack.md §4.3–4.4). */
 data class VocabRow(

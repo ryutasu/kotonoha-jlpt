@@ -8,6 +8,7 @@ import io.github.ryutasu.kotonoha.core.fsrs.Rating
 import io.github.ryutasu.kotonoha.core.vocab.VocabCard
 import io.github.ryutasu.kotonoha.data.SettingsRepository
 import io.github.ryutasu.kotonoha.data.StudyRepository
+import io.github.ryutasu.kotonoha.core.vocab.VocabExample
 import io.github.ryutasu.kotonoha.tts.Pronouncer
 import io.github.ryutasu.kotonoha.tts.TtsStatus
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,6 +37,7 @@ class ReviewViewModel @Inject constructor(
     private val _ui = MutableStateFlow<ReviewUi>(ReviewUi.Loading)
     val ui: StateFlow<ReviewUi> = _ui
     val ttsStatus: StateFlow<TtsStatus> = pronouncer.ttsStatus
+    val canSpeak: StateFlow<Boolean> = pronouncer.canSpeak
 
     private var done = 0
     private var shownAt = 0L
@@ -54,6 +56,8 @@ class ReviewViewModel @Inject constructor(
         val s = _ui.value as? ReviewUi.Showing ?: return
         pronouncer.speak(s.card)
     }
+
+    fun speakExample(vocabKey: String, example: VocabExample) = pronouncer.speak(vocabKey, example)
 
     fun answer(rating: Rating) {
         val s = _ui.value as? ReviewUi.Showing ?: return

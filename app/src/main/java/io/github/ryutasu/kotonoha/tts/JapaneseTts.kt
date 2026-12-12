@@ -33,4 +33,8 @@ class JapaneseTts @Inject constructor(@ApplicationContext context: Context) : Te
     fun speak(text: String) {
         if (_status.value == TtsStatus.Ready) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, text)
     }
+
+    fun stop() {
+        if (_status.value == TtsStatus.Ready) tts.stop()
+    }
 }

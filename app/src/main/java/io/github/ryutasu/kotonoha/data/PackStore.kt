@@ -19,7 +19,7 @@ import java.io.InputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
-data class InstalledPack(val meta: PackMeta, val vocabCount: Int, val file: File)
+data class InstalledPack(val meta: PackMeta, val vocabCount: Int, val file: File, val mediaCount: Int = 0)
 
 data class SourceInfo(val title: String, val author: String, val license: String, val attribution: String, val url: String?)
 
@@ -151,8 +151,9 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
                 buildMap<String, String> { while (c.moveToNext()) put(c.getString(0), c.getString(1)) }
             }
             val m = (PackMeta.check(meta, p.version) as PackCheck.Ok).meta
-            val count = p.rawQuery("SELECT COUNT(*) FROM vocab", null).use { it.moveToFirst(); it.getInt(0) }
-            InstalledPack(m, count, f)
+            fun count(table: String) =
+                runCatching { p.rawQuery("SELECT COUNT(*) FROM $table", null).use { it.moveToFirst(); it.getInt(0) } }.getOrDefault(0)
+            InstalledPack(m, count("vocab"), f, count("media"))
         }
 
     private fun <T> query(block: (SQLiteDatabase, List<Pair<String, InstalledPack>>) -> T): T =
@@ -242,10 +243,21 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
 
     private fun examples(conn: SQLiteDatabase, alias: String, vocabKey: String): List<VocabExample> =
         runCatching {
-            conn.rawQuery("SELECT kind, ja, ruby, zh FROM $alias.vocab_example WHERE vocab_key = ? ORDER BY ord", arrayOf(vocabKey)).use { c ->
-                buildList { while (c.moveToNext()) add(VocabExample(c.getString(0), c.getString(1), c.getString(2) ?: c.getString(1), c.getString(3))) }
+            conn.rawQuery("SELECT kind, ja, ruby, zh, ord FROM $alias.vocab_example WHERE vocab_key = ? ORDER BY ord", arrayOf(vocabKey)).use { c ->
+                buildList { while (c.moveToNext()) add(VocabExample(c.getString(0), c.getString(1), c.getString(2) ?: c.getString(1), c.getString(3), c.getInt(4))) }
             }
         }.getOrDefault(emptyList())
+
+    /** Audio clip for [mediaKey] (`vocab:<vocab_key>` or `vocab_example:<vocab_key>#<ord>`, §4.7.1) from any installed pack. */
+    suspend fun media(mediaKey: String): ByteArray? = withContext(Dispatchers.IO) {
+        query { conn, packs ->
+            packs.filter { it.second.mediaCount > 0 }.firstNotNullOfOrNull { (alias, _) ->
+                conn.rawQuery("SELECT data FROM $alias.media WHERE media_key = ?", arrayOf(mediaKey)).use { c ->
+                    if (c.moveToFirst()) c.getBlob(0) else null
+                }
+            }
+        }
+    }
 
     suspend fun sources(): List<SourceInfo> = withContext(Dispatchers.IO) {
         query { conn, packs ->
