@@ -51,6 +51,7 @@ def main() -> int:
         return 0
     if args.cmd == "audio-assemble":
         from . import audio
+        args.out.parent.mkdir(parents=True, exist_ok=True)
         report = audio.assemble(args.pack, args.kind, [(lv, args.clips / f"n{lv}") for lv in args.levels], args.out,
                                 args.version, args.build_id, args.voice_version)
         args.out.with_suffix(".md").write_text(report, encoding="utf-8")
