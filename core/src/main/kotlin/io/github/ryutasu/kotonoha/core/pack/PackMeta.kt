@@ -32,7 +32,8 @@ data class PackMeta(
                 else -> return PackCheck.Invalid("kind 無效")
             }
             val title = meta["title"] ?: return PackCheck.Invalid("缺少 title")
-            val version = meta["pack_version"] ?: return PackCheck.Invalid("缺少 pack_version")
+            val version = meta["pack_version"]?.takeIf { SemVer.parse(it)?.major == major }
+                ?: return PackCheck.Invalid("pack_version 必須是 $major.x.y 格式")
             return PackCheck.Ok(PackMeta(id, version, kind, title, major, meta["schema_minor"]?.toIntOrNull() ?: 0))
         }
     }

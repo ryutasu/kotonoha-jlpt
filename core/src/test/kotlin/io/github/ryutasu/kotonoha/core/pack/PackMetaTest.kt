@@ -7,7 +7,7 @@ import org.junit.Test
 class PackMetaTest {
     private val base = mapOf(
         "format" to "kotonoha-pack", "schema_version" to "1", "schema_minor" to "0",
-        "pack_id" to "kotonoha-public", "pack_version" to "20261212-ab12cd3", "kind" to "public",
+        "pack_id" to "kotonoha-public", "pack_version" to "1.0.0", "kind" to "public",
         "title" to "言の葉 公開內容包", "created_at" to "2026-12-12T00:00:00Z", "generator" to "x",
     )
 
@@ -34,5 +34,7 @@ class PackMetaTest {
         assertTrue(PackMeta.check(base - "title", 1) is PackCheck.Invalid)
         assertTrue(PackMeta.check(base + ("pack_id" to "../evil"), 1) is PackCheck.Invalid)
         assertTrue(PackMeta.check(base + ("kind" to "secret"), 1) is PackCheck.Invalid)
+        assertTrue(PackMeta.check(base + ("pack_version" to "20261212-ab12cd3"), 1) is PackCheck.Invalid)
+        assertTrue(PackMeta.check(base + ("pack_version" to "2.0.0"), 1) is PackCheck.Invalid)
     }
 }

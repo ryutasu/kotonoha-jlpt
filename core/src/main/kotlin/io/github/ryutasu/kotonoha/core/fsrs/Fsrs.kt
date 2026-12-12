@@ -7,7 +7,8 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToLong
 
-// Kotlin port of FSRS-6 as implemented by py-fsrs 6.3.4 (MIT, open-spaced-repetition/py-fsrs).
+// Kotlin port of FSRS-6 as implemented by py-fsrs 6.3.4.
+// Copyright (c) 2022 Open Spaced Repetition, MIT License: see third_party/py-fsrs-LICENSE.txt.
 // Times are epoch milliseconds (UTC). Verified against tools/gen_fsrs_reference.py vectors.
 
 enum class Rating(val value: Int) {
