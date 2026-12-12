@@ -19,6 +19,22 @@ def main() -> int:
     s.add_argument("--pack", type=Path, required=True)
     s.add_argument("--voicevox", type=Path, required=True, help="VOICEVOX CORE downloader 的輸出資料夾")
     s.add_argument("--out", type=Path, default=Path("samples"))
+    a = sub.add_parser("audio-synth", help="合成一個等級的單字或例句音檔（可續跑：已完成的段落會跳過）")
+    a.add_argument("--pack", type=Path, required=True, help="對應的公開內容包")
+    a.add_argument("--voicevox", type=Path, required=True)
+    a.add_argument("--kind", choices=["words", "examples"], required=True)
+    a.add_argument("--level", type=int, choices=range(1, 6), required=True)
+    a.add_argument("--out", type=Path, required=True)
+    a.add_argument("--limit", type=int, default=0, help="只做前 N 段（CI 試跑用；0＝全部）")
+    m = sub.add_parser("audio-assemble", help="把合成好的音檔組成音檔包，並寫出報告")
+    m.add_argument("--pack", type=Path, required=True, help="對應的公開內容包")
+    m.add_argument("--kind", choices=["words", "examples"], required=True)
+    m.add_argument("--clips", type=Path, required=True, help="內含 n5…n1 子資料夾（audio-synth 的輸出）")
+    m.add_argument("--levels", type=int, nargs="+", default=[5, 4, 3, 2, 1])
+    m.add_argument("--out", type=Path, required=True, help="輸出的 .kpack")
+    m.add_argument("--version", required=True)
+    m.add_argument("--build-id")
+    m.add_argument("--voice-version", help="例 VOICEVOX CORE 0.17.1 / 0.vvm")
     v = sub.add_parser("validate", help="依 docs/content-pack.md §5 驗證 .kpack")
     v.add_argument("files", nargs="+", type=Path)
     args = ap.parse_args()
@@ -27,6 +43,19 @@ def main() -> int:
         from . import audio
         print(audio.sample(args.pack, args.voicevox, args.out))
         return 0
+    if args.cmd == "audio-synth":
+        from . import audio
+        items = audio.targets(args.pack, args.kind, args.level)
+        stats = audio.synthesize(items[:args.limit or None], lambda: audio.Voicevox(args.voicevox), args.out)
+        print(stats)
+        return 0
+    if args.cmd == "audio-assemble":
+        from . import audio
+        report = audio.assemble(args.pack, args.kind, [(lv, args.clips / f"n{lv}") for lv in args.levels], args.out,
+                                args.version, args.build_id, args.voice_version)
+        args.out.with_suffix(".md").write_text(report, encoding="utf-8")
+        print(report)
+        return 0 if "驗證：通過" in report else 1
 
     if args.cmd == "validate":
         failed = False

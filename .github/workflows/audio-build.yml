@@ -1,0 +1,109 @@
+name: audio-build
+
+# Full audio packs (VOICEVOX:四国めたん): one job per kind and level, resumable through actions/cache.
+# Run it from the Actions tab; re-running failed jobs continues where they stopped. Pull requests run a 20-clip smoke test.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/audio-build.yml", "tools/pipeline/kpack/audio.py", ".github/actions/voicevox/**"]
+
+env:
+  VOICEVOX_CORE: "0.17.1"
+  LIMIT: ${{ github.event_name == 'pull_request' && '20' || '0' }}
+
+jobs:
+  synth:
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [words, examples]
+        level: [5, 4, 3, 2, 1]
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    defaults:
+      run:
+        working-directory: tools/pipeline
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CLIPS: clips/${{ matrix.kind }}/n${{ matrix.level }}
+      CACHE_KEY: audio-${{ matrix.kind }}-n${{ matrix.level }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Public pack the audio is spoken from (sources.toml [audio].base_pack)
+        run: |
+          base=$(python -c "import tomllib; print(tomllib.load(open('sources.toml','rb'))['audio']['base_pack'])")
+          gh release download "pack-v$base" -p kotonoha-public.kpack -D base
+      - uses: ./.github/actions/voicevox
+        with:
+          version: ${{ env.VOICEVOX_CORE }}
+      - name: Restore clips from earlier runs
+        uses: actions/cache/restore@v4
+        with:
+          path: tools/pipeline/${{ env.CLIPS }}
+          key: ${{ env.CACHE_KEY }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ env.CACHE_KEY }}-
+      - name: Synthesize ${{ matrix.kind }} N${{ matrix.level }}
+        timeout-minutes: 330  # leave time to save what is done
+        run: >-
+          python -m kpack audio-synth --pack base/kotonoha-public.kpack --voicevox voicevox
+          --kind ${{ matrix.kind }} --level ${{ matrix.level }} --out "$CLIPS" --limit "$LIMIT"
+      - name: Save clips for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: tools/pipeline/${{ env.CLIPS }}
+          key: ${{ env.CACHE_KEY }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clips-${{ matrix.kind }}-n${{ matrix.level }}
+          path: tools/pipeline/clips/
+          retention-days: 7
+
+  assemble:
+    needs: synth
+    if: always()
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/pipeline
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Public pack the audio is spoken from
+        run: |
+          base=$(python -c "import tomllib; print(tomllib.load(open('sources.toml','rb'))['audio']['base_pack'])")
+          gh release download "pack-v$base" -p kotonoha-public.kpack -D base
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: clips-*
+          merge-multiple: true
+          path: tools/pipeline/clips
+      - name: Assemble audio packs and reports (not published)
+        run: |
+          version=$(python -c "import tomllib; print(tomllib.load(open('sources.toml','rb'))['audio']['version'])")
+          common=(--pack base/kotonoha-public.kpack --version "$version" --build-id "$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
+                  --voice-version "VOICEVOX CORE $VOICEVOX_CORE / 0.vvm")
+          status=0
+          python -m kpack audio-assemble "${common[@]}" --kind words --clips clips/words \
+            --out dist/kotonoha-audio-words.kpack > /dev/null || status=1
+          for l in 5 4 3 2 1; do
+            python -m kpack audio-assemble "${common[@]}" --kind examples --clips clips/examples --levels $l \
+              --out dist/kotonoha-audio-examples-n$l.kpack > /dev/null || status=1
+          done
+          for f in dist/*.kpack; do head -6 "${f%.kpack}.md"; echo; done | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -l dist
+          exit $status
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audio-packs
+          path: tools/pipeline/dist/
+          retention-days: 14

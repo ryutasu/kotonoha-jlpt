@@ -2,7 +2,8 @@ name: audio
 
 on:
   pull_request:
-    paths: ["tools/pipeline/kpack/voice.py", "tools/pipeline/kpack/audio.py", ".github/workflows/audio.yml"]
+    paths: ["tools/pipeline/kpack/voice.py", "tools/pipeline/kpack/audio.py", ".github/workflows/audio.yml",
+            ".github/actions/voicevox/**"]
   workflow_dispatch:
 
 env:
@@ -14,8 +15,6 @@ jobs:
     defaults:
       run:
         working-directory: tools/pipeline
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,19 +24,10 @@ jobs:
         run: python -m unittest discover -s tests
       - name: Build public pack (vocab only needed; skip the KANJIDIC2 download)
         run: python -m kpack build --out dist --kanjidic2 tests/fixtures/kanjidic2.xml
-      - name: Install VOICEVOX CORE ${{ env.VOICEVOX_CORE }} (CPU) and voice model 0.vvm (四国めたん)
-        run: |
-          command -v ffmpeg || sudo apt-get install -y ffmpeg
-          gh release download "$VOICEVOX_CORE" -R VOICEVOX/voicevox_core -p download-linux-x64 -O download
-          chmod +x download
-          # the downloader asks to accept the voice model terms (reviewed: docs/content-pack.md, audio pack)
-          echo y | ./download -o voicevox --exclude c-api --models-pattern 0.vvm
-          wheel=$(gh release view "$VOICEVOX_CORE" -R VOICEVOX/voicevox_core --json assets -q '.assets[].name' \
-            | grep -E '^voicevox_core-.*x86_64\.whl$' | grep -iv cuda | grep -E 'linux' | head -1)
-          echo "wheel: $wheel"
-          gh release download "$VOICEVOX_CORE" -R VOICEVOX/voicevox_core -p "$wheel"
-          pip install "$wheel"
-          ls voicevox voicevox/*
+      - name: Install VOICEVOX CORE ${{ env.VOICEVOX_CORE }} and voice model 0.vvm (四国めたん)
+        uses: ./.github/actions/voicevox
+        with:
+          version: ${{ env.VOICEVOX_CORE }}
       - name: Synthesize 50 sample clips
         run: python -m kpack audio-sample --pack dist/kotonoha-public.kpack --voicevox voicevox --out samples
       - name: Sample table
