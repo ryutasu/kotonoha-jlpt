@@ -1,6 +1,7 @@
-"""KANJIDIC2 XML (EDRDG) -> kanji rows."""
+"""KANJIDIC2 (EDRDG XML, or the jmdict-simplified JSON mirror) -> kanji rows."""
 import gzip
 import json
+import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -12,6 +13,8 @@ def _int(el):
 
 
 def parse(path: Path) -> tuple[list[dict], str]:
+    if str(path).endswith(".json.zip"):
+        return _parse_json(path)
     opener = gzip.open if str(path).endswith(".gz") else open
     with opener(path, "rb") as f:
         root = ET.parse(f).getroot()  # stdlib expat does not expand external entities
@@ -34,6 +37,28 @@ def parse(path: Path) -> tuple[list[dict], str]:
             meanings_en=json.dumps([m.text for m in c.iter("meaning") if m.get("m_lang") is None], ensure_ascii=False),
         ))
     return rows, version
+
+
+def _parse_json(path: Path) -> tuple[list[dict], str]:
+    """scriptin/jmdict-simplified kanjidic2-en-*.json.zip: same data, GitHub-hosted and versioned."""
+    with zipfile.ZipFile(path) as z:
+        d = json.loads(z.read(z.namelist()[0]))
+    rows = []
+    for c in d["characters"]:
+        rm = c["readingMeaning"] or {"groups": [], "nanori": []}
+        readings = [r for g in rm["groups"] for r in g["readings"]]
+        dump = lambda xs: json.dumps(xs, ensure_ascii=False)  # noqa: E731
+        rows.append(dict(
+            literal=c["literal"], source_id=SOURCE_ID, grade=c["misc"]["grade"],
+            stroke_count=(c["misc"]["strokeCounts"] or [None])[0], freq_rank=c["misc"]["frequency"],
+            jlpt_old=c["misc"]["jlptLevel"],
+            radical=next((r["value"] for r in c["radicals"] if r["type"] == "classical"), None),
+            on_readings=dump([r["value"] for r in readings if r["type"] == "ja_on"]),
+            kun_readings=dump([r["value"] for r in readings if r["type"] == "ja_kun"]),
+            nanori=dump(rm["nanori"]),
+            meanings_en=dump([m["value"] for g in rm["groups"] for m in g["meanings"] if m["lang"] == "en"]),
+        ))
+    return rows, f"{d['databaseVersion']} ({d['dictDate']})"
 
 
 SOURCE = dict(

@@ -10,6 +10,7 @@ import tarfile
 import time
 import tomllib
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections import Counter
 from pathlib import Path
@@ -68,7 +69,16 @@ def fetch(cache: Path, kanjidic2_path: Path | None = None) -> Inputs:
             for m in members:
                 m.name = Path(m.name).name
             t.extractall(kanjivg_dir, members=members, filter="data")
-    kd = kanjidic2_path or _download(k["url"], cache / "kanjidic2.xml.gz")
+    kd = kanjidic2_path
+    if kd is None:
+        tag = k["mirror_tag"]
+        try:
+            kd = _download(f"https://github.com/{k['mirror_repo']}/releases/download/"
+                           f"{urllib.parse.quote(tag)}/kanjidic2-en-{urllib.parse.quote(tag)}.json.zip",
+                           cache / f"kanjidic2-en-{tag}.json.zip")
+        except urllib.error.URLError as err:
+            print(f"KANJIDIC2 mirror failed ({err}); falling back to EDRDG")
+            kd = _download(k["url"], cache / "kanjidic2.xml.gz")
     return Inputs(notes, f"{e['commit']}", Path(kd), kanjivg_dir, v["tag"])
 
 
@@ -80,7 +90,9 @@ def build(inputs: Inputs, out: Path, pack_version: str, build_id: str | None = N
     kanji, kd_version = kanjidic2.parse(inputs.kanjidic2)
     strokes = kanjivg.parse(inputs.kanjivg_dir)
     sources = [dict(eggrolls.SOURCE, version=inputs.notes_version),
-               dict(kanjidic2.SOURCE, version=kd_version),
+               dict(kanjidic2.SOURCE, version=kd_version, attribution=kanjidic2.SOURCE["attribution"] + (
+                   "資料檔取自 jmdict-simplified 的 JSON 轉換版（https://github.com/scriptin/jmdict-simplified）。"
+                   if str(inputs.kanjidic2).endswith(".json.zip") else "")),
                dict(kanjivg.SOURCE, version=inputs.kanjivg_version)]
 
     path = out / PACK_FILE

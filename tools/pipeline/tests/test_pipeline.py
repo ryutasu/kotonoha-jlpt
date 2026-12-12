@@ -113,6 +113,14 @@ class KanjidicTest(unittest.TestCase):
         self.assertEqual((k["stroke_count"], k["grade"], json.loads(k["meanings_en"])), (2, None, []))
 
 
+class KanjidicJsonTest(unittest.TestCase):
+    def test_json_mirror_gives_same_rows_as_xml(self):
+        xml_rows, xml_version = kanjidic2.parse(FIX / "kanjidic2.xml")
+        json_rows, json_version = kanjidic2.parse(FIX / "kanjidic2-en.json.zip")
+        self.assertEqual(json_rows, xml_rows)
+        self.assertEqual(json_version, xml_version)
+
+
 class KanjiVGTest(unittest.TestCase):
     def test_parse_main_files_only(self):
         rows = {r["literal"]: r for r in kanjivg.parse(FIX / "kanjivg" / "kanji")}
