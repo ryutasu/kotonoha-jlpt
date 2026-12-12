@@ -148,8 +148,8 @@ jobs:
       - name: Print screenshots for reviewers who cannot download artifacts
         if: always()
         run: |
-          ls -la screens/screens || exit 0
-          for f in screens/screens/*.png; do
+          ls -la screens || exit 0
+          for f in screens/*.png; do
             if command -v convert > /dev/null; then convert "$f" -resize 540x "$f"; fi
             echo "SCREENSHOT-BEGIN $(basename "$f")"; base64 -w0 "$f"; echo; echo "SCREENSHOT-END"
           done
