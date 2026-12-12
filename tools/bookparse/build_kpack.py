@@ -18,9 +18,10 @@ import extract
 import ichisatsu
 import kiso_jiten
 import oishii
+import scanned
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
-from kpack import pack as kpack  # noqa: E402  one schema for every pack: tools/pipeline/kpack/schema.sql
+from kpack import markup, pack as kpack  # noqa: E402  one schema for every pack: tools/pipeline/kpack/schema.sql
 
 BOOKS = [  # (file name, source_id, title, level, parser)
     ("JLPT N2 この一冊で合格する.pdf", "book-ichisatsu-n2", "JLPT N2 この一冊で合格する", 2, "ichisatsu"),
@@ -28,6 +29,9 @@ BOOKS = [  # (file name, source_id, title, level, parser)
     ("おいしいかんじ N1 .pdf", "book-oishii-kanji-n1", "おいしいかんじ N1", 1, "oishii"),
     ("違いをあらわす「基礎日本語辞典」 (角川ソフィア文庫).azw3", "book-kiso-jiten", "違いをあらわす「基礎日本語辞典」",
      None, "kiso"),
+    # Scanned books: read from the page JSON in <out>/ocr/<source_id>/ (see scanned.py), not from the PDF.
+    ("新日檢JLPT N1關鍵單字2500.pdf", "book-keyword2500-n1", "新日檢JLPT N1關鍵單字2500", 1, "scanned"),
+    ("新日檢JLPT N2關鍵單字2,500.pdf", "book-keyword2500-n2", "新日檢JLPT N2關鍵單字2,500", 2, "scanned"),
 ]
 # N1 book has no 表記/語形成, so its 問題 numbers mean different types: map by instruction text instead.
 INSTR_SUBTYPE = [("読み方", "漢字読み"), ("漢字で書く", "表記"), ("使い方", "用法"), ("意味が最も近い", "言い換え類義"),
@@ -160,8 +164,41 @@ def add_kiso(db, entries, sid, level):
     kpack.insert(db, "synonym_note", notes)
 
 
+def add_scanned(db, entries, sid, level):
+    rows, examples, seen, bad = [], [], {}, []
+    for i, e in enumerate(entries):
+        if not e.get("word") or not e.get("reading"):
+            continue
+        mk = nfkc(f"{e['word']}|{e['reading']}")
+        n = seen[mk] = seen.get(mk, 0) + 1
+        key = f"{sid}:v:{mk}" + (f"#{n}" if n > 1 else "")
+        note = "／".join(filter(None, [
+            "別寫：" + "、".join(e["alt_words"]) if e.get("alt_words") else None,
+            "別讀：" + "、".join(e["alt_readings"]) if e.get("alt_readings") else None,
+            "活用：" + scanned.forms_text(e.get("forms")) if e.get("forms") else None, e.get("note")])) or None
+        rows.append(dict(vocab_key=key, merge_key=mk, source_id=sid, level=level, sort_key=i, headword=e["word"],
+                         reading=e["reading"], pitch=e.get("pitch") or None, pos=e.get("pos") or None,
+                         meaning_zh=e.get("meaning_zh") or None, note_ja=note,
+                         tags=json.dumps([e["tag"]] if e.get("tag") else [], ensure_ascii=False)))
+        ex = []
+        if e.get("example_ruby"):
+            ex.append(("example", e["example_ruby"], e.get("example_zh")))
+        for r in e.get("related") or []:
+            w = r.get("word") or r.get("text")
+            if w:
+                ruby = f"{{{w}|{r['reading']}}}" if r.get("word") and r.get("reading") and r["reading"] != w else w
+                ex.append(("antonym" if r.get("type") == "相反字" else "related", ruby, r.get("meaning_zh")))
+        bad += [f"{e.get('id')}: {ruby}" for _, ruby, _ in ex if markup.problems(ruby)]
+        examples += [dict(vocab_key=key, ord=o, kind=k, ja=markup.plain(ruby), ruby=ruby, zh=zh or None,
+                          source_id=sid) for o, (k, ruby, zh) in enumerate(ex, 1) if not markup.problems(ruby)]
+    if bad:
+        print(f"{sid}：{len(bad)} 句標記有誤，未收錄：", *bad[:10], sep="\n  ")
+    kpack.insert(db, "vocab", rows)
+    kpack.insert(db, "vocab_example", examples)
+
+
 KANJI = re.compile(r"[\u3400-\u9fff々]")
-ADD = {"ichisatsu": add_ichisatsu, "oishii": add_oishii, "kiso": add_kiso}
+ADD = {"ichisatsu": add_ichisatsu, "oishii": add_oishii, "kiso": add_kiso, "scanned": add_scanned}
 
 
 def main():
@@ -178,6 +215,10 @@ def main():
         cached = Path(a.cache) / f"{sid}.json" if a.cache else None
         if cached and cached.exists():
             data = json.loads(cached.read_text(encoding="utf-8"))
+        elif kind == "scanned":
+            if not (out / "ocr" / sid).is_dir():
+                print("略過（還沒有辨識結果）：", out / "ocr" / sid); continue
+            data = scanned.load(out / "ocr" / sid)
         elif not pdf.exists():
             print("略過（找不到檔案）：", pdf); continue
         else:

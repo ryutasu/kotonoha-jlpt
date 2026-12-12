@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import ichisatsu  # noqa: E402
 import kiso_jiten  # noqa: E402
 import oishii  # noqa: E402
+import scanned  # noqa: E402
 from build_kpack import u, b, strip_marks  # noqa: E402
 
 
@@ -139,3 +140,30 @@ def test_integrated_listening_two_questions_and_wrapped_option():
     assert (q1["sub"], q1["answer"], q1["stem"], q1["options"]) == (1, 4, "男の人はどれにしますか。", ["あ", "い", "う", "え"])
     assert (q2["sub"], q2["answer"], q2["options"][3]) == (2, 3, "とても長い選択肢でございますので次の行に続いてしまう企画")
     assert q1["script"] == q2["script"] == "話の本文。\n男：会話。"
+
+
+def test_scanned_pages_to_pack(tmp_path):
+    import json
+    import sqlite3
+    from build_kpack import add_scanned, kpack
+    page = {"pdf_page": 7, "printed_page": "006", "entries": [
+        {"id": "006-01", "word": "見る", "reading": "みる", "alt_words": ["観る"], "alt_readings": [],
+         "meaning_zh": "看", "pos": "動II他", "pitch": "1", "example_ruby": "{空|そら}を<b>{見|み}</b>る。",
+         "example_zh": "看天空。", "forms": {"て": "見て"}, "note": None, "uncertain": [],
+         "related": [{"type": "相反字", "word": "隠す", "reading": "かくす", "meaning_zh": "藏", "text": None},
+                     {"type": "相似字", "word": None, "reading": None, "meaning_zh": None, "text": "{壊|こわ"}]}],
+        "extras": [{"type": "擬聲擬態語", "word": "わくわく", "reading": "わくわく", "meaning_zh": "興奮"}]}
+    (tmp_path / "ocr").mkdir()
+    (tmp_path / "ocr" / "p007.json").write_text(json.dumps(page, ensure_ascii=False), encoding="utf-8")
+    entries = scanned.load(tmp_path / "ocr")
+    src = [dict(source_id="s", title="t", author="a", url=None, version=None, license="proprietary",
+                license_url=None, attribution="t", redistributable=0)]
+    pack = tmp_path / "p.kpack"
+    with kpack.create(pack, pack_id="p", pack_version="1.0.0", kind="personal", title="t", sources=src) as db:
+        add_scanned(db, entries, "s", 1)
+    assert kpack.validate(pack) == []
+    db = sqlite3.connect(pack)
+    assert db.execute("SELECT headword, note_ja, tags FROM vocab ORDER BY sort_key").fetchall() == [
+        ("見る", "別寫：観る／活用：て 見て", "[]"), ("わくわく", None, '["擬聲擬態語"]')]
+    assert db.execute("SELECT kind, ja, ruby FROM vocab_example ORDER BY ord").fetchall() == [
+        ("example", "空を見る。", "{空|そら}を<b>{見|み}</b>る。"), ("antonym", "隠す", "{隠す|かくす}")]
