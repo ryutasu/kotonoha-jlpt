@@ -219,7 +219,7 @@ class BuildTest(unittest.TestCase):
             out = Path(d)
             inputs = build.Inputs(notes=FIX / "notes.csv", notes_version="abc",
                                   kanjidic2=FIX / "kanjidic2.xml", kanjivg_dir=FIX / "kanjivg" / "kanji",
-                                  kanjivg_version="r1")
+                                  kanjivg_version="r1", zh_fixes=FIX / "zh_tw.tsv")
             manifest = build.build(inputs, out, pack_version="1.2.3", build_id="b1")
             kpack_file = out / "kotonoha-public.kpack"
             self.assertEqual(pack.validate(kpack_file), [])
@@ -233,6 +233,13 @@ class BuildTest(unittest.TestCase):
             report = (out / "report.md").read_text(encoding="utf-8")
             self.assertIn("高校", report)
             self.assertIn("驗證：通過", report)
+            notes = build.release_notes(manifest, "## 1.2.3\n\n- 修正\n\n## 1.0.0\n\n- 舊\n")
+            self.assertIn("- 修正", notes)
+            self.assertNotIn("- 舊", notes)
+            self.assertIn("pack-latest/kotonoha-public.kpack", notes)
+            self.assertNotIn("抽樣", notes)
+            with self.assertRaises(SystemExit):
+                build.release_notes(manifest, "## 9.9.9\n")
             licenses = (out / "LICENSES.md").read_text(encoding="utf-8")
             for s in ("CC-BY-NC-4.0", "CC-BY-SA-4.0", "CC-BY-SA-3.0", "egg rolls"):
                 self.assertIn(s, licenses)
@@ -267,8 +274,8 @@ class DownloadRetryTest(unittest.TestCase):
             def __exit__(self, *a):
                 return False
 
-        def flaky(url, timeout):
-            calls.append(url)
+        def flaky(req, timeout):
+            calls.append(req.full_url)
             if len(calls) < 3:
                 raise urllib.error.URLError("timed out")
             return Resp(b"data")
@@ -278,3 +285,82 @@ class DownloadRetryTest(unittest.TestCase):
             dest = build._download("https://example.invalid/x", Path(d) / "x")
             self.assertEqual(dest.read_bytes(), b"data")
         self.assertEqual(len(calls), 3)
+
+
+class FixesTest(unittest.TestCase):
+    def rows(self):
+        vocab = [dict(vocab_key="k", meaning_zh="資料；數據")]
+        examples = [dict(vocab_key="k", ord=1, zh="提取數據")]
+        return vocab, examples
+
+    def write(self, d, text):
+        p = Path(d) / "zh_tw.tsv"
+        p.write_text("# comment\n" + text, encoding="utf-8")
+        return p
+
+    def test_applies_substring_fix_to_the_named_row_only(self):
+        from kpack import fixes
+        vocab, examples = self.rows()
+        with tempfile.TemporaryDirectory() as d:
+            n = fixes.apply(vocab, examples, self.write(d, "vocab_example\tk\t1\tzh\t數據\t資料\n"))
+        self.assertEqual((n, examples[0]["zh"], vocab[0]["meaning_zh"]), (1, "提取資料", "資料；數據"))
+
+    def test_stale_fix_fails_loudly(self):
+        from kpack import fixes
+        vocab, examples = self.rows()
+        with tempfile.TemporaryDirectory() as d, self.assertRaises(ValueError):
+            fixes.apply(vocab, examples, self.write(d, "vocab\tk\t\tmeaning_zh\t視頻\t影片\n"))
+
+    def test_term_hits_counts_mainland_terms(self):
+        from kpack import fixes
+        vocab, examples = self.rows()
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "t.txt"
+            p.write_text("# c\n數據\t資料\n視頻\t影片\n", encoding="utf-8")
+            self.assertEqual(fixes.term_hits(vocab, examples, p), {"數據": 2})
+
+
+class SchemaMinor1Test(unittest.TestCase):
+    def make(self, d):
+        return PackTest.make(self, d, kind="personal", redistributable=0)
+
+    def test_minor_1_tables_and_nullable_meaning(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.make(d)
+            db = sqlite3.connect(p)
+            self.assertEqual(dict(db.execute("SELECT key, value FROM pack_meta"))["schema_minor"], "1")
+            db.execute("UPDATE vocab SET meaning_zh = NULL")
+            db.execute("INSERT INTO grammar (grammar_key, merge_key, source_id, pattern, meaning_zh, meaning_ja, forms, chapter)"
+                       " VALUES ('g','〜ばかり','s1','〜ばかり',NULL,'…だけ','[\"ばかりだ\"]','第1章')")
+            db.execute("INSERT INTO question (question_key, source_id, section, stem, choices, answer, explanation_ja)"
+                       " VALUES ('q','s1','vocab','<u>字</u>','[\"a\",\"b\"]',0,'説明')")
+            db.execute("INSERT INTO passage (passage_key, source_id, ruby) VALUES ('p','s1','<u>{字|じ}</u>を読む')")
+            db.execute("INSERT INTO kanji_mnemonic VALUES ('字','s1',1,'[\"宀\",\"子\"]','家の中の子','[\"ジ\"]','[]','[\"もじ\"]','子',1)")
+            db.execute("INSERT INTO kanji_example VALUES ('字','s1',1,'文字','{文字|もじ}','もじ')")
+            db.commit()
+            db.close()
+            self.assertEqual(pack.validate(p), [])
+
+    def test_minor_1_bad_rows_caught(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.make(d)
+            db = sqlite3.connect(p)
+            db.execute("INSERT INTO kanji_mnemonic VALUES ('字','s1',9,'x',NULL,'[]','[]','[]',NULL,1)")
+            db.execute("INSERT INTO kanji_example VALUES ('字','s1',1,'文字','{文字|もじ}です','もじ')")
+            db.execute("INSERT INTO grammar (grammar_key, merge_key, source_id, pattern, forms) VALUES ('g','a','s1','a','x')")
+            db.commit()
+            db.close()
+            errors = "\n".join(pack.validate(p))
+            for word in ("kanji_mnemonic.level", "kanji_mnemonic.components", "kanji_example.ruby", "grammar.forms"):
+                self.assertIn(word, errors)
+
+    def test_minor_0_pack_without_new_tables_still_validates(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.make(d)
+            db = sqlite3.connect(p)
+            db.execute("DROP TABLE kanji_mnemonic")
+            db.execute("DROP TABLE kanji_example")
+            db.execute("UPDATE pack_meta SET value='0' WHERE key='schema_minor'")
+            db.commit()
+            db.close()
+            self.assertEqual(pack.validate(p), [])

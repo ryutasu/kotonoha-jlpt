@@ -10,7 +10,8 @@ on:
 
 concurrency:
   group: content-pack-${{ github.ref }}
-  cancel-in-progress: true
+  # never cancel a publish half-way on main; superseded PR builds can go
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -23,6 +24,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Week number (cache key)
+        id: week
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      # EDRDG is slow at times: download each source at most once a week (exact key, so KANJIDIC2 stays fresh)
+      - uses: actions/cache@v4
+        with:
+          path: tools/pipeline/.cache
+          key: sources-${{ hashFiles('tools/pipeline/sources.toml') }}-${{ steps.week.outputs.week }}
       - name: Unit tests
         run: python -m unittest discover -s tests -v
       - name: Build public pack
@@ -31,12 +40,6 @@ jobs:
         run: python -m kpack validate dist/kotonoha-public.kpack
       - name: Report
         run: cat dist/report.md | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Release notes (CHANGELOG section + report)
-        run: |
-          version=$(python -c "from kpack import build; print(build.configured_version())")
-          awk -v v="## $version" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > dist/notes.md
-          test -s dist/notes.md || { echo "CHANGELOG.md 缺少 ## $version 一節"; exit 1; }
-          { echo; echo "---"; echo; cat dist/report.md; } >> dist/notes.md
       - uses: actions/upload-artifact@v4
         with:
           name: kotonoha-public-pack
@@ -70,12 +73,18 @@ jobs:
               --title "公開內容包 v$version" --notes-file dist/notes.md
             echo "published=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Point pack-latest at the new version (fixed download URL for the app)
-        if: steps.release.outputs.published == 'true'
+      - name: Point pack-latest at this version (fixed download URL for the app)
         run: |
           version=$(python3 -c "import json;print(json.load(open('dist/pack-manifest.json'))['pack_version'])")
+          # compare with what pack-latest serves now, so a re-run repairs a half-finished publish
+          current=$(gh release download pack-latest -p pack-manifest.json -O - 2>/dev/null \
+            | python3 -c "import json,sys;print(json.load(sys.stdin)['pack_version'])" 2>/dev/null || true)
+          if [ "$current" = "$version" ]; then echo "pack-latest 已是 $version"; exit 0; fi
           gh release view pack-latest >/dev/null 2>&1 || \
             gh release create pack-latest --target "$GITHUB_SHA" --latest=false --title "公開內容包（最新）" --notes "-"
           gh release upload pack-latest dist/kotonoha-public.kpack dist/pack-manifest.json dist/LICENSES.md \
             dist/report.md --clobber
-          gh release edit pack-latest --notes "目前等於 [pack-v$version](https://github.com/$GH_REPO/releases/tag/pack-v$version)。APP 用固定網址下載本 Release 的檔案。"
+          gh release edit pack-latest --title "公開內容包（最新版：v$version）" --notes "$(printf '%s\n\n%s\n\n%s' \
+            "這裡永遠是最新版的公開內容包，目前內容等於 [v$version](https://github.com/$GH_REPO/releases/tag/pack-v$version)。" \
+            "在言の葉 APP 中選擇「下載公開內容包」會自動從這裡取得；也可以下載附件 kotonoha-public.kpack，再於 APP 中選擇「匯入內容包」。" \
+            "各版本的變更與授權說明請看對應的版本頁。")"

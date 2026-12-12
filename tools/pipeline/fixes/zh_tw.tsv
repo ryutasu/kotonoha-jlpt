@@ -1,0 +1,26 @@
+# 繁中台灣用語修正表：table	vocab_key	ord	field	原文片段	改為。原文片段找不到時建置會失敗，請重新檢查。
+vocab	0bb7b676-2ed7-11ef-a183-99ad05e145f0		meaning_zh	質量	品質
+vocab	49c0eb66-b061-11ef-b775-e7560ea47657		meaning_zh	（質量）	（品質）
+vocab_example	0bd2fdaa-2ed7-11ef-a183-99ad05e145f0	2	zh	（質量）	（品質）
+vocab_example	0bee498e-2ed7-11ef-a183-99ad05e145f0	3	zh	數據	資料
+vocab_example	b937c3d6-692e-11ef-95f0-b30e867324a9	2	zh	數據	資料
+vocab_example	79c01802-679e-11ef-89c9-3b0955f1365d	2	zh	數據	資料
+vocab	7d579202-ce68-11ef-9903-4d5df4b0073e		meaning_zh	默認，預設	預設
+vocab_example	7d579202-ce68-11ef-9903-4d5df4b0073e	2	zh	默認	預設
+vocab_example	0bf0b3a4-2ed7-11ef-a183-99ad05e145f0	2	zh	網絡	交流網
+vocab_example	0c6c5f86-2ed7-11ef-a183-99ad05e145f0	1	zh	主導項目	主導專案
+vocab_example	0c7d9c10-2ed7-11ef-a183-99ad05e145f0	1	zh	對項目進行投資	投資事業
+vocab_example	0ca7f956-2ed7-11ef-a183-99ad05e145f0	1	zh	這個項目	這個專案
+vocab_example	0cd4ad3e-2ed7-11ef-a183-99ad05e145f0	1	zh	這個項目	這個專案
+vocab_example	0c6e1a4c-2ed7-11ef-a183-99ad05e145f0	1	zh	新項目	新專案
+vocab_example	0b883bf8-2ed7-11ef-a183-99ad05e145f0	1	zh	開啟盒子	打開盒子
+vocab	0c4c151e-2ed7-11ef-a183-99ad05e145f0		meaning_zh	自行車	腳踏車
+vocab	88d5ea74-4e79-11f1-beee-f9338ab5b368		meaning_zh	自行車旅行	騎腳踏車旅行
+vocab	f2159516-ce4b-11ef-9903-4d5df4b0073e		meaning_zh	自行車	腳踏車
+vocab_example	0b56ec10-2ed7-11ef-a183-99ad05e145f0	2	zh	自行車	腳踏車
+vocab_example	49b8d606-b061-11ef-b775-e7560ea47657	1	zh	自行車	腳踏車
+vocab_example	88d5ea74-4e79-11f1-beee-f9338ab5b368	1	zh	騎自行車	騎腳踏車
+vocab_example	4a647d44-b061-11ef-b775-e7560ea47657	1	zh	電動自行車	電動腳踏車
+vocab	0b6a1ed4-2ed7-11ef-a183-99ad05e145f0		meaning_zh	摩托車	機車，摩托車
+vocab_example	0b6a1ed4-2ed7-11ef-a183-99ad05e145f0	1	zh	騎摩托車	騎機車
+vocab_example	79d17b9c-679e-11ef-89c9-3b0955f1365d	2	zh	騎著摩托車	騎著機車

@@ -22,7 +22,7 @@ python -m kpack validate dist/kotonoha-public.kpack   # 驗證任何 .kpack（�
 
 `.github/workflows/content-pack.yml`：PR 上只建置與測試（產物在 Actions artifact）；合併到 `main` 後，若 `sources.toml` 的 `[pack].version` 還沒有對應 Release 就發佈：
 
-- 版本化：`pack-vX.Y.Z`（MAJOR＝schema_version；MINOR＝新增內容或來源；PATCH＝修正），Release notes 取自 [CHANGELOG.md](CHANGELOG.md) 該版一節＋驗證報告
+- 版本化：`pack-vX.Y.Z`（MAJOR＝schema_version；MINOR＝新增內容或來源；PATCH＝修正），Release 說明＝[CHANGELOG.md](CHANGELOG.md) 該版一節＋內容筆數、下載方式、授權（`build.release_notes`）；驗證報告只當附件 `report.md`
 - 版本號沒變的 push 只建置驗證，不發佈
 - 固定網址（APP 用，永遠等於最新版）：`https://github.com/ryutasu/kotonoha-jlpt/releases/download/pack-latest/kotonoha-public.kpack`
 
@@ -41,6 +41,11 @@ with pack.create("my.kpack", pack_id="personal-books", pack_version="1.0.0", kin
 ```
 
 完成後跑 `python -m kpack validate my.kpack`。
+
+## 繁中用語修正
+
+- `fixes/zh_tw.tsv`：人工確認過的台灣用語修正（指定列、原文片段→改為）。原文片段在來源更新後對不上時建置會失敗，避免誤改。
+- `fixes/mainland_terms.txt`：大陸用語檢查清單，命中次數列在驗證報告，確認後寫進修正表。
 
 ## 不收錄
 

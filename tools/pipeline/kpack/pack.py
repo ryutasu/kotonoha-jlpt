@@ -9,19 +9,24 @@ from pathlib import Path
 from . import markup
 
 SCHEMA_VERSION = 1
-SCHEMA_MINOR = 0
+SCHEMA_MINOR = 1
 GENERATOR = "kotonoha-pipeline 1.0"
 META_KEYS = ("format", "schema_version", "schema_minor", "pack_id", "pack_version", "kind", "title",
              "created_at", "generator")
 
 JSON_COLUMNS = {"vocab": ["tags"], "kanji": ["on_readings", "kun_readings", "nanori", "meanings_en"],
-                "kanji_strokes": ["strokes"], "question": ["choices"], "synonym_note": ["members"]}
+                "kanji_strokes": ["strokes"], "question": ["choices"], "synonym_note": ["members"],
+                "grammar": ["forms"],
+                "kanji_mnemonic": ["components", "on_readings", "kun_readings", "glosses_ja"]}
 MARKUP_COLUMNS = {"vocab_example": ["ruby"], "grammar_example": ["ruby"], "grammar": ["pattern"],
-                  "passage": ["ruby"], "synonym_note": ["explanation_zh"], "question": ["stem"]}
+                  "passage": ["ruby"], "synonym_note": ["explanation_zh"], "question": ["stem"],
+                  "kanji_example": ["ruby"]}
+UNDERLINE_OK = ("question", "passage")  # §3: <u> marks the tested part in question stems and passages
+RUBY_PAIRS = ("vocab_example", "grammar_example", "kanji_example")  # ruby without markup must equal ja
 FOREIGN_KEYS = [("vocab_example", "vocab_key", "vocab", "vocab_key"),
                 ("grammar_example", "grammar_key", "grammar", "grammar_key"),
                 ("question", "passage_key", "passage", "passage_key")]
-LEVEL_TABLES = ("vocab", "grammar", "passage", "question", "synonym_note")
+LEVEL_TABLES = ("vocab", "grammar", "passage", "question", "synonym_note", "kanji_mnemonic")
 
 
 @contextlib.contextmanager
@@ -96,23 +101,26 @@ def validate(path: Path, limit: int = 5) -> list[str]:
             bad(f"{table}.source_id 不在 source 表",
                 [r[0] for r in db.execute(f"SELECT DISTINCT source_id FROM {table}") if r[0] not in sources])
 
+    columns = {t: {r[1] for r in db.execute(f"PRAGMA table_info({t})")} for t in tables}
+    has = lambda t, c: c in columns.get(t, ())  # noqa: E731  older minors may lack newer tables/columns
+
     for table, cols in JSON_COLUMNS.items():
-        for col in cols:
+        for col in (c for c in cols if has(table, c)):
             bad(f"{table}.{col} 不是 JSON 陣列",
-                [v for (v,) in db.execute(f"SELECT {col} FROM {table}") if not _is_json_list(v)])
+                [v for (v,) in db.execute(f"SELECT {col} FROM {table} WHERE {col} IS NOT NULL") if not _is_json_list(v)])
 
     for table, cols in MARKUP_COLUMNS.items():
-        for col in cols:
+        for col in (c for c in cols if has(table, c)):
             values = [v for (v,) in db.execute(f"SELECT {col} FROM {table} WHERE {col} IS NOT NULL")]
-            if table == "question":  # §4.8: <u> is allowed in question stems only
+            if table in UNDERLINE_OK:
                 values = [v.replace("<u>", "").replace("</u>", "") for v in values]
             bad(f"{table}.{col} 標記錯誤", [v for v in values if markup.problems(v)])
 
-    for table in ("vocab_example", "grammar_example"):
+    for table in (t for t in RUBY_PAIRS if has(t, "ruby")):
         bad(f"{table}.ruby 去標記後不等於 ja",
             [(ja, ruby) for ja, ruby in db.execute(f"SELECT ja, ruby FROM {table}") if markup.plain(ruby) != ja])
 
-    for table in LEVEL_TABLES:
+    for table in (t for t in LEVEL_TABLES if has(t, "level")):
         bad(f"{table}.level 不在 1..5",
             [v for (v,) in db.execute(f"SELECT level FROM {table} WHERE level IS NOT NULL AND level NOT BETWEEN 1 AND 5")])
 
