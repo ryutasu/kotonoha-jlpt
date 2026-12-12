@@ -1,0 +1,50 @@
+"""KANJIDIC2 XML (EDRDG) -> kanji rows."""
+import gzip
+import json
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+SOURCE_ID = "kanjidic2"
+
+
+def _int(el):
+    return int(el.text) if el is not None else None
+
+
+def parse(path: Path) -> tuple[list[dict], str]:
+    opener = gzip.open if str(path).endswith(".gz") else open
+    with opener(path, "rb") as f:
+        root = ET.parse(f).getroot()  # stdlib expat does not expand external entities
+    head = root.find("header")
+    version = f"{head.findtext('database_version')} ({head.findtext('date_of_creation')})"
+    rows = []
+    for c in root.iter("character"):
+        def readings(kind):
+            return [r.text for r in c.iter("reading") if r.get("r_type") == kind]
+        rows.append(dict(
+            literal=c.findtext("literal"), source_id=SOURCE_ID,
+            grade=_int(c.find("misc/grade")),
+            stroke_count=_int(c.find("misc/stroke_count")),  # first one is the accepted count
+            freq_rank=_int(c.find("misc/freq")),
+            jlpt_old=_int(c.find("misc/jlpt")),
+            radical=_int(c.find("radical/rad_value[@rad_type='classical']")),
+            on_readings=json.dumps(readings("ja_on"), ensure_ascii=False),
+            kun_readings=json.dumps(readings("ja_kun"), ensure_ascii=False),
+            nanori=json.dumps([n.text for n in c.iter("nanori")], ensure_ascii=False),
+            meanings_en=json.dumps([m.text for m in c.iter("meaning") if m.get("m_lang") is None], ensure_ascii=False),
+        ))
+    return rows, version
+
+
+SOURCE = dict(
+    source_id=SOURCE_ID,
+    title="KANJIDIC2",
+    author="Electronic Dictionary Research and Development Group (EDRDG)",
+    url="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project",
+    license="CC-BY-SA-4.0",
+    license_url="https://www.edrdg.org/edrdg/licence.html",
+    attribution=("漢字資料使用 KANJIDIC2，著作權屬 Electronic Dictionary Research and Development Group，"
+                 "依其授權（CC BY-SA 4.0）使用：https://www.edrdg.org/edrdg/licence.html 。"
+                 "言の葉僅轉換格式，本表依同一授權釋出。"),
+    redistributable=1,
+)

@@ -1,0 +1,81 @@
+name: content-pack
+
+on:
+  pull_request:
+    paths: ["tools/pipeline/**", "docs/content-pack.md", ".github/workflows/content-pack.yml"]
+  push:
+    branches: [main]
+    paths: ["tools/pipeline/**", "docs/content-pack.md", ".github/workflows/content-pack.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: content-pack-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Build public pack
+        run: python -m kpack build --out dist --build-id "$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
+      - name: Validate
+        run: python -m kpack validate dist/kotonoha-public.kpack
+      - name: Report
+        run: cat dist/report.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Release notes (CHANGELOG section + report)
+        run: |
+          version=$(python -c "from kpack import build; print(build.configured_version())")
+          awk -v v="## $version" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > dist/notes.md
+          test -s dist/notes.md || { echo "CHANGELOG.md 缺少 ## $version 一節"; exit 1; }
+          { echo; echo "---"; echo; cat dist/report.md; } >> dist/notes.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kotonoha-public-pack
+          path: tools/pipeline/dist/
+          retention-days: 14
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kotonoha-public-pack
+          path: dist
+      - name: Versioned release (only when pack-vX.Y.Z does not exist yet)
+        id: release
+        run: |
+          version=$(python3 -c "import json;print(json.load(open('dist/pack-manifest.json'))['pack_version'])")
+          if gh release view "pack-v$version" >/dev/null 2>&1; then
+            echo "pack-v$version 已發佈，版本號沒變就不重發。"
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          else
+            gh release create "pack-v$version" dist/kotonoha-public.kpack dist/pack-manifest.json dist/LICENSES.md \
+              dist/report.md --target "$GITHUB_SHA" --latest=false \
+              --title "公開內容包 v$version" --notes-file dist/notes.md
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Point pack-latest at the new version (fixed download URL for the app)
+        if: steps.release.outputs.published == 'true'
+        run: |
+          version=$(python3 -c "import json;print(json.load(open('dist/pack-manifest.json'))['pack_version'])")
+          gh release view pack-latest >/dev/null 2>&1 || \
+            gh release create pack-latest --target "$GITHUB_SHA" --latest=false --title "公開內容包（最新）" --notes "-"
+          gh release upload pack-latest dist/kotonoha-public.kpack dist/pack-manifest.json dist/LICENSES.md \
+            dist/report.md --clobber
+          gh release edit pack-latest --notes "目前等於 [pack-v$version](https://github.com/$GH_REPO/releases/tag/pack-v$version)。APP 用固定網址下載本 Release 的檔案。"
