@@ -5,7 +5,7 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
-    paths-ignore: ["tools/pipeline/**", "docs/**"]
+    paths-ignore: ["tools/pipeline/**", "tools/bookparse/**", "docs/**", "*.md", ".github/workflows/content-pack.yml"]
   workflow_dispatch:
 
 permissions:
@@ -79,12 +79,15 @@ jobs:
           fi
           export KOTONOHA_VERSION_NAME="$VERSION"
           export KOTONOHA_VERSION_CODE=$(( BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3] ))
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            export KOTONOHA_KEYSTORE="$RUNNER_TEMP/release.jks"
-          else
-            echo "::warning::No signing secrets set; the release APK is signed with a throwaway debug key and cannot update an installed copy."
-          fi
+          # A release signed with any other key could never be updated in place, so refuse to publish without it.
+          for v in KEYSTORE_BASE64 KOTONOHA_KEYSTORE_PASSWORD KOTONOHA_KEY_ALIAS KOTONOHA_KEY_PASSWORD; do
+            if [ -z "${!v}" ]; then
+              echo "::error::Missing signing secret for $v. Add KOTONOHA_KEYSTORE_BASE64, KOTONOHA_KEYSTORE_PASSWORD, KOTONOHA_KEY_ALIAS and KOTONOHA_KEY_PASSWORD under Settings > Secrets and variables > Actions, then re-run this job."
+              exit 1
+            fi
+          done
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          export KOTONOHA_KEYSTORE="$RUNNER_TEMP/release.jks"
           ./gradlew --no-daemon :app:assembleRelease
           cp app/build/outputs/apk/release/app-release.apk "kotonoha-${GITHUB_REF_NAME}.apk"
           # Release notes: this version's section of CHANGELOG.md.
@@ -96,5 +99,66 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "kotonoha-${GITHUB_REF_NAME}.apk" \
-            --title "言の葉 ${GITHUB_REF_NAME}" --notes-file "$RUNNER_TEMP/notes.md" --latest
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "kotonoha-${GITHUB_REF_NAME}.apk" --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --latest
+          else
+            gh release create "$GITHUB_REF_NAME" "kotonoha-${GITHUB_REF_NAME}.apk" \
+              --title "言の葉 ${GITHUB_REF_NAME}" --notes-file "$RUNNER_TEMP/notes.md" --latest
+          fi
+
+  smoke:
+    # Runs the real app on an emulator and saves screenshots of each screen.
+    if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Build test APKs
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+
+      - name: Smoke test on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true || touch smoke-failed
+            mkdir -p screens
+            adb exec-out run-as io.github.ryutasu.kotonoha tar -c -C files screens | tar -x -C . || true
+            test ! -f smoke-failed
+
+      - name: Print screenshots for reviewers who cannot download artifacts
+        if: always()
+        run: |
+          ls -la screens || exit 0
+          for f in screens/*.png; do
+            if command -v convert > /dev/null; then convert "$f" -resize 540x "$f"; fi
+            echo "SCREENSHOT-BEGIN $(basename "$f")"; base64 -w0 "$f"; echo; echo "SCREENSHOT-END"
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-screenshots
+          path: |
+            screens/
+            app/build/reports/androidTests/
+          retention-days: 14
