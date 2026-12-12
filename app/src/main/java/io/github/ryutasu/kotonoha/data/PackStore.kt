@@ -43,11 +43,15 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
     private val _packs = MutableStateFlow<List<InstalledPack>>(emptyList())
     val packs: StateFlow<List<InstalledPack>> = _packs
 
-    init { reopen() }
+    init {
+        dir.listFiles { f -> f.name.endsWith(".part") }?.forEach { it.delete() }
+        reopen()
+    }
 
     /** Validates [input] as a .kpack and installs it, replacing any pack with the same pack_id. */
     suspend fun import(input: InputStream): PackMeta = withContext(Dispatchers.IO) {
-        val tmp = File(context.cacheDir, "import-${System.nanoTime()}.kpack")
+        // Staged in the packs folder itself so the final rename is atomic: a failed import never touches the old pack.
+        val tmp = File(dir, "import-${System.nanoTime()}.part")
         try {
             input.use { src -> tmp.outputStream().use { src.copyTo(it) } }
             val meta = validate(tmp)
@@ -55,7 +59,7 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
                 closeLocked()
                 try {
                     val target = File(dir, "${meta.packId}.kpack")
-                    if (!tmp.renameTo(target)) tmp.copyTo(target, overwrite = true)
+                    if (!tmp.renameTo(target)) throw PackImportException("無法寫入內容包，請確認手機儲存空間")
                 } finally {
                     reopenLocked()
                 }

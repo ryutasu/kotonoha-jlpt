@@ -8,7 +8,7 @@ plugins {
     alias(libs.plugins.room)
 }
 
-// Release signing comes from CI secrets; without them release builds use the debug key.
+// Release signing comes from CI secrets; local release builds without them use the debug key (CI refuses to publish those).
 val releaseStore = System.getenv("KOTONOHA_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
 
 android {
@@ -93,4 +93,11 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.kotlinx.coroutines.test)
+
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
