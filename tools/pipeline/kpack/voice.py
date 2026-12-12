@@ -4,9 +4,9 @@ import re
 from . import markup
 
 _SMALL = set("ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ")
-_E_ROW = set("えけげせぜてでねへべぺめれエケゲセゼテデネヘベペメレ")
-_O_ROW = set("おこごそぞとどのほぼぽもよろょオコゴソゾトドノホボポモヨロョ")
-_U_ROW = set("うくぐすずつづぬふぶぷむゆるゅウクグスズツヅヌフブプムユルュ")
+_VOWEL = {c: v for v, row in zip("あいうえお", ["あかがさざただなはばぱまやらわゃぁゎ", "いきぎしじちぢにひびぴみりぃ",
+                                              "うくぐすずつづぬふぶぷむゆるゅぅゔ", "えけげせぜてでねへべぺめれぇ",
+                                              "おこごそぞとどのほぼぽもよろをょぉ"]) for c in row}
 
 
 def hira(s: str) -> str:
@@ -18,11 +18,11 @@ def kata(s: str) -> str:
 
 
 def _norm(s: str) -> str:
-    """Spelling-insensitive reading: drop ー and the う/い that only lengthen the previous vowel."""
+    """Spelling-insensitive reading: drop ー and the vowel kana that only lengthen the previous vowel."""
     out = []
     for c in hira(s).replace("〜", ""):
-        prev = out[-1] if out else ""
-        if c == "ー" or (c == "う" and prev in _O_ROW | _U_ROW) or (c == "い" and prev in _E_ROW):
+        v = _VOWEL.get(out[-1]) if out else None
+        if c == "ー" or (c in "あいうえお" and v and (c == v or (c, v) in (("う", "お"), ("い", "え")))):
             continue
         out.append(c)
     return "".join(out)
@@ -51,6 +51,8 @@ def kana(reading: str, acc: int) -> str:
     out, n = [], 0
     k = kata(reading)
     for i, c in enumerate(k):
+        if c == "ー":  # VOICEVOX kana has no ー: repeat the previous vowel
+            c = kata(_VOWEL.get(hira(k[i - 1]), "ー")) if i else c
         out.append(c)
         if c not in _SMALL:
             n += 1

@@ -20,7 +20,7 @@ class Clip:
     text: str
     reading: str  # reading our data gives
     engine_reading: str  # what OpenJTalk read
-    reading_source: str  # engine | data (we fell back to our reading)
+    reading_source: str  # engine | data (we fell back to our reading) | engine-fallback (our reading failed to parse)
     deck_accent: int | None  # words: accent from the deck pitch
     engine_accent: int | None  # words: what OpenJTalk would have used (single phrase only)
     final_accents: list[int]
@@ -50,8 +50,11 @@ class Voicevox:
             source, morae = "data", voice.mora_count(reading.replace("〜", ""))
         acc = voice.accent(pitch, morae)
         if source == "data":
-            phrases = self.synth.create_accent_phrases_from_kana(
-                voice.kana(reading.replace("〜", ""), acc or morae), self.style)
+            try:
+                phrases = self.synth.create_accent_phrases_from_kana(
+                    voice.kana(reading.replace("〜", ""), acc or morae), self.style)
+            except Exception:  # kana the parser rejects: keep the engine reading, flagged in the report
+                source, acc = "engine-fallback", None
         elif acc:  # one word = one accent phrase with the deck's accent
             moras = [m for p in phrases for m in p.moras]
             phrases = self.synth.replace_mora_data(

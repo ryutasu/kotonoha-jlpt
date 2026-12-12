@@ -9,6 +9,8 @@ class VoiceTextTest(unittest.TestCase):
         self.assertTrue(voice.same_reading("セーカツ", "せいかつ"))
         self.assertTrue(voice.same_reading("カメラ", "カメラ"))
         self.assertFalse(voice.same_reading("マ", "かん"))
+        self.assertTrue(voice.same_reading("ギタア", "ギター"))  # VOICEVOX mora text spells ー as the vowel
+        self.assertTrue(voice.same_reading("オカアサン", "おかあさん"))
 
     def test_accent_from_deck_pitch(self):
         # VOICEVOX has no accent 0: heiban is written as accent = number of morae
@@ -21,6 +23,8 @@ class VoiceTextTest(unittest.TestCase):
         self.assertEqual(voice.kana("せっかく", 4), "セッカク'")
         self.assertEqual(voice.kana("だいたい", 1), "ダ'イタイ")
         self.assertEqual(voice.kana("きゃく", 1), "キャ'ク")  # small kana belong to the previous mora
+        self.assertEqual(voice.kana("ギター", 1), "ギ'タア")  # VOICEVOX kana has no ー
+        self.assertEqual(voice.kana("ニュース", 1), "ニュ'ウス")
 
     def test_mora_count(self):
         self.assertEqual(voice.mora_count("きゃっかん"), 4)
