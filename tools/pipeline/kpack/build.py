@@ -165,6 +165,7 @@ def _report(path: Path, manifest: dict, errors: list[str]) -> str:
                  f"{'，例 ' + ''.join(mismatch[:30]) if mismatch else ''}")
     lines.append("\n## 已知限制\n\n- 繁中釋義來自原牌組（作者註明採台灣用語），本管線未另做用語校正。"
                  "\n- KANJIDIC2 沒有中文字義，漢字表只有英文字義。"
+                 "\n- KANJIDIC2 畫數與 KanjiVG 筆畫數不一致的字，多為字形差異（如辶的一點／兩點、飠），筆順以 KanjiVG 字形為準。"
                  "\n- 漢字新制 N 級不寫入內容包，由 APP 依單字表推算（規格 §7）。")
     db.close()
     return "\n".join(lines) + "\n"
