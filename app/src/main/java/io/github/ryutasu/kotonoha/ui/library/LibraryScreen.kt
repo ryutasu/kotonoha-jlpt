@@ -112,17 +112,17 @@ fun LibraryScreen(vm: LibraryViewModel = hiltViewModel()) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text("書庫", fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
-        Text("內容包是單字資料的來源。公開包可直接下載；你自己的書整理成的個人包請用「匯入檔案」，它只會存在這支手機上。", fontSize = 14.sp, color = Kc.Subtle)
+        Text("內容包是單字資料的來源。公開包可直接下載；你自己的書整理成的個人包請用「匯入內容包」，它只會存在這支手機上。", fontSize = 14.sp, color = Kc.Subtle)
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Button(
                 onClick = vm::download, enabled = !status.busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Kc.Leaf), shape = RoundedCornerShape(12.dp),
-            ) { Text(if (packs.any { it.meta.kind == PackKind.Public }) "更新公開包" else "下載公開包") }
+            ) { Text(if (packs.any { it.meta.kind == PackKind.Public }) "更新公開內容包" else "下載公開內容包") }
             OutlinedButton(
                 onClick = { picker.launch(arrayOf("*/*")) }, enabled = !status.busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 shape = RoundedCornerShape(12.dp),
-            ) { Text("匯入檔案", color = Kc.Leaf) }
+            ) { Text("匯入內容包", color = Kc.Leaf) }
         }
         if (status.busy) {
             val p = status.progress
