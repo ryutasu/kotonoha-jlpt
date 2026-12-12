@@ -7,8 +7,10 @@ local.properties
 captures/
 *.keystore
 *.jks
-!app/debug-shared.keystore
 # Never commit content packs (copyrighted personal data) or audio.
 *.kpack
 *.mp3
 *.wav
+tools/pipeline/dist/
+tools/pipeline/.cache/
+__pycache__/

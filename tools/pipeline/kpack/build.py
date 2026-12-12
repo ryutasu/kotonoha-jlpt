@@ -1,0 +1,171 @@
+"""Fetch pinned sources and build the public pack, its manifest, licence list and sampled QA report."""
+import dataclasses
+import hashlib
+import io
+import json
+import random
+import re
+import sqlite3
+import tarfile
+import tomllib
+import urllib.request
+from collections import Counter
+from pathlib import Path
+
+from . import eggrolls, kanjidic2, kanjivg, markup, pack
+
+PACK_FILE = "kotonoha-public.kpack"
+SOURCES_TOML = Path(__file__).parent.parent / "sources.toml"
+
+
+@dataclasses.dataclass
+class Inputs:
+    notes: Path
+    notes_version: str
+    kanjidic2: Path
+    kanjivg_dir: Path
+    kanjivg_version: str
+
+
+def _download(url: str, dest: Path) -> Path:
+    if not dest.exists():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(url, timeout=120) as r:
+            data = r.read()
+        tmp = dest.with_suffix(dest.suffix + ".part")
+        tmp.write_bytes(data)
+        tmp.replace(dest)  # an interrupted download must not leave a truncated file in the cache
+    return dest
+
+
+def fetch(cache: Path, kanjidic2_path: Path | None = None) -> Inputs:
+    """Download pinned inputs into cache (re-used when present). kanjidic2_path overrides the EDRDG download."""
+    cfg = tomllib.loads(SOURCES_TOML.read_text(encoding="utf-8"))
+    e, v, k = cfg["eggrolls"], cfg["kanjivg"], cfg["kanjidic2"]
+    notes = _download(f"https://raw.githubusercontent.com/{e['repo']}/{e['commit']}/{e['notes']}",
+                      cache / f"notes-{e['commit'][:12]}.csv")
+    kanjivg_dir = cache / f"kanjivg-{v['tag']}"
+    if not kanjivg_dir.exists():
+        tgz = _download(f"https://codeload.github.com/{v['repo']}/tar.gz/refs/tags/{v['tag']}",
+                        cache / f"kanjivg-{v['tag']}.tar.gz")
+        with tarfile.open(tgz) as t:
+            members = [m for m in t.getmembers() if re.fullmatch(r"[^/]+/kanji/[0-9a-f]+(-\w+)?\.svg", m.name)]
+            for m in members:
+                m.name = Path(m.name).name
+            t.extractall(kanjivg_dir, members=members, filter="data")
+    kd = kanjidic2_path or _download(k["url"], cache / "kanjidic2.xml.gz")
+    return Inputs(notes, f"{e['commit']}", Path(kd), kanjivg_dir, v["tag"])
+
+
+def build(inputs: Inputs, out: Path, pack_version: str) -> dict:
+    out.mkdir(parents=True, exist_ok=True)
+    vocab, examples = eggrolls.parse(inputs.notes)
+    kanji, kd_version = kanjidic2.parse(inputs.kanjidic2)
+    strokes = kanjivg.parse(inputs.kanjivg_dir)
+    sources = [dict(eggrolls.SOURCE, version=inputs.notes_version),
+               dict(kanjidic2.SOURCE, version=kd_version),
+               dict(kanjivg.SOURCE, version=inputs.kanjivg_version)]
+
+    path = out / PACK_FILE
+    with pack.create(path, pack_id="kotonoha-public", pack_version=pack_version, kind="public",
+                     title="言の葉 公開內容包", sources=sources) as db:
+        pack.insert(db, "vocab", vocab)
+        pack.insert(db, "vocab_example", examples)
+        pack.insert(db, "kanji", kanji)
+        pack.insert(db, "kanji_strokes", strokes)
+
+    errors = pack.validate(path)
+    manifest = dict(
+        format="kotonoha-pack", schema_version=pack.SCHEMA_VERSION, schema_minor=pack.SCHEMA_MINOR,
+        pack_id="kotonoha-public", pack_version=pack_version, file=PACK_FILE,
+        size=path.stat().st_size, sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+        counts={"vocab": len(vocab), "vocab_example": len(examples), "kanji": len(kanji), "kanji_strokes": len(strokes)},
+        sources=[{k: s[k] for k in ("source_id", "license", "version")} for s in sources],
+    )
+    (out / "pack-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (out / "LICENSES.md").write_text(_licenses(sources), encoding="utf-8")
+    (out / "report.md").write_text(_report(path, manifest, errors), encoding="utf-8")
+    if errors:
+        raise SystemExit("內容包驗證失敗：\n" + "\n".join(errors))
+    return manifest
+
+
+def _licenses(sources: list[dict]) -> str:
+    lines = ["# 言の葉 公開內容包：資料來源與授權\n",
+             "本內容包是下列來源的彙編，各來源分表保存、互不混合。使用時請遵守各自授權。\n"]
+    for s in sources:
+        lines += [f"## {s['title']}\n", f"- 來源 ID：`{s['source_id']}`", f"- 作者：{s['author']}",
+                  f"- 網址：{s['url']}", f"- 版本：{s['version']}",
+                  f"- 授權：{s['license']}（{s['license_url']}）", f"- 署名：{s['attribution']}\n"]
+    lines.append("未收錄：Anki 牌組的單字音檔（NHK）、例句音檔（VOICEPEAK）與簡體中文欄位。\n")
+    return "\n".join(lines)
+
+
+def _report(path: Path, manifest: dict, errors: list[str]) -> str:
+    db = sqlite3.connect(path)
+    q = lambda sql, *args: db.execute(sql, args).fetchall()  # noqa: E731
+    rnd = random.Random(manifest["pack_version"])  # same version -> same sample
+    lines = [f"# 公開內容包抽樣驗證報告 {manifest['pack_version']}\n",
+             f"- 檔案：`{manifest['file']}`，{manifest['size'] / 1e6:.1f} MB，sha256 `{manifest['sha256']}`",
+             f"- 驗證：{'通過' if not errors else '失敗'}"]
+    lines += [f"  - {e}" for e in errors]
+    lines += ["\n## 筆數\n", "| 表 | 筆數 |", "|---|---|"] + [f"| {k} | {v:,} |" for k, v in manifest["counts"].items()]
+
+    lines += ["\n## 單字分級\n", "| 級 | 總數 | 高頻 | 中頻 | 低頻 |", "|---|---|---|---|---|"]
+    for level, total, hi, mid, lo in q("SELECT level, COUNT(*), SUM(freq_band='high'), SUM(freq_band='mid'), "
+                                       "SUM(freq_band='low') FROM vocab GROUP BY level ORDER BY level DESC"):
+        lines.append(f"| N{level} | {total:,} | {hi or '-'} | {mid or '-'} | {lo or '-'} |")
+
+    kinds = dict(q("SELECT kind, COUNT(*) FROM vocab_example GROUP BY kind"))
+    no_example = q("SELECT COUNT(*) FROM vocab WHERE vocab_key NOT IN "
+                   "(SELECT vocab_key FROM vocab_example WHERE kind='example')")[0][0]
+    dup = q("SELECT COUNT(*) FROM (SELECT merge_key FROM vocab GROUP BY merge_key HAVING COUNT(*) > 1)")[0][0]
+    vocab_kanji = Counter(c for (h,) in q("SELECT headword FROM vocab") for c in h if "一" <= c <= "鿿")
+    in_kd = {r[0] for r in q("SELECT literal FROM kanji")}
+    in_vg = {r[0] for r in q("SELECT literal FROM kanji_strokes")}
+    marked_head = q("SELECT COUNT(*) FROM vocab WHERE headword GLOB '*[[<{|]*'")[0][0]
+    odd_reading = sum(1 for (r,) in q("SELECT reading FROM vocab") if re.search(r"[^ぁ-ゖァ-ヺー〜・]", r))
+    loanwords = q("SELECT COUNT(*) FROM vocab WHERE origin IS NOT NULL")[0][0]
+    pct = lambda n, d: f"{n:,}/{d:,}（{100 * n / d:.1f}%）" if d else "0/0"  # noqa: E731
+    lines += ["\n## 自動檢查\n",
+              f"- 例句種類：{kinds}",
+              f"- 沒有任何「例句」（只有關聯詞／反義詞）的單字：{no_example:,}",
+              f"- 共用 merge_key 的詞形組數（同表記同讀音不同義，見規格 §4.3.1）：{dup}",
+              f"- 表記含標記或括號：{marked_head}",
+              f"- 讀音含假名以外字元：{odd_reading}（外來語語源已移至 origin：{loanwords:,}）",
+              f"- 釋義為空：{q('SELECT COUNT(*) FROM vocab WHERE meaning_zh = \"\"')[0][0]}",
+              f"- 單字表出現的漢字 {len(vocab_kanji):,} 個，KANJIDIC2 收錄 {pct(len(set(vocab_kanji) & in_kd), len(vocab_kanji))}，"
+              f"KanjiVG 有筆順 {pct(len(set(vocab_kanji) & in_vg), len(vocab_kanji))}",
+              f"- 單字表漢字缺筆順者：{''.join(sorted(set(vocab_kanji) - in_vg)) or '無'}",
+              f"- KANJIDIC2 常用漢字（grade≤8）有筆順：{pct(*q('SELECT SUM(literal IN (SELECT literal FROM kanji_strokes)), COUNT(*) FROM kanji WHERE grade <= 8')[0])}"]
+
+    lines += ["\n## 單字抽樣（30 筆，依版本號固定亂數）\n", "請人工核對：讀音、釋義、例句翻譯、振假名位置。\n",
+              "| 級 | 表記 | 讀音 | 音調 | 詞性 | 釋義 | 第一個例句（振假名） | 翻譯 |", "|---|---|---|---|---|---|---|---|"]
+    keys = [r[0] for r in q("SELECT vocab_key FROM vocab ORDER BY vocab_key")]
+    for key in sorted(rnd.sample(keys, min(30, len(keys)))):
+        level, head, reading, pitch, pos, meaning = q(
+            "SELECT level, headword, reading, pitch, pos, meaning_zh FROM vocab WHERE vocab_key=?", key)[0]
+        ex = q("SELECT ruby, zh FROM vocab_example WHERE vocab_key=? ORDER BY ord LIMIT 1", key) or [("", "")]
+        cell = lambda s: (s or "").replace("|", "｜")  # noqa: E731
+        lines.append(f"| N{level} | {head} | {reading} | {pitch or ''} | {pos or ''} | {cell(meaning)} | "
+                     f"{cell(ex[0][0]).replace('<b>', '**').replace('</b>', '**')} | {cell(ex[0][1])} |")
+
+    lines += ["\n## 漢字抽樣（15 筆，單字表中出現者）\n", "| 漢字 | 學年 | 畫數 | 筆順筆畫數 | 音讀 | 訓讀 | 英文字義 |", "|---|---|---|---|---|---|---|"]
+    for c in sorted(rnd.sample(sorted(set(vocab_kanji) & in_kd), min(15, len(set(vocab_kanji) & in_kd)))):
+        grade, count, on, kun, meanings = q(
+            "SELECT grade, stroke_count, on_readings, kun_readings, meanings_en FROM kanji WHERE literal=?", c)[0]
+        s = q("SELECT strokes FROM kanji_strokes WHERE literal=?", c)
+        n = len(json.loads(s[0][0])) if s else "-"
+        flag = "" if n == count else " ⚠"
+        lines.append(f"| {c} | {grade or '-'} | {count} | {n}{flag} | {'、'.join(json.loads(on))} | "
+                     f"{'、'.join(json.loads(kun))} | {', '.join(json.loads(meanings)[:4])} |")
+    mismatch = [lit for lit, cnt, st in q("SELECT k.literal, k.stroke_count, s.strokes FROM kanji k "
+                                          "JOIN kanji_strokes s USING(literal)") if len(json.loads(st)) != cnt]
+    lines.append(f"\n- KANJIDIC2 畫數與 KanjiVG 筆畫數不一致：{len(mismatch)} 字"
+                 f"{'，例 ' + ''.join(mismatch[:30]) if mismatch else ''}")
+    lines.append("\n## 已知限制\n\n- 繁中釋義來自原牌組（作者註明採台灣用語），本管線未另做用語校正。"
+                 "\n- KANJIDIC2 沒有中文字義，漢字表只有英文字義。"
+                 "\n- KANJIDIC2 畫數與 KanjiVG 筆畫數不一致的字，多為字形差異（如辶的一點／兩點、飠），筆順以 KanjiVG 字形為準。"
+                 "\n- 漢字新制 N 級不寫入內容包，由 APP 依單字表推算（規格 §7）。")
+    db.close()
+    return "\n".join(lines) + "\n"

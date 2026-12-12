@@ -1,0 +1,68 @@
+name: content-pack
+
+on:
+  pull_request:
+    paths: ["tools/pipeline/**", "docs/content-pack.md", ".github/workflows/content-pack.yml"]
+  push:
+    branches: [main]
+    paths: ["tools/pipeline/**", "docs/content-pack.md", ".github/workflows/content-pack.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: content-pack-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Build public pack
+        run: python -m kpack build --out dist --pack-version "$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
+      - name: Validate
+        run: python -m kpack validate dist/kotonoha-public.kpack
+      - name: Report
+        run: cat dist/report.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kotonoha-public-pack
+          path: tools/pipeline/dist/
+          retention-days: 14
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kotonoha-public-pack
+          path: dist
+      - name: Versioned release
+        run: |
+          version=$(python3 -c "import json;print(json.load(open('dist/pack-manifest.json'))['pack_version'])")
+          if gh release view "pack-$version" >/dev/null 2>&1; then
+            gh release upload "pack-$version" dist/* --clobber
+          else
+            gh release create "pack-$version" dist/* --target "$GITHUB_SHA" --latest=false \
+              --title "公開內容包 $version" --notes-file dist/report.md
+          fi
+      - name: Rolling pack-latest release (fixed download URL for the app)
+        run: |
+          gh release view pack-latest >/dev/null 2>&1 || \
+            gh release create pack-latest --target "$GITHUB_SHA" --latest=false --title "公開內容包（最新）" --notes "滾動更新"
+          gh release upload pack-latest dist/* --clobber
+          gh release edit pack-latest --notes-file dist/report.md
