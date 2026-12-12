@@ -205,6 +205,15 @@ class PackTest(unittest.TestCase):
         from kpack import build
         self.assertRegex(build.configured_version(), r"^\d+\.\d+\.\d+$")
 
+    def test_validate_requires_a_synonym_explanation(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.make(d)
+            db = sqlite3.connect(p)
+            db.execute("INSERT INTO synonym_note (note_key, source_id, title, members) VALUES ('n','s1','a／b','[]')")
+            db.commit()
+            db.close()
+            self.assertTrue(any("synonym_note" in e for e in pack.validate(p)))
+
     def test_validate_catches_bad_answer_index(self):
         with tempfile.TemporaryDirectory() as d:
             p = self.make(d)

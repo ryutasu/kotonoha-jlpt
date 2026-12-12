@@ -124,6 +124,10 @@ def validate(path: Path, limit: int = 5) -> list[str]:
         bad(f"{table}.level 不在 1..5",
             [v for (v,) in db.execute(f"SELECT level FROM {table} WHERE level IS NOT NULL AND level NOT BETWEEN 1 AND 5")])
 
+    if has("synonym_note", "explanation_ja"):
+        bad("synonym_note 沒有任何解說", [k for (k,) in db.execute(
+            "SELECT note_key FROM synonym_note WHERE explanation_zh IS NULL AND explanation_ja IS NULL")])
+
     bad("question.answer 不是 choices 的有效索引",
         [k for k, c, a in db.execute("SELECT question_key, choices, answer FROM question")
          if not _is_json_list(c) or not 0 <= a < len(json.loads(c))])
