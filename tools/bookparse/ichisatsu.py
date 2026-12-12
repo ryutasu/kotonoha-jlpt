@@ -12,8 +12,6 @@ GRAMMAR_ID = re.compile(r"^(\d{2,3})$")
 QHEAD = re.compile(r"^問題(\d+)\s*(.*)$")
 OPT = re.compile(r"(?:^|\s)([1-4])\s+(?=\S)")
 ANS = re.compile(r"([①-⑳])\s*(\d)(?:\s*[（(]([^）)]*)[）)])?")
-QTYPE = {"漢字読み": "kanji_reading", "表記": "orthography", "語形成": "word_formation",
-         "文脈規定": "context", "言い換え類義": "paraphrase", "用法": "usage"}
 
 
 def clean_lines(text):
@@ -22,9 +20,6 @@ def clean_lines(text):
         lines.pop()  # printed page number (question numbers stay: they never end a page above 20)
     return lines
 
-
-def kana_only(s):
-    return all(unicodedata.name(c, "").startswith(("HIRAGANA", "KATAKANA")) or c in "ー〜～・" for c in s)
 
 
 # ---------------- vocab ----------------

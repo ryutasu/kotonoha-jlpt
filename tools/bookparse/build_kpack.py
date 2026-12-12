@@ -23,8 +23,6 @@ BOOKS = [  # (file name, source_id, title, level, parser)
     ("JLPT N1 この一冊で合格する.pdf", "book-ichisatsu-n1", "JLPT N1 この一冊で合格する", 1, "ichisatsu"),
     ("おいしいかんじ N1 .pdf", "book-oishii-kanji-n1", "おいしいかんじ N1", 1, "oishii"),
 ]
-SUBTYPE = {("vocabulary", 1): "漢字読み", ("vocabulary", 2): "表記", ("vocabulary", 3): "語形成",
-           ("vocabulary", 4): "文脈規定", ("vocabulary", 5): "言い換え類義", ("vocabulary", 6): "用法"}
 # N1 book has no 表記/語形成, so its 問題 numbers mean different types: map by instruction text instead.
 INSTR_SUBTYPE = [("読み方", "漢字読み"), ("漢字で書く", "表記"), ("使い方", "用法"), ("意味が最も近い", "言い換え類義"),
                  ("★", "文の組み立て"), ("文章", "文章の文法")]
@@ -94,7 +92,7 @@ def subtype_of(q):
     for k, v in INSTR_SUBTYPE:
         if k in (q["instruction"] or ""):
             return v
-    return SUBTYPE.get((q["section"], q["mondai"])) if q["mondai"] in (3, 4) else "文脈規定"
+    return "語形成" if q["mondai"] == 3 else "文脈規定"  # N2 問題3＝語形成; N1 has no 語形成
 
 
 def add_ichisatsu(db, data, sid, level):
@@ -155,8 +153,9 @@ def main():
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     (out / "intermediate").mkdir(exist_ok=True)
     pack = out / "personal-books.kpack"
-    pack.unlink(missing_ok=True)
-    db = sqlite3.connect(pack)
+    tmp = pack.with_suffix(".kpack.tmp")  # build aside so a crash never destroys the last good pack
+    tmp.unlink(missing_ok=True)
+    db = sqlite3.connect(tmp)
     db.executescript(SCHEMA)
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     meta = {"format": "kotonoha-pack", "schema_version": "1", "schema_minor": "0", "pack_id": "personal-books",
@@ -184,6 +183,7 @@ def main():
     db.execute("PRAGMA user_version = 1")
     db.execute("VACUUM")
     db.close()
+    tmp.replace(pack)
     print(json.dumps(report, ensure_ascii=False, indent=1))
 
 
