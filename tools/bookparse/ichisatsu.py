@@ -372,11 +372,23 @@ LISTEN_TYPE = {1: "課題理解", 2: "ポイント理解", 3: "概要理解", 4:
 GROUP_ANS = re.compile(r"[（(](\d+)番[）)]\s*(\d)")
 
 
+OPTION = r"^(\S{1,3}：\s*)?[1-4]\s+\S"
+SCRIPT_FOOTER = re.compile(r"^(模擬試験|聴解スクリプト|https?://|JL[A-Z]*$|\d+$)|この[1一]冊で合格す")
+
+
 def listening_question(blk):
     """Script block -> question dict, or None when it is not a 3/4-choice item with one answer."""
-    body, opts = list(blk["lines"]), []
-    while body and re.match(r"^(\S{1,3}：\s*)?[1-4]\s+\S", body[-1]):
-        opts.insert(0, re.sub(r"^(\S{1,3}：\s*)?[1-4]\s+", "", body.pop()))
+    body, opts, tail = list(blk["lines"]), [], ""
+    while body:
+        l = body.pop()
+        if re.match(OPTION, l):
+            opts.insert(0, re.sub(r"^(\S{1,3}：\s*)?[1-4]\s+", "", l) + tail); tail = ""
+        elif body and re.match(OPTION, body[-1]) and len(body[-1]) >= 25 and len(l) <= 15:
+            tail = l + tail  # a long option wrapped onto the next line
+        elif opts:
+            body.append(l); break
+        else:
+            tail = ""  # page footer or colophon cut into the column after the last option
     if not blk.get("answer") or len(opts) < 3:
         return None
     if re.match(r"^\S{1,3}：\s*$", body[-1] if body else ""):
@@ -432,13 +444,14 @@ def parse_listening(pages):
     return [q for q in map(listening_question, blocks) if q]
 
 
-SCRIPT_HEAD = re.compile(r"【\s*(例|\d{1,2}\s*番)([^正】]*)正\s*答\s*([①-⑳])?\s*】")
+SCRIPT_HEAD = re.compile(r"【\s*(例|\d{1,2}\s*番)([^正】]*)正\s*答\s*((?:1\s*)?[①-⑳](?:\s*2\s*[①-⑳])?)?\s*】")
 
 
 def parse_mock_scripts(pdf_pages, exam, key=None):
     """Mock-exam listening scripts: two columns per page, items headed '【3番 01-04 正答 ②】'."""
     text = "\n".join(pdf_pages)
     text = re.sub(r"【([^】]*?)\n([^】]*?)】", r"【\1 \2】", text)  # headers wrapped over two lines
+    text = re.sub(r"(?m)^［([1-4])］\s*", r"\1 ", text)  # option number in small type read as a blank
     mondai, blocks, cur, key = None, [], None, key or {}
     for l in clean_lines(text):
         m = re.match(r"^問題\s*([1-5１-５])$", l)
@@ -452,18 +465,33 @@ def parse_mock_scripts(pdf_pages, exam, key=None):
             cur = None if h.group(1) == "例" else {
                 "mondai": mondai, "ban": int(ban), "page": None, "lines": [],
                 "track": f"{t.group(1)}-{t.group(2)}" if t else None,
-                "answer": CIRCLED[h.group(3)] if h.group(3) else key.get(f"{exam}:{mondai}-{ban}")}
+                "answers": [CIRCLED[c] for c in re.findall("[①-⑳]", h.group(3) or "")]}
             if cur:
+                cur["answer"] = cur["answers"][0] if len(cur["answers"]) == 1 else key.get(f"{exam}:{mondai}-{ban}")
                 blocks.append(cur)
             continue
-        if cur is not None and not l.startswith(("模擬試験", "聴解スクリプト")):
+        if cur is not None and not SCRIPT_FOOTER.search(l):
             cur["lines"].append(l)
     out = []
-    for blk in blocks:
+    for blk in (b for blk in blocks for b in split_questions(blk, exam, key)):
         q = listening_question(blk)
         if q:
-            q.update(exam=exam, page=None)
+            q.update(exam=exam, page=None, **({"sub": blk["sub"], "stem": blk["stem"]} if "sub" in blk else {}))
             out.append(q)
+    return out
+
+
+def split_questions(blk, exam, key):
+    """統合理解 3番: one script, then '質問1 …' and '質問2 …', each with its own options and answer."""
+    at = [i for i, l in enumerate(blk["lines"]) if re.match(r"^質問\s*[12]", l)]
+    if len(at) != 2:
+        return [blk]
+    out = []
+    for n, (a, z) in enumerate(zip(at, at[1:] + [len(blk["lines"])]), 1):
+        answer = (blk["answers"][n - 1] if len(blk["answers"]) == 2
+                  else key.get(f"{exam}:{blk['mondai']}-{blk['ban']}({n})"))
+        out.append(dict(blk, sub=n, answer=answer, stem=re.sub(r"^質問\s*[12]\s*", "", blk["lines"][a]),
+                        lines=blk["lines"][:at[0]] + blk["lines"][a + 1:z]))
     return out
 
 
