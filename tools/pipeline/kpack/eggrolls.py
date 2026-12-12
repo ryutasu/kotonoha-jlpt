@@ -76,6 +76,7 @@ SOURCE = dict(
     license_url="https://creativecommons.org/licenses/by-nc/4.0/",
     attribution=("單字、釋義與例句來自 egg rolls《JLPT N1–N5 一万词》"
                  "（https://github.com/5mdld/anki-jlpt-decks），CC BY-NC 4.0。"
-                 "言の葉僅取繁體中文欄位並轉換格式（去除 HTML、改寫振假名標記），未收錄音檔。"),
+                 "言の葉僅取繁體中文欄位並轉換格式（去除 HTML、改寫振假名標記），並修正部分用語"
+                 "（修正表見 https://github.com/ryutasu/kotonoha-jlpt/blob/main/tools/pipeline/fixes/zh_tw.tsv），未收錄音檔。"),
     redistributable=1,
 )
