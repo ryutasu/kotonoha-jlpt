@@ -1,0 +1,800 @@
+[
+ {
+  "lateness": 1.0,
+  "steps": [
+   {
+    "rating": 3,
+    "reviewedAt": 1767225600000,
+    "state": 1,
+    "step": 1,
+    "stability": 2.3065,
+    "difficulty": 2.118103970459016,
+    "due": 1767226200000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767226200000,
+    "state": 2,
+    "step": null,
+    "stability": 2.3065,
+    "difficulty": 2.111214235785395,
+    "due": 1767399000000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767399000000,
+    "state": 2,
+    "step": null,
+    "stability": 10.971048263078135,
+    "difficulty": 2.1043313908464483,
+    "due": 1768349400000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1768349400000,
+    "state": 2,
+    "step": null,
+    "stability": 46.316858440073425,
+    "difficulty": 2.0974554287524403,
+    "due": 1772323800000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1772323800000,
+    "state": 2,
+    "step": null,
+    "stability": 162.99981577472244,
+    "difficulty": 2.0905863426205262,
+    "due": 1786407000000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1786407000000,
+    "state": 2,
+    "step": null,
+    "stability": 497.8765551245907,
+    "difficulty": 2.083724125574744,
+    "due": 1829434200000
+   }
+  ]
+ },
+ {
+  "lateness": 1.0,
+  "steps": [
+   {
+    "rating": 1,
+    "reviewedAt": 1767225600000,
+    "state": 1,
+    "step": 0,
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "due": 1767225660000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767225660000,
+    "state": 1,
+    "step": 1,
+    "stability": 0.24668918777567272,
+    "difficulty": 6.402115069296838,
+    "due": 1767226260000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767226260000,
+    "state": 2,
+    "step": null,
+    "stability": 0.2842063592758949,
+    "difficulty": 6.3909413235243795,
+    "due": 1767312660000
+   },
+   {
+    "rating": 1,
+    "reviewedAt": 1767312660000,
+    "state": 3,
+    "step": 0,
+    "stability": 0.12628381136404143,
+    "difficulty": 8.798955323938301,
+    "due": 1767313260000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767313260000,
+    "state": 2,
+    "step": null,
+    "stability": 0.15204290443477528,
+    "difficulty": 8.785384737911201,
+    "due": 1767399660000
+   },
+   {
+    "rating": 4,
+    "reviewedAt": 1767399660000,
+    "state": 2,
+    "step": null,
+    "stability": 1.4770920974090094,
+    "difficulty": 8.364745287689175,
+    "due": 1767486060000
+   }
+  ]
+ },
+ {
+  "lateness": 1.0,
+  "steps": [
+   {
+    "rating": 4,
+    "reviewedAt": 1767225600000,
+    "state": 2,
+    "step": null,
+    "stability": 8.2956,
+    "difficulty": 1.0,
+    "due": 1767916800000
+   },
+   {
+    "rating": 4,
+    "reviewedAt": 1767916800000,
+    "state": 2,
+    "step": null,
+    "stability": 65.62422616189994,
+    "difficulty": 1.0,
+    "due": 1773619200000
+   },
+   {
+    "rating": 2,
+    "reviewedAt": 1773619200000,
+    "state": 2,
+    "step": null,
+    "stability": 171.958835286134,
+    "difficulty": 4.010608969296839,
+    "due": 1788480000000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1788480000000,
+    "state": 2,
+    "step": null,
+    "stability": 446.69458457499746,
+    "difficulty": 4.00182672962438,
+    "due": 1827100800000
+   },
+   {
+    "rating": 1,
+    "reviewedAt": 1827100800000,
+    "state": 3,
+    "step": 0,
+    "stability": 6.389283847299316,
+    "difficulty": 8.013669602902612,
+    "due": 1827101400000
+   },
+   {
+    "rating": 1,
+    "reviewedAt": 1827101400000,
+    "state": 3,
+    "step": 0,
+    "stability": 2.007849097091012,
+    "difficulty": 9.332335074817626,
+    "due": 1827102000000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1827102000000,
+    "state": 2,
+    "step": null,
+    "stability": 2.015108890292347,
+    "difficulty": 9.318231109039646,
+    "due": 1827274800000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1827274800000,
+    "state": 2,
+    "step": null,
+    "stability": 3.631064244806241,
+    "difficulty": 9.304141247227443,
+    "due": 1827620400000
+   }
+  ]
+ },
+ {
+  "lateness": 1.0,
+  "steps": [
+   {
+    "rating": 2,
+    "reviewedAt": 1767225600000,
+    "state": 1,
+    "step": 0,
+    "stability": 1.2931,
+    "difficulty": 5.112170705601056,
+    "due": 1767225930000
+   },
+   {
+    "rating": 2,
+    "reviewedAt": 1767225930000,
+    "state": 1,
+    "step": 0,
+    "stability": 1.2931,
+    "difficulty": 6.7404595108297,
+    "due": 1767226260000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767226260000,
+    "state": 1,
+    "step": 1,
+    "stability": 1.3358997622047517,
+    "difficulty": 6.728947420615708,
+    "due": 1767226860000
+   },
+   {
+    "rating": 2,
+    "reviewedAt": 1767226860000,
+    "state": 1,
+    "step": 1,
+    "stability": 1.3358997622047517,
+    "difficulty": 7.813751236051346,
+    "due": 1767227460000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767227460000,
+    "state": 2,
+    "step": null,
+    "stability": 1.3771622371865915,
+    "difficulty": 7.801165854112133,
+    "due": 1767313860000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767313860000,
+    "state": 2,
+    "step": null,
+    "stability": 3.1525610724887776,
+    "difficulty": 7.788593057554859,
+    "due": 1767573060000
+   }
+  ]
+ },
+ {
+  "lateness": 1.0,
+  "steps": [
+   {
+    "rating": 1,
+    "reviewedAt": 1767225600000,
+    "state": 1,
+    "step": 0,
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "due": 1767225660000
+   },
+   {
+    "rating": 1,
+    "reviewedAt": 1767225660000,
+    "state": 1,
+    "step": 0,
+    "stability": 0.08335671711031604,
+    "difficulty": 8.806304468856837,
+    "due": 1767225720000
+   },
+   {
+    "rating": 1,
+    "reviewedAt": 1767225720000,
+    "state": 1,
+    "step": 0,
+    "stability": 0.03485140985964798,
+    "difficulty": 9.592868765339693,
+    "due": 1767225780000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767225780000,
+    "state": 1,
+    "step": 1,
+    "stability": 0.04566983117260317,
+    "difficulty": 9.57850426587119,
+    "due": 1767226380000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767226380000,
+    "state": 2,
+    "step": null,
+    "stability": 0.058791283965570755,
+    "difficulty": 9.564154130902157,
+    "due": 1767312780000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767312780000,
+    "state": 2,
+    "step": null,
+    "stability": 0.3488142400406077,
+    "difficulty": 9.549818346068092,
+    "due": 1767399180000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767399180000,
+    "state": 2,
+    "step": null,
+    "stability": 0.975826701677589,
+    "difficulty": 9.535496897018861,
+    "due": 1767485580000
+   }
+  ]
+ },
+ {
+  "lateness": 1.0,
+  "steps": [
+   {
+    "rating": 3,
+    "reviewedAt": 1767225600000,
+    "state": 1,
+    "step": 1,
+    "stability": 2.3065,
+    "difficulty": 2.118103970459016,
+    "due": 1767226200000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767226200000,
+    "state": 2,
+    "step": null,
+    "stability": 2.3065,
+    "difficulty": 2.111214235785395,
+    "due": 1767399000000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767399000000,
+    "state": 2,
+    "step": null,
+    "stability": 10.971048263078135,
+    "difficulty": 2.1043313908464483,
+    "due": 1768349400000
+   },
+   {
+    "rating": 1,
+    "reviewedAt": 1768349400000,
+    "state": 3,
+    "step": 0,
+    "stability": 1.53901253028147,
+    "difficulty": 7.389975788014609,
+    "due": 1768350000000
+   },
+   {
+    "rating": 1,
+    "reviewedAt": 1768350000000,
+    "state": 3,
+    "step": 0,
+    "stability": 0.531128080334255,
+    "difficulty": 9.12733115898188,
+    "due": 1768350600000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1768350600000,
+    "state": 2,
+    "step": null,
+    "stability": 0.5817927501903759,
+    "difficulty": 9.113432197119735,
+    "due": 1768437000000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1768437000000,
+    "state": 2,
+    "step": null,
+    "stability": 1.5114711873404045,
+    "difficulty": 9.099547134219453,
+    "due": 1768609800000
+   },
+   {
+    "rating": 4,
+    "reviewedAt": 1768609800000,
+    "state": 2,
+    "step": null,
+    "stability": 4.795076798792911,
+    "difficulty": 8.783886116875976,
+    "due": 1769041800000
+   }
+  ]
+ },
+ {
+  "lateness": 1.5,
+  "steps": [
+   {
+    "rating": 3,
+    "reviewedAt": 1767225600000,
+    "state": 1,
+    "step": 1,
+    "stability": 2.3065,
+    "difficulty": 2.118103970459016,
+    "due": 1767226200000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767226500000,
+    "state": 2,
+    "step": null,
+    "stability": 2.3065,
+    "difficulty": 2.111214235785395,
+    "due": 1767399300000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767485700000,
+    "state": 2,
+    "step": null,
+    "stability": 13.835840133660218,
+    "difficulty": 2.1043313908464483,
+    "due": 1768695300000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1769300100000,
+    "state": 2,
+    "step": null,
+    "stability": 70.67075071217391,
+    "difficulty": 2.0974554287524403,
+    "due": 1775434500000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1778501700000,
+    "state": 2,
+    "step": null,
+    "stability": 290.3934581440976,
+    "difficulty": 2.0905863426205262,
+    "due": 1803557700000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1816085700000,
+    "state": 2,
+    "step": null,
+    "stability": 1003.8092756176407,
+    "difficulty": 2.083724125574744,
+    "due": 1902831300000
+   }
+  ]
+ },
+ {
+  "lateness": 1.5,
+  "steps": [
+   {
+    "rating": 1,
+    "reviewedAt": 1767225600000,
+    "state": 1,
+    "step": 0,
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "due": 1767225660000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767225690000,
+    "state": 1,
+    "step": 1,
+    "stability": 0.24668918777567272,
+    "difficulty": 6.402115069296838,
+    "due": 1767226290000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767226590000,
+    "state": 2,
+    "step": null,
+    "stability": 0.2842063592758949,
+    "difficulty": 6.3909413235243795,
+    "due": 1767312990000
+   },
+   {
+    "rating": 1,
+    "reviewedAt": 1767356190000,
+    "state": 3,
+    "step": 0,
+    "stability": 0.12628381136404143,
+    "difficulty": 8.798955323938301,
+    "due": 1767356790000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767357090000,
+    "state": 2,
+    "step": null,
+    "stability": 0.15204290443477528,
+    "difficulty": 8.785384737911201,
+    "due": 1767443490000
+   },
+   {
+    "rating": 4,
+    "reviewedAt": 1767486690000,
+    "state": 2,
+    "step": null,
+    "stability": 1.4770920974090094,
+    "difficulty": 8.364745287689175,
+    "due": 1767573090000
+   }
+  ]
+ },
+ {
+  "lateness": 1.5,
+  "steps": [
+   {
+    "rating": 4,
+    "reviewedAt": 1767225600000,
+    "state": 2,
+    "step": null,
+    "stability": 8.2956,
+    "difficulty": 1.0,
+    "due": 1767916800000
+   },
+   {
+    "rating": 4,
+    "reviewedAt": 1768262400000,
+    "state": 2,
+    "step": null,
+    "stability": 84.02765315891268,
+    "difficulty": 1.0,
+    "due": 1775520000000
+   },
+   {
+    "rating": 2,
+    "reviewedAt": 1779148800000,
+    "state": 2,
+    "step": null,
+    "stability": 255.46492169023642,
+    "difficulty": 4.010608969296839,
+    "due": 1801180800000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1812196800000,
+    "state": 2,
+    "step": null,
+    "stability": 757.8676177806245,
+    "difficulty": 4.00182672962438,
+    "due": 1877688000000
+   },
+   {
+    "rating": 1,
+    "reviewedAt": 1910433600000,
+    "state": 3,
+    "step": 0,
+    "stability": 7.965320689396749,
+    "difficulty": 8.013669602902612,
+    "due": 1910434200000
+   },
+   {
+    "rating": 1,
+    "reviewedAt": 1910434500000,
+    "state": 3,
+    "step": 0,
+    "stability": 2.467071473098832,
+    "difficulty": 9.332335074817626,
+    "due": 1910435100000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1910435400000,
+    "state": 2,
+    "step": null,
+    "stability": 2.467071473098832,
+    "difficulty": 9.318231109039646,
+    "due": 1910608200000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1910694600000,
+    "state": 2,
+    "step": null,
+    "stability": 4.671658253912243,
+    "difficulty": 9.304141247227443,
+    "due": 1911126600000
+   }
+  ]
+ },
+ {
+  "lateness": 1.5,
+  "steps": [
+   {
+    "rating": 2,
+    "reviewedAt": 1767225600000,
+    "state": 1,
+    "step": 0,
+    "stability": 1.2931,
+    "difficulty": 5.112170705601056,
+    "due": 1767225930000
+   },
+   {
+    "rating": 2,
+    "reviewedAt": 1767226095000,
+    "state": 1,
+    "step": 0,
+    "stability": 1.2931,
+    "difficulty": 6.7404595108297,
+    "due": 1767226425000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767226590000,
+    "state": 1,
+    "step": 1,
+    "stability": 1.3358997622047517,
+    "difficulty": 6.728947420615708,
+    "due": 1767227190000
+   },
+   {
+    "rating": 2,
+    "reviewedAt": 1767227490000,
+    "state": 1,
+    "step": 1,
+    "stability": 1.3358997622047517,
+    "difficulty": 7.813751236051346,
+    "due": 1767228090000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767228390000,
+    "state": 2,
+    "step": null,
+    "stability": 1.3771622371865915,
+    "difficulty": 7.801165854112133,
+    "due": 1767314790000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767357990000,
+    "state": 2,
+    "step": null,
+    "stability": 3.1525610724887776,
+    "difficulty": 7.788593057554859,
+    "due": 1767617190000
+   }
+  ]
+ },
+ {
+  "lateness": 1.5,
+  "steps": [
+   {
+    "rating": 1,
+    "reviewedAt": 1767225600000,
+    "state": 1,
+    "step": 0,
+    "stability": 0.212,
+    "difficulty": 6.4133,
+    "due": 1767225660000
+   },
+   {
+    "rating": 1,
+    "reviewedAt": 1767225690000,
+    "state": 1,
+    "step": 0,
+    "stability": 0.08335671711031604,
+    "difficulty": 8.806304468856837,
+    "due": 1767225750000
+   },
+   {
+    "rating": 1,
+    "reviewedAt": 1767225780000,
+    "state": 1,
+    "step": 0,
+    "stability": 0.03485140985964798,
+    "difficulty": 9.592868765339693,
+    "due": 1767225840000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767225870000,
+    "state": 1,
+    "step": 1,
+    "stability": 0.04566983117260317,
+    "difficulty": 9.57850426587119,
+    "due": 1767226470000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767226770000,
+    "state": 2,
+    "step": null,
+    "stability": 0.058791283965570755,
+    "difficulty": 9.564154130902157,
+    "due": 1767313170000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767356370000,
+    "state": 2,
+    "step": null,
+    "stability": 0.3488142400406077,
+    "difficulty": 9.549818346068092,
+    "due": 1767442770000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767485970000,
+    "state": 2,
+    "step": null,
+    "stability": 0.975826701677589,
+    "difficulty": 9.535496897018861,
+    "due": 1767572370000
+   }
+  ]
+ },
+ {
+  "lateness": 1.5,
+  "steps": [
+   {
+    "rating": 3,
+    "reviewedAt": 1767225600000,
+    "state": 1,
+    "step": 1,
+    "stability": 2.3065,
+    "difficulty": 2.118103970459016,
+    "due": 1767226200000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767226500000,
+    "state": 2,
+    "step": null,
+    "stability": 2.3065,
+    "difficulty": 2.111214235785395,
+    "due": 1767399300000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1767485700000,
+    "state": 2,
+    "step": null,
+    "stability": 13.835840133660218,
+    "difficulty": 2.1043313908464483,
+    "due": 1768695300000
+   },
+   {
+    "rating": 1,
+    "reviewedAt": 1769300100000,
+    "state": 3,
+    "step": 0,
+    "stability": 1.815585419260177,
+    "difficulty": 7.389975788014609,
+    "due": 1769300700000
+   },
+   {
+    "rating": 1,
+    "reviewedAt": 1769301000000,
+    "state": 3,
+    "step": 0,
+    "stability": 0.6197992256024889,
+    "difficulty": 9.12733115898188,
+    "due": 1769301600000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1769301900000,
+    "state": 2,
+    "step": null,
+    "stability": 0.672060027430306,
+    "difficulty": 9.113432197119735,
+    "due": 1769388300000
+   },
+   {
+    "rating": 3,
+    "reviewedAt": 1769431500000,
+    "state": 2,
+    "step": null,
+    "stability": 1.6287984767813395,
+    "difficulty": 9.099547134219453,
+    "due": 1769604300000
+   },
+   {
+    "rating": 4,
+    "reviewedAt": 1769690700000,
+    "state": 2,
+    "step": null,
+    "stability": 5.945331253934409,
+    "difficulty": 8.783886116875976,
+    "due": 1770209100000
+   }
+  ]
+ }
+]
