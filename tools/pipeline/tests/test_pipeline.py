@@ -1,3 +1,4 @@
+import io
 import json
 import sqlite3
 import tempfile
@@ -224,3 +225,30 @@ class StraySpaceTest(unittest.TestCase):
             _, ex = eggrolls.parse(p)
             ruby = next(e["ruby"] for e in ex if e["ja"] == "妹は高校に通っています")
             self.assertEqual(markup.plain(ruby), "妹は高校に通っています")
+
+
+class DownloadRetryTest(unittest.TestCase):
+    def test_retries_transient_network_errors(self):
+        import urllib.error
+        from unittest import mock
+        from kpack import build
+        calls = []
+
+        class Resp(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        def flaky(url, timeout):
+            calls.append(url)
+            if len(calls) < 3:
+                raise urllib.error.URLError("timed out")
+            return Resp(b"data")
+
+        with tempfile.TemporaryDirectory() as d, mock.patch("urllib.request.urlopen", flaky), \
+                mock.patch("time.sleep"):
+            dest = build._download("https://example.invalid/x", Path(d) / "x")
+            self.assertEqual(dest.read_bytes(), b"data")
+        self.assertEqual(len(calls), 3)

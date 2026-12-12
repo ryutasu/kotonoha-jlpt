@@ -7,7 +7,9 @@ import random
 import re
 import sqlite3
 import tarfile
+import time
 import tomllib
+import urllib.error
 import urllib.request
 from collections import Counter
 from pathlib import Path
@@ -30,8 +32,15 @@ class Inputs:
 def _download(url: str, dest: Path) -> Path:
     if not dest.exists():
         dest.parent.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(url, timeout=120) as r:
-            data = r.read()
+        for attempt in range(4):  # EDRDG times out now and then; one slow response must not fail the build
+            try:
+                with urllib.request.urlopen(url, timeout=120) as r:
+                    data = r.read()
+                break
+            except (urllib.error.URLError, TimeoutError):
+                if attempt == 3:
+                    raise
+                time.sleep(15 * (attempt + 1))
         tmp = dest.with_suffix(dest.suffix + ".part")
         tmp.write_bytes(data)
         tmp.replace(dest)  # an interrupted download must not leave a truncated file in the cache
