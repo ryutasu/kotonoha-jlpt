@@ -54,3 +54,48 @@ def test_markup_conversion():
 def test_oishii_segments_split_on_gap():
     c = lambda t, x: {"text": t, "x0": x, "x1": x + 10, "top": 100}
     assert [s[2] for s in oishii.segments([c("訓", 0), c("あ", 20), c("い", 30)])] == ["訓", "あい"]
+
+
+def _chars(text, x, top, size, step=None):
+    step = step or size
+    return [{"text": t, "x0": x + i * step, "x1": x + (i + 1) * step, "top": top, "bottom": top + size, "size": size}
+            for i, t in enumerate(text)]
+
+
+def test_oishii_block_from_synthetic_layout():
+    head = _chars("棟", 65, 141, 72)[0]
+    chars = (_chars("木", 180, 152, 14) + _chars("+", 218, 150, 14) + _chars("東", 238, 152, 14)  # components
+             + _chars("東（東）に木（木）の家。", 308, 160, 11)                                     # mnemonic
+             + _chars("訓", 54, 217, 8) + _chars("むね", 69, 215, 12)                              # kun reading
+             + _chars("棟上", 166, 224, 13) + _chars("げ", 192, 224, 13) + _chars("むねあ", 166, 216, 7, 5)
+             + _chars("音", 54, 248, 8) + _chars("トウ", 69, 248, 12))                             # on reading
+    e = oishii.parse_block(chars, head)
+    assert e["kanji"] == "棟" and e["components"] == ["木", "東"]
+    assert e["mnemonic"] == "東（東）に木（木）の家。"
+    assert e["kun"] == ["むね"] and e["on"] == ["トウ"]
+    assert e["examples"] == [{"text": "棟上げ", "ruby": "{棟上|むねあ}げ", "reading": "むねあげ"}]
+
+
+def test_cloze_blank_is_placed_inline():
+    import extract
+    line = _chars("絵を", 100, 100, 10) + _chars("　　　", 120, 100, 10) + _chars("。", 150, 100, 10)
+    num = _chars("16", 130, 105, 8, 4)
+    extract.inline_blank_numbers(line + num)
+    assert "".join(c["text"] for c in sorted(line + num, key=lambda c: c["x0"])) == "絵を［16］。"
+
+
+def test_answer_key_page():
+    text = "\n".join(["模擬試験 第2回 正答表", "言語知識（文字・語彙）", "問題1 1 ③ 2 ①", "言語知識（文法）",
+                      "問題8 ［3］   ④（3241） 4 ②", "読解", "問題10［5］    ①", "聴解", "問題5 1 ② 3(1)④"])
+    k = ichisatsu.parse_answer_key(text)
+    assert k["exam"] == 2 and k["lang"] == {1: (3, None), 2: (1, None), 3: (4, "3241"), 4: (2, None), 5: (1, None)}
+    assert k["section"] == {1: "vocab", 8: "grammar", 10: "reading"}
+    assert k["listen"] == {(5, "1"): 2, (5, "3(1)"): 4}
+
+
+def test_listening_script_block():
+    page = "\n".join(["問題1", "音声 01-02", "男と女が話しています。男はこのあと何をしますか。", "男：例の会話。",
+                      "男はこのあと何をしますか。", "1 あ", "2 い", "3 う", "4 え", "正答 2"])
+    (q,) = ichisatsu.parse_listening([(1, page)])
+    assert (q["track"], q["stem"], q["options"], q["answer"]) == ("01-02", "男はこのあと何をしますか。", ["あ", "い", "う", "え"], 2)
+    assert q["script"].endswith("男：例の会話。")

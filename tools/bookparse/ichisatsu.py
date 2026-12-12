@@ -6,7 +6,7 @@ import re
 import unicodedata
 
 CIRCLED = {chr(0x2460 + i): i + 1 for i in range(20)}  # ①..⑳
-NOISE = re.compile(r"^(https?://|JLPT N\d ?この1冊|J+L+P+T+|文字・語彙 \d+$|文法 \d+$|読解 \d+$|聴解 \d+$)")
+NOISE = re.compile(r"^(https?://|模擬試験 第\d回|JLPT N\d ?この1冊|J+L+P+T+|文字・語彙 \d+$|文法 \d+$|読解 \d+$|聴解 \d+$)")
 VOCAB_HEAD = re.compile(r"^(.+?)\s*[（(](.+?)[）)]\s*(\d+)個$|^(.+?)\s+(\d+)個$")
 GRAMMAR_ID = re.compile(r"^(\d{2,3})$")
 QHEAD = re.compile(r"^問題(\d+)\s*(.*)$")
@@ -16,8 +16,8 @@ ANS = re.compile(r"([①-⑳])\s*(\d)(?:\s*[（(]([^）)]*)[）)])?")
 
 def clean_lines(text):
     lines = [l.strip() for l in text.split("\n") if l.strip() and not NOISE.match(l.strip())]
-    if lines and re.fullmatch(r"\d{1,3}", lines[-1]) and int(lines[-1]) > 20:
-        lines.pop()  # printed page number (question numbers stay: they never end a page above 20)
+    if lines and re.fullmatch(r"\d{1,4}", lines[-1]):
+        lines.pop()  # printed page number (a question number never ends a page: its options follow)
     return lines
 
 
@@ -224,14 +224,25 @@ def parse_questions(pages, section):
             qtype = cur = passage = None; buf = []
         if qtype is None:
             continue
-        if instr is not None and not buf and cur is None and (l.startswith(("なさい", "に入る", "入る", "最もよい")) or re.fullmatch(r"\d+ \d+", l)):
+        if instr is not None and not buf and cur is None and (l.startswith(("なさい", "に入る", "入る", "最もよい", "よいもの", "対する答え")) or re.fullmatch(r"\d+ \d+", l)):
             instr += l  # wrapped instruction (and the 'NN NN' range marker of cloze heads)
             continue
         if re.fullmatch(r"\d{1,2}", l):
             starts_opts = split_options(nxt) is not None
-            cloze = instr and "文章" in instr
+            cloze = instr and "文章" in instr and "問い" not in instr
             if cloze and not starts_opts:  # inline blank marker inside the passage
                 buf.append(f"［{l}］")
+                continue
+            reading = instr and "問い" in instr
+            if reading and buf:
+                # the question sits right above its number; whatever came before it is the passage
+                if len(buf) > 2 or passage is None:
+                    passage = {"id": f"p{pno}_{len(passages)}", "mondai": qtype, "instruction": instr,
+                               "text": "\n".join(buf[:-1]), "page": pno}
+                    passages.append(passage)
+                cur = {"section": section, "mondai": qtype, "instruction": instr, "no": int(l),
+                       "stem": buf[-1], "options": {}, "answer": None, "page": pno, "passage": passage["id"]}
+                qs.append(cur); pending.append(cur); buf = []
                 continue
             if cloze and passage is None and buf:
                 passage = {"id": f"p{pno}_{len(passages)}", "mondai": qtype, "instruction": instr,
@@ -247,14 +258,14 @@ def parse_questions(pages, section):
         if opts and (cur["options"] or 1 in opts):
             cur["options"].update(opts)
             continue
-        if cur is not None and not cur["options"] and not cur["passage"]:
+        if cur is not None and not cur["options"] and (not cur["passage"] or cur["stem"]):
             cur["stem"] += l  # stem wrapped past the question number
             continue
         if cur is not None and cur["options"] and len(cur["options"]) < 4:
             cur["options"][max(cur["options"])] += l  # wrapped option text
             continue
         cur = None
-        if passage is not None and qs and qs[-1]["passage"] == passage["id"]:
+        if passage is not None and qs and qs[-1]["passage"] == passage["id"] and not (instr and "問い" in instr):
             passage = None  # text after a cloze block starts a new passage
         buf.append(l)
     flush_answers()
@@ -265,23 +276,146 @@ def parse_questions(pages, section):
 
 # ---------------- driver ----------------
 def classify(pages):
-    """Split the book into page ranges by its own headings (no hard-coded page numbers)."""
-    kinds = []
-    zone = None
-    for i, t in enumerate(pages):
+    """Split the book into zones by its own headings (no hard-coded page numbers)."""
+    kinds, zone, exam = [], None, 0
+    for t in pages:
         head = t[:400]
         if "□" in t and t.count("□") >= 6:
             zone = "vocab"
         elif re.search(r"問題1\s*【", head) and zone in ("vocab", None):
             zone = "vocab_q"
-        elif "意味" in t and "接続" in t:
+        elif "意味" in t and "接続" in t and not zone or zone in ("vocab_q", "grammar") and "意味" in t and "接続" in t:
             zone = "grammar"
         elif "読解を解くコツ" in head or "読解問題を解くコツ" in head:
             zone = "reading"
-        elif "模擬試験" in head and "問題用紙" in t:
+        elif zone == "reading" and "解き方の説明と練習問題" in head:
+            zone = "listening"
+        elif "問題用紙" in t and "Listening" in t:
+            zone = "mock_listen"
+        elif "問題用紙" in t and ("言語知識" in t or "Language" in t):
+            exam += 1
             zone = "mock"
-        kinds.append(zone)
+        elif "正答表" in head:
+            zone = "mock_key"
+        elif "聴解スクリプト" in head:
+            zone = "mock_script"
+        kinds.append((zone, exam) if zone and zone.startswith("mock") else zone)
     return kinds
+
+
+KEY_ITEM = re.compile(r"(\d+)(?:\((\d)\))?\s*([①-⑳])(?:\s*[（(](\d+)[）)])?")
+
+
+def parse_answer_key(text):
+    """Mock-exam 正答表 page -> {"exam": n, "lang": {no: (answer, order)}, "listen": {(mondai, no): answer},
+    "section": {mondai: 'vocab'|'grammar'|'reading'}}."""
+    m = re.search(r"第\s*(\d)\s*回", text)
+    key = {"exam": int(m.group(1)) if m else None, "lang": {}, "listen": {}, "section": {}}
+    part, sec, mondai = "lang", None, None
+    for l in text.replace("［", " ").replace("］", " ").split("\n"):
+        if "文字・語彙" in l:
+            sec = "vocab"
+        elif "（文法）" in l:
+            sec = "grammar"
+        elif l.strip() == "読解":
+            sec = "reading"
+        elif l.strip() == "聴解":
+            part = "listen"
+        mm = re.match(r"^問題\s*(\d+)\s*(.*)$", l.strip())
+        if mm:
+            mondai, l = int(mm.group(1)), mm.group(2)
+            if part == "lang":
+                key["section"][mondai] = sec
+        for no, sub, circ, order in KEY_ITEM.findall(l):
+            if part == "lang":
+                key["lang"][int(no)] = (CIRCLED[circ], order or None)
+            else:
+                key["listen"][(mondai, f"{no}({sub})" if sub else no)] = CIRCLED[circ]
+    return key
+
+
+def is_explanation(text):
+    return "解説" in clean_lines(text)[:3]
+
+
+def parse_explanations(pages):
+    """Reading-practice 解説 pages: stem, per-option notes, answer."""
+    out = []
+    for pno, text in pages:
+        if not is_explanation(text):
+            continue
+        lines = clean_lines(text)
+        cur, opt = None, None
+        for l in lines[lines.index("解説") + 1:]:
+            if re.fullmatch(r"\d{1,2}", l) and (cur is None or not cur["notes"]):
+                continue
+            m = re.match(r"^([1-4])\s+(.*)$", l)
+            if l.startswith(("正答", "解答")) and cur:
+                a = re.search(r"\d", l)
+                cur["answer"] = int(a.group()) if a else None
+                out.append(cur); cur = None
+            elif m and cur is not None:
+                opt = int(m.group(1)); cur["notes"][opt] = ""
+            elif cur is not None and opt is None and not cur["notes"]:
+                cur["stem"] += l
+            elif cur is not None and opt:
+                cur["notes"][opt] += l
+            elif cur is None:
+                cur, opt = {"stem": l, "notes": {}, "page": pno}, None
+    return out
+
+
+TRACK = re.compile(r"^\d{2}\s?-\s?\d{2}$")
+LISTEN_TYPE = {1: "課題理解", 2: "ポイント理解", 3: "概要理解", 4: "即時応答", 5: "統合理解"}
+
+
+def parse_listening(pages):
+    """Listening practice scripts: '音声' [track], script, question, options, '正答 N' (several per page).
+
+    The audio itself is not in the PDF; the track id lets the app link the user's own audio files later.
+    """
+    qs, mondai, blocks = [], None, []
+    for pno, text in pages:
+        if "〇問題" in text:  # worked example pages, not questions
+            continue
+        lines = clean_lines(text)
+        for i, l in enumerate(lines):
+            m = re.match(r"^問題(\d)$", l)
+            if m:
+                mondai = int(m.group(1))
+            if l.startswith("音声"):
+                track = l[2:].strip().replace(" ", "")
+                for near in (lines[i - 1] if i else "", lines[i + 1] if i + 1 < len(lines) else ""):
+                    if not track and TRACK.match(near):
+                        track = near.replace(" ", "")
+                blocks.append({"mondai": mondai, "track": track or None, "page": pno, "lines": []})
+            elif blocks and blocks[-1]["lines"] is not None:
+                if TRACK.match(l) or re.fullmatch(r"\d{1,2}番", l) or l == "ばん":
+                    continue
+                if l.startswith("正答"):
+                    a = re.fullmatch(r"正答\s*(\d)", l)
+                    blocks[-1]["answer"] = int(a.group(1)) if a else None
+                    blocks[-1]["lines"] = blocks[-1]["lines"]  # block closed below
+                    blocks.append({"closed": True, "lines": None})
+                    continue
+                blocks[-1]["lines"].append(l)
+    for blk in blocks:
+        if blk.get("closed") or not blk.get("answer"):
+            continue
+        body, opts = list(blk["lines"]), []
+        while body and re.match(r"^(\S{1,3}：)?[1-4]\s+\S", body[-1]):
+            opts.insert(0, re.sub(r"^(\S{1,3}：)?[1-4]\s+", "", body.pop()))
+        if len(opts) < 3:
+            continue
+        question = body.pop() if body and blk["mondai"] in (1, 2, 3) and body[-1].endswith(("か。", "か")) else ""
+        qs.append({"section": "listening", "mondai": blk["mondai"], "instruction": LISTEN_TYPE.get(blk["mondai"]),
+                   "no": len(qs) + 1, "stem": question, "options": opts, "answer": blk["answer"],
+                   "page": blk["page"], "track": blk["track"], "script": "\n".join(body)})
+    return qs
+
+
+def norm(s):
+    return re.sub(r"[\s【】]", "", s)
 
 
 def parse_book(pages, ruby_pages=None):
@@ -295,5 +429,39 @@ def parse_book(pages, ruby_pages=None):
     }
     vq, vp = parse_questions(pick("vocab_q"), "vocabulary")
     gq, gp = parse_questions(pick("grammar"), "grammar")
-    out["questions"], out["passages"] = vq + gq, vp + gp
+    # reading practice: questions on content pages, answers + notes on the following 解説 pages
+    rpages = pick("reading")
+    rq, rp = parse_questions([(p, t) for p, t in rpages if not is_explanation(t)], "reading")
+    expl = {norm(e["stem"]): e for e in parse_explanations(rpages)}
+    for q in rq:
+        e = expl.get(norm(q["stem"]))
+        if e:
+            q["answer"] = e["answer"]
+            notes = [f"{k}：{v}" for k, v in sorted(e["notes"].items()) if v]
+            q["explanation"] = "\n".join(notes) or None
+    unanswered = [q for q in rq if not q["answer"]]
+    rq = [q for q in rq if q["answer"]]
+    mq, mp = [], []
+    keys = {}
+    for i, k in enumerate(kinds):
+        if isinstance(k, tuple) and k[0] == "mock_key":
+            key = parse_answer_key(pages[i])
+            if key["exam"] and key["lang"]:
+                keys[key["exam"]] = key
+    for exam, key in sorted(keys.items()):
+        qs, ps = parse_questions([(i + 1, t) for i, t in enumerate(pages) if kinds[i] == ("mock", exam)], "mock")
+        for q in qs:
+            ans = key["lang"].get(q["no"])
+            q["answer"], order = ans if ans else (None, None)
+            if order:
+                q["explanation"] = order
+            q["section"] = key["section"].get(q["mondai"]) or "mock"
+            q["exam"] = exam
+        mq += [q for q in qs if q["answer"]]
+        mp += ps
+    lq = parse_listening(pick("listening"))
+    out["questions"] = vq + gq + rq + mq + lq
+    out["passages"] = vp + gp + rp + mp
+    out["unanswered_reading"] = [(q["page"], q["stem"][:30]) for q in unanswered]
+    out["mock_listening_key"] = {f"{e}:{m}-{n}": a for e, k in keys.items() for (m, n), a in k["listen"].items()}
     return out

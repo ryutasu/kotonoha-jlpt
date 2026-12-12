@@ -24,6 +24,29 @@ def mark_underlines(page, chars):
             hit[-1]["text"] = hit[-1]["text"] + "】"
 
 
+def inline_blank_numbers(chars):
+    """Cloze blanks: a small number printed inside a gap of a text line -> '［16］' placed in that line."""
+    small = sorted((c for c in chars if 7 <= c["size"] < 9.5 and c["text"].isdigit()), key=lambda c: (c["top"], c["x0"]))
+    body = [c for c in chars if c["size"] >= 9.5]
+    runs = []
+    for c in small:
+        if runs and abs(runs[-1][-1]["top"] - c["top"]) < 1 and c["x0"] - runs[-1][-1]["x1"] < 2:
+            runs[-1].append(c)
+        else:
+            runs.append([c])
+    for run in runs:
+        cy = (run[0]["top"] + run[0]["bottom"]) / 2
+        x0, x1 = run[0]["x0"], run[-1]["x1"]
+        line = [c for c in body if c["top"] - 2 <= cy <= c["bottom"] + 2]
+        gap = sorted((c for c in line if c["text"].isspace() and c["x0"] < x1 + 10 and c["x1"] > x0 - 10),
+                     key=lambda c: c["x0"])
+        if not gap:  # the blank is printed as full-width spaces; anything else is not a cloze blank
+            continue
+        gap[0]["text"] = "［" + "".join(c["text"] for c in run) + "］"
+        for c in gap[1:] + run:
+            c["text"] = ""
+
+
 def is_kanji(ch):
     return "\u4e00" <= ch <= "\u9fff" or ch in "々〆ヶ"
 
@@ -58,11 +81,13 @@ def attach_ruby(body, ruby):
 def page_text(page, ruby=False, ruby_max=RUBY_MAX_SIZE):
     """ruby=False drops furigana; ruby=True keeps it as {漢字|かな}."""
     small = [c for c in page.chars if c["size"] <= ruby_max]
-    page = page.filter(lambda o: o.get("object_type") != "char" or o["size"] > ruby_max)
+    edge = page.width - 22  # mock-exam side tabs ('1 回') live in the outer margin
+    page = page.filter(lambda o: o.get("object_type") != "char" or (o["size"] > ruby_max and o["x0"] < edge))
     if ruby:
         attach_ruby(page.chars, small)
     else:
         mark_underlines(page, page.chars)
+        inline_blank_numbers(page.chars)
     return page.extract_text() or ""
 
 
