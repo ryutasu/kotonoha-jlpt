@@ -38,6 +38,7 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
     private val lock = Any()
     private var db: SQLiteDatabase? = null
     private var attached: List<Pair<String, InstalledPack>> = emptyList()
+    private var candidateCache: Pair<Set<Int>, List<Candidate>>? = null
 
     private val _packs = MutableStateFlow<List<InstalledPack>>(emptyList())
     val packs: StateFlow<List<InstalledPack>> = _packs
@@ -118,6 +119,7 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
     private fun reopen() = synchronized(lock) { reopenLocked() }
 
     private fun closeLocked() {
+        candidateCache = null
         db?.close()
         db = null
         attached = emptyList()
@@ -155,6 +157,7 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
     /** Every vocab merge_key whose easiest level is in [levels]; public-pack order first. */
     suspend fun vocabCandidates(levels: Set<Int>): List<Candidate> = withContext(Dispatchers.IO) {
         query { conn, packs ->
+            candidateCache?.takeIf { it.first == levels }?.let { return@query it.second }
             val byKey = HashMap<String, Candidate>()
             for ((alias, pack) in packs) {
                 val isPublic = pack.meta.kind == PackKind.Public
@@ -184,7 +187,7 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
                         .thenBy { !it.fromPublic }
                         .thenBy(nullsLast()) { it.sortKey }
                         .thenBy { it.mergeKey },
-                )
+                ).also { candidateCache = levels to it }
         }
     }
 

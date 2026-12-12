@@ -16,7 +16,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
@@ -57,10 +57,11 @@ class StudyRepository @Inject constructor(
         val dayStart = StudyDay.startMillis(day, zone)
         val dayEnd = StudyDay.startMillis(day.plusDays(1), zone)
         val monthAgo = now - 30 * FsrsScheduler.DAY
-        val available = flow {
+        // Recount unseen words whenever a card is added, so "new today" never promises words that are gone.
+        val available = dao.countCards(VOCAB).map {
             val candidates = packs.vocabCandidates(s.levels)
             val known = dao.keys(VOCAB).toHashSet()
-            emit(candidates.size to candidates.count { it.mergeKey !in known })
+            candidates.size to candidates.count { c -> c.mergeKey !in known }
         }
         val base = combine(
             dao.countDueBefore(VOCAB, dayEnd),
