@@ -88,6 +88,8 @@ def parse_block(chars, head):
         elif HIRA.match(seg) and "ー" in seg:
             e["kun"].append(seg.replace("ー", ".", 1))
         else:
+            seg = re.sub(r"\|([^{}|]*)\}\{\|([^{}|]*)\}", r"|\1\2}", seg)  # furigana split over a kanji run
+            seg = re.sub(r"\{\|([^{}|]*)\}", "", seg)
             e["examples"].append({"text": plain(seg), "ruby": seg, "reading": kana(seg)})
     if not e["on"] and not e["kun"]:
         e["warning"] = "no readings found"
