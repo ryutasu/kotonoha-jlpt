@@ -14,7 +14,7 @@ import urllib.request
 from collections import Counter
 from pathlib import Path
 
-from . import eggrolls, kanjidic2, kanjivg, markup, pack
+from . import eggrolls, fixes, kanjidic2, kanjivg, markup, pack
 
 PACK_FILE = "kotonoha-public.kpack"
 SOURCES_TOML = Path(__file__).parent.parent / "sources.toml"
@@ -27,6 +27,7 @@ class Inputs:
     kanjidic2: Path
     kanjivg_dir: Path
     kanjivg_version: str
+    zh_fixes: Path = fixes.FIXES_DIR / "zh_tw.tsv"
 
 
 def configured_version() -> str:
@@ -38,7 +39,8 @@ def _download(url: str, dest: Path) -> Path:
         dest.parent.mkdir(parents=True, exist_ok=True)
         for attempt in range(4):  # EDRDG times out now and then; one slow response must not fail the build
             try:
-                with urllib.request.urlopen(url, timeout=120) as r:
+                req = urllib.request.Request(url, headers={"User-Agent": "kotonoha-pipeline"})
+                with urllib.request.urlopen(req, timeout=120) as r:
                     data = r.read()
                 break
             except (urllib.error.URLError, TimeoutError):
@@ -73,6 +75,8 @@ def fetch(cache: Path, kanjidic2_path: Path | None = None) -> Inputs:
 def build(inputs: Inputs, out: Path, pack_version: str, build_id: str | None = None) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     vocab, examples = eggrolls.parse(inputs.notes)
+    fixed = fixes.apply(vocab, examples, inputs.zh_fixes)
+    hits = fixes.term_hits(vocab, examples)
     kanji, kd_version = kanjidic2.parse(inputs.kanjidic2)
     strokes = kanjivg.parse(inputs.kanjivg_dir)
     sources = [dict(eggrolls.SOURCE, version=inputs.notes_version),
@@ -97,10 +101,36 @@ def build(inputs: Inputs, out: Path, pack_version: str, build_id: str | None = N
     )
     (out / "pack-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (out / "LICENSES.md").write_text(_licenses(sources), encoding="utf-8")
-    (out / "report.md").write_text(_report(path, manifest, errors), encoding="utf-8")
+    (out / "report.md").write_text(_report(path, manifest, errors, fixed, hits), encoding="utf-8")
     if errors:
         raise SystemExit("內容包驗證失敗：\n" + "\n".join(errors))
     return manifest
+
+
+def release_notes(manifest: dict, changelog: str) -> str:
+    """User-facing release notes: this version's CHANGELOG section, contents, how to get and use it, licences."""
+    version = manifest["pack_version"]
+    section = re.search(rf"^## {re.escape(version)}\n(.*?)(?=^## |\Z)", changelog, re.S | re.M)
+    if not section:
+        raise SystemExit(f"CHANGELOG.md 缺少「## {version}」一節")
+    c = manifest["counts"]
+    return f"""## 這一版的變更
+{section[1].strip()}
+
+## 內容
+- 單字 {c['vocab']:,} 筆（N5–N1，繁體中文釋義）
+- 例句、關聯詞與反義詞 {c['vocab_example']:,} 筆
+- 漢字 {c['kanji']:,} 字，其中 {c['kanji_strokes']:,} 字附筆順
+
+## 下載與使用
+- 在言の葉 APP 中選擇「下載公開內容包」，會自動取得最新版。
+- 手動下載：下方附件 `{manifest['file']}`（{manifest['size'] / 1e6:.1f} MB），在 APP 中選擇「匯入內容包」。
+- 永遠指向最新版的網址：https://github.com/ryutasu/kotonoha-jlpt/releases/download/pack-latest/{manifest['file']}
+- 檔案完整性 SHA-256：`{manifest['sha256']}`
+
+## 授權
+內容包由多個來源彙編而成，各依原授權：單字與例句 CC BY-NC 4.0（egg rolls），漢字 CC BY-SA 4.0（KANJIDIC2），筆順 CC BY-SA 3.0（KanjiVG）。完整署名見附件 `LICENSES.md`，品質檢查結果見附件 `report.md`。
+"""
 
 
 def _licenses(sources: list[dict]) -> str:
@@ -114,7 +144,7 @@ def _licenses(sources: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def _report(path: Path, manifest: dict, errors: list[str]) -> str:
+def _report(path: Path, manifest: dict, errors: list[str], fixed: int = 0, hits: dict | None = None) -> str:
     db = sqlite3.connect(path)
     q = lambda sql, *args: db.execute(sql, args).fetchall()  # noqa: E731
     rnd = random.Random(manifest["pack_version"])  # same version -> same sample
@@ -146,6 +176,8 @@ def _report(path: Path, manifest: dict, errors: list[str]) -> str:
               f"- 共用 merge_key 的詞形組數（同表記同讀音不同義，見規格 §4.3.1）：{dup}",
               f"- 表記含標記或括號：{marked_head}",
               f"- 讀音含假名以外字元：{odd_reading}（外來語語源已移至 origin：{loanwords:,}）",
+              f"- 台灣用語修正表套用：{fixed} 處（fixes/zh_tw.tsv）",
+              f"- 大陸用語檢查清單命中（人工確認後列入修正表或保留）：{hits or '無'}",
               f"- 釋義為空：{q('SELECT COUNT(*) FROM vocab WHERE meaning_zh = \"\"')[0][0]}",
               f"- 單字表出現的漢字 {len(vocab_kanji):,} 個，KANJIDIC2 收錄 {pct(len(set(vocab_kanji) & in_kd), len(vocab_kanji))}，"
               f"KanjiVG 有筆順 {pct(len(set(vocab_kanji) & in_vg), len(vocab_kanji))}",

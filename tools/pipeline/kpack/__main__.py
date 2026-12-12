@@ -31,6 +31,8 @@ def main() -> int:
 
     version = args.pack_version or build.configured_version()
     manifest = build.build(build.fetch(args.cache, args.kanjidic2), args.out, version, args.build_id)
+    changelog = (Path(__file__).parent.parent / "CHANGELOG.md").read_text(encoding="utf-8")
+    (args.out / "notes.md").write_text(build.release_notes(manifest, changelog), encoding="utf-8")
     print(f"{manifest['file']} {manifest['pack_version']} {manifest['size']:,} bytes {manifest['counts']}")
     return 0
 
