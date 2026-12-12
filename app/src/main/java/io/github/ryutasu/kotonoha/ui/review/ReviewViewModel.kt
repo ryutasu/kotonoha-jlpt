@@ -8,7 +8,7 @@ import io.github.ryutasu.kotonoha.core.fsrs.Rating
 import io.github.ryutasu.kotonoha.core.vocab.VocabCard
 import io.github.ryutasu.kotonoha.data.SettingsRepository
 import io.github.ryutasu.kotonoha.data.StudyRepository
-import io.github.ryutasu.kotonoha.tts.JapaneseTts
+import io.github.ryutasu.kotonoha.tts.Pronouncer
 import io.github.ryutasu.kotonoha.tts.TtsStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,11 +31,11 @@ sealed interface ReviewUi {
 class ReviewViewModel @Inject constructor(
     private val repo: StudyRepository,
     private val settings: SettingsRepository,
-    private val tts: JapaneseTts,
+    private val pronouncer: Pronouncer,
 ) : ViewModel() {
     private val _ui = MutableStateFlow<ReviewUi>(ReviewUi.Loading)
     val ui: StateFlow<ReviewUi> = _ui
-    val ttsStatus: StateFlow<TtsStatus> = tts.status
+    val ttsStatus: StateFlow<TtsStatus> = pronouncer.ttsStatus
 
     private var done = 0
     private var shownAt = 0L
@@ -52,7 +52,7 @@ class ReviewViewModel @Inject constructor(
 
     fun speak() {
         val s = _ui.value as? ReviewUi.Showing ?: return
-        tts.speak(s.card.reading.ifEmpty { s.card.headword })
+        pronouncer.speak(s.card)
     }
 
     fun answer(rating: Rating) {

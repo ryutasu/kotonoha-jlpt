@@ -5,6 +5,7 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+    paths-ignore: ["tools/pipeline/**", "docs/**"]
   workflow_dispatch:
 
 permissions:
@@ -28,7 +29,13 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Download public pack for import test
+        continue-on-error: true
+        run: curl -fsSL -o "$RUNNER_TEMP/kotonoha-public.kpack" https://github.com/ryutasu/kotonoha-jlpt/releases/download/pack-latest/kotonoha-public.kpack
+
       - name: Unit tests
+        env:
+          KOTONOHA_TEST_PACK: ${{ runner.temp }}/kotonoha-public.kpack
         run: ./gradlew --no-daemon :core:test :app:testDebugUnitTest
 
       - name: Debug APK

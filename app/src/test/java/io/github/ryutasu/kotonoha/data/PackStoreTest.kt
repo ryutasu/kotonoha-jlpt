@@ -86,6 +86,24 @@ class PackStoreTest {
         assertEquals("書本", store.vocabRows("本|ほん").single().meaningZh)
     }
 
+    /** Runs against the real public pack when CI downloads it (KOTONOHA_TEST_PACK). */
+    @Test
+    fun importsRealPublicPack() = runTest {
+        val path = System.getenv("KOTONOHA_TEST_PACK")
+        org.junit.Assume.assumeTrue("KOTONOHA_TEST_PACK not set", path != null && File(path).exists())
+        val store = PackStore(context)
+        store.import(File(path!!).inputStream())
+        val pack = store.packs.value.single()
+        assertEquals("kotonoha-public", pack.meta.packId)
+        assertTrue(pack.vocabCount > 10_000)
+        val n5 = store.vocabCandidates(setOf(5))
+        assertTrue(n5.size > 500)
+        val home = VocabCard.assemble(store.vocabRows("ホーム|ホーム"))
+        assertTrue("homographs become senses of one card", home.sections.single().senses.size >= 2)
+        val first = VocabCard.assemble(store.vocabRows(n5.first().mergeKey))
+        assertTrue(first.sections.single().senses.any { s -> s.examples.isNotEmpty() })
+    }
+
     @Test
     fun rejectsBadPacks() = runTest {
         val store = PackStore(context)
