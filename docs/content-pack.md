@@ -1,6 +1,6 @@
 # 言の葉 Kotonoha 內容包格式規格（.kpack）v1.1
 
-狀態：schema_version 1、schema_minor 1（2026-12-12）。Android 匯入、公開資料管線、個人內容包腳本三方都依此規格。
+狀態：schema_version 1、schema_minor 2（2026-12-12）。Android 匯入、公開資料管線、個人內容包腳本三方都依此規格。
 變更規則：新增欄位或新表＝小版本（`schema_minor` +1）；改名、刪除、改語意＝大版本（`schema_version` +1）。
 
 **相容規則（APP 必須遵守）**
@@ -165,7 +165,7 @@ APP 可直接用 Android `PathParser` 繪出並做筆順動畫。
 
 **`confusable`**（易混淆字詞組）：`group_key TEXT, ord INTEGER, source_id, item_type TEXT（vocab/kanji/grammar）, merge_key TEXT（指向該類項目的 merge_key 或 literal）, note_zh TEXT?（這一項與其他項的差別）`，PK `(group_key, ord)`。一組＝一個 `group_key` 下的多列。
 
-**`synonym_note`**（近義詞辨析）：`note_key TEXT PK, source_id, level INTEGER?, title TEXT（例「〜ばかり／〜だけ」）, members JSON（成員 merge_key 陣列）, explanation_zh TEXT（§3 標記）, examples JSON?（`[{"ja","ruby","zh"}]`）`。
+**`synonym_note`**（近義詞辨析）：`note_key TEXT PK, source_id, level INTEGER?, title TEXT（例「〜ばかり／〜だけ」）, members JSON（成員 merge_key 陣列）, explanation_zh TEXT（§3 標記）, examples JSON?（`[{"ja","ruby","zh"}]`）`；minor 2 新增 `explanation_ja TEXT?`（日文解說，§3 標記），`explanation_zh` 改為可 NULL（兩者至少有一個）。來源沒給讀音的成員寫成 `表記|`（讀音留空），APP 以表記比對。
 
 **`question`** 題目：
 

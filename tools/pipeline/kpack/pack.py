@@ -9,7 +9,7 @@ from pathlib import Path
 from . import markup
 
 SCHEMA_VERSION = 1
-SCHEMA_MINOR = 1
+SCHEMA_MINOR = 2
 GENERATOR = "kotonoha-pipeline 1.0"
 META_KEYS = ("format", "schema_version", "schema_minor", "pack_id", "pack_version", "kind", "title",
              "created_at", "generator")
@@ -19,7 +19,7 @@ JSON_COLUMNS = {"vocab": ["tags"], "kanji": ["on_readings", "kun_readings", "nan
                 "grammar": ["forms"],
                 "kanji_mnemonic": ["components", "on_readings", "kun_readings", "glosses_ja"]}
 MARKUP_COLUMNS = {"vocab_example": ["ruby"], "grammar_example": ["ruby"], "grammar": ["pattern"],
-                  "passage": ["ruby"], "synonym_note": ["explanation_zh"], "question": ["stem"],
+                  "passage": ["ruby"], "synonym_note": ["explanation_zh", "explanation_ja"], "question": ["stem"],
                   "kanji_example": ["ruby"]}
 UNDERLINE_OK = ("question", "passage")  # §3: <u> marks the tested part in question stems and passages
 RUBY_PAIRS = ("vocab_example", "grammar_example", "kanji_example")  # ruby without markup must equal ja

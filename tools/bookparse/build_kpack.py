@@ -16,6 +16,7 @@ import sys
 
 import extract
 import ichisatsu
+import kiso_jiten
 import oishii
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
@@ -25,6 +26,8 @@ BOOKS = [  # (file name, source_id, title, level, parser)
     ("JLPT N2 この一冊で合格する.pdf", "book-ichisatsu-n2", "JLPT N2 この一冊で合格する", 2, "ichisatsu"),
     ("JLPT N1 この一冊で合格する.pdf", "book-ichisatsu-n1", "JLPT N1 この一冊で合格する", 1, "ichisatsu"),
     ("おいしいかんじ N1 .pdf", "book-oishii-kanji-n1", "おいしいかんじ N1", 1, "oishii"),
+    ("違いをあらわす「基礎日本語辞典」 (角川ソフィア文庫).azw3", "book-kiso-jiten", "違いをあらわす「基礎日本語辞典」",
+     None, "kiso"),
 ]
 # N1 book has no 表記/語形成, so its 問題 numbers mean different types: map by instruction text instead.
 INSTR_SUBTYPE = [("読み方", "漢字読み"), ("漢字で書く", "表記"), ("使い方", "用法"), ("意味が最も近い", "言い換え類義"),
@@ -94,7 +97,7 @@ def add_ichisatsu(db, data, sid, level):
     for q in data["questions"]:
         exam = q.get("exam")
         if exam and q["section"] == "listening":
-            key = f"{sid}:q:mock{exam}:listening{q['mondai']}-{q['no']}"
+            key = f"{sid}:q:mock{exam}:listening{q['mondai']}-{q['no']}" + (f"({q['sub']})" if q.get("sub") else "")
         elif exam:
             key = f"{sid}:q:mock{exam}:{q['no']}"
         else:
@@ -104,14 +107,17 @@ def add_ichisatsu(db, data, sid, level):
         keys.add(key)
         passage_key = f"{sid}:{q['passage']}" if q.get("passage") else None
         if q["section"] == "listening":  # the script is the passage; the audio stays with the user
-            passage_key = f"{key}:script"
-            passages.append(dict(passage_key=passage_key, source_id=sid, level=level, title=q.get("track"),
-                                 ruby=q["script"]))
+            passage_key = re.sub(r"\(\d\)$", "", key) + ":script"  # 質問1/2 share one script
+            if passage_key not in keys:
+                keys.add(passage_key)
+                passages.append(dict(passage_key=passage_key, source_id=sid, level=level, title=q.get("track"),
+                                     ruby=q["script"]))
         section = SECTION.get(q["section"], "reading")
         subtype = (q["instruction"] if section == "listening" else
                    subtype_of({**q, "section": "vocabulary" if section == "vocab" else section})
                    if section in ("vocab", "grammar") else None)
-        ref = (f"模擬試験第{exam}回 聴解 問題{q['mondai']} {q['no']}番" if exam and section == "listening" else
+        sub_ref = f" 質問{q['sub']}" if q.get("sub") else ""
+        ref = (f"模擬試験第{exam}回 聴解 問題{q['mondai']} {q['no']}番{sub_ref}" if exam and section == "listening" else
                f"模擬試験第{exam}回 問{q['no']}") if exam else (f"音声 {q['track']}" if q.get("track") else f"p.{q['page']}")
         questions.append(dict(question_key=key, source_id=sid, level=level, section=section, subtype=subtype,
                               exam_ref=ref, passage_key=passage_key, ord=q["no"], stem=u(q["stem"]),
@@ -138,6 +144,26 @@ def add_oishii(db, entries, sid, level):
     kpack.insert(db, "kanji_example", examples)
 
 
+def add_kiso(db, entries, sid, level):
+    # The book gives readings only for headwords; take related words' readings from the vocab already in this pack.
+    reading = dict(k.split("|", 1) for (k,) in db.execute("SELECT merge_key FROM vocab") if "|" in k)
+    notes = []
+    for e in entries:
+        head = e["kanji"] or e["kana"]
+        members = [nfkc(f"{head}|{e['kana']}")] + [nfkc(f"{w}|{reading.get(w, '' if KANJI.search(w) else w)}")
+                                                     for w in e["related"]]
+        examples = [dict(ja=kiso_jiten.plain(x), ruby=x, zh=None) for x in e["examples"]]
+        notes.append(dict(note_key=f"{sid}:{head}", source_id=sid, level=level, title="／".join([head, *e["related"]]),
+                          members=json.dumps(members, ensure_ascii=False), explanation_zh=None,
+                          explanation_ja="\n".join(e["paragraphs"]),
+                          examples=json.dumps(examples, ensure_ascii=False) if examples else None))
+    kpack.insert(db, "synonym_note", notes)
+
+
+KANJI = re.compile(r"[\u3400-\u9fff々]")
+ADD = {"ichisatsu": add_ichisatsu, "oishii": add_oishii, "kiso": add_kiso}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--books", required=True)
@@ -160,20 +186,25 @@ def main():
                 pages = extract.extract(pdf)
                 data = ichisatsu.parse_book(pages, extract.extract(pdf, ruby=True),
                                             extract.extract_columns(pdf, ichisatsu.script_pages(pages)))
+            elif kind == "kiso":
+                try:
+                    data = kiso_jiten.parse(pdf)
+                except ImportError:
+                    print("略過（請先執行 pip install mobi）：", fname); continue
             else:
                 data = oishii.parse(pdf)
         (out / "intermediate" / f"{sid}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         parsed.append((sid, title, level, kind, data))
-        report[sid] = {k: len(v) for k, v in data.items()} if isinstance(data, dict) else {"kanji": len(data)}
+        report[sid] = {k: len(v) for k, v in data.items()} if isinstance(data, dict) else {"entries": len(data)}
     sources = [dict(source_id=sid, title=title, author="（書籍出版社）", url=None, version=None, license="proprietary",
                     license_url=None, attribution=f"{title}（使用者自有書籍，僅供個人學習）", redistributable=0)
                for sid, title, *_ in parsed]
     pack = out / "personal-books.kpack"
     tmp = out / "personal-books.tmp.kpack"  # build aside so a failed run never destroys the last good pack
-    with kpack.create(tmp, pack_id="personal-books", pack_version="1.1.0", kind="personal",
+    with kpack.create(tmp, pack_id="personal-books", pack_version="1.2.0", kind="personal",
                       title="我的參考書（個人內容包）", sources=sources) as db:
         for sid, title, level, kind, data in parsed:
-            (add_ichisatsu if kind == "ichisatsu" else add_oishii)(db, data, sid, level)
+            ADD[kind](db, data, sid, level)
     errors = kpack.validate(tmp)
     if errors:
         print("格式檢查失敗，未覆蓋舊的內容包：", *errors, sep="\n")
