@@ -1,0 +1,100 @@
+name: Android
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    paths-ignore: ["tools/pipeline/**", "docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Download public pack for import test
+        continue-on-error: true
+        run: |
+          base=https://github.com/ryutasu/kotonoha-jlpt/releases/download/pack-latest
+          version=$(curl -fsSL "$base/pack-manifest.json" | jq -r .pack_version)
+          if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            curl -fsSL -o "$RUNNER_TEMP/kotonoha-public.kpack" "$base/kotonoha-public.kpack"
+          else
+            echo "::warning::pack-latest is $version, not a semantic version; skipping the real-pack import test."
+          fi
+
+      - name: Unit tests
+        env:
+          KOTONOHA_TEST_PACK: ${{ runner.temp }}/kotonoha-public.kpack
+        run: ./gradlew --no-daemon :core:test :app:testDebugUnitTest
+
+      - name: Debug APK
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        with:
+          name: kotonoha-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports
+          path: |
+            core/build/reports/tests
+            app/build/reports/tests
+          retention-days: 7
+
+      - name: Release APK
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KOTONOHA_KEYSTORE_BASE64 }}
+          KOTONOHA_KEYSTORE_PASSWORD: ${{ secrets.KOTONOHA_KEYSTORE_PASSWORD }}
+          KOTONOHA_KEY_ALIAS: ${{ secrets.KOTONOHA_KEY_ALIAS }}
+          KOTONOHA_KEY_PASSWORD: ${{ secrets.KOTONOHA_KEY_PASSWORD }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if ! [[ "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "::error::Tag must be vX.Y.Z, got $GITHUB_REF_NAME"; exit 1
+          fi
+          export KOTONOHA_VERSION_NAME="$VERSION"
+          export KOTONOHA_VERSION_CODE=$(( BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3] ))
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            export KOTONOHA_KEYSTORE="$RUNNER_TEMP/release.jks"
+          else
+            echo "::warning::No signing secrets set; the release APK is signed with a throwaway debug key and cannot update an installed copy."
+          fi
+          ./gradlew --no-daemon :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "kotonoha-${GITHUB_REF_NAME}.apk"
+          # Release notes: this version's section of CHANGELOG.md.
+          awk -v v="$VERSION" '$0 ~ "^## \\[?"v"\\]?" {on=1; next} /^## / {on=0} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          [ -s "$RUNNER_TEMP/notes.md" ] || echo "見 CHANGELOG.md" > "$RUNNER_TEMP/notes.md"
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "kotonoha-${GITHUB_REF_NAME}.apk" \
+            --title "言の葉 ${GITHUB_REF_NAME}" --notes-file "$RUNNER_TEMP/notes.md" --latest

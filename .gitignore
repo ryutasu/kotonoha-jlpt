@@ -1,4 +1,16 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+*.keystore
+*.jks
+# Never commit content packs (copyrighted personal data) or audio.
+*.kpack
+*.mp3
+*.wav
 tools/pipeline/dist/
 tools/pipeline/.cache/
-*.kpack
 __pycache__/
