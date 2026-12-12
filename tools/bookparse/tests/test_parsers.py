@@ -151,7 +151,10 @@ def test_scanned_pages_to_pack(tmp_path):
          "meaning_zh": "看", "pos": "動II他", "pitch": "1", "example_ruby": "{空|そら}を 1 <b>{見|み}</b>る。",
          "example_zh": "看天空。", "forms": {"て": "見て"}, "note": None, "uncertain": [],
          "related": [{"type": "相反字", "word": "隠す", "reading": "かくす", "meaning_zh": "藏", "text": None},
-                     {"type": "相似字", "word": None, "reading": None, "meaning_zh": None, "text": "{壊|こわ"}]}],
+                     {"type": "相似字", "word": None, "reading": None, "meaning_zh": None, "text": "{壊|こわ"},
+                     {"type": "易混淆字", "word": "観る", "alt_words": ["視る"], "reading": "みる", "pos": "動II他",
+                      "pitch": "1", "meaning_zh": "觀看", "text": None, "example_ruby": "<b>{観|み}</b>る。",
+                      "example_zh": "觀看。"}]}],
         "extras": [{"type": "擬聲擬態語", "word": "わくわく", "reading": "わくわく", "meaning_zh": "興奮"}]}
     (tmp_path / "ocr").mkdir()
     (tmp_path / "ocr" / "p007.json").write_text(json.dumps(page, ensure_ascii=False), encoding="utf-8")
@@ -164,6 +167,8 @@ def test_scanned_pages_to_pack(tmp_path):
     assert kpack.validate(pack) == []
     db = sqlite3.connect(pack)
     assert db.execute("SELECT headword, note_ja, tags FROM vocab ORDER BY sort_key").fetchall() == [
-        ("見る", "別寫：観る／活用：て 見て", "[]"), ("わくわく", None, '["擬聲擬態語"]')]
-    assert db.execute("SELECT kind, ja, ruby FROM vocab_example ORDER BY ord").fetchall() == [
-        ("example", "空を1見る。", "{空|そら}を1<b>{見|み}</b>る。"), ("antonym", "隠す", "{隠す|かくす}")]
+        ("見る", "別寫：観る／活用：て 見て", "[]"), ("観る", "別寫：視る", '["易混淆字"]'),
+        ("わくわく", None, '["擬聲擬態語"]')]
+    assert db.execute("SELECT kind, ja, ruby FROM vocab_example WHERE vocab_key = 's:v:見る|みる' ORDER BY ord"
+                      ).fetchall() == [("example", "空を1見る。", "{空|そら}を1<b>{見|み}</b>る。"),
+                                       ("antonym", "隠す", "{隠す|かくす}"), ("related", "観る", "{観る|みる}")]
