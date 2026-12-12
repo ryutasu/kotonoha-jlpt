@@ -15,5 +15,8 @@ repo = "KanjiVG/kanjivg"
 tag = "r20260714"
 
 [kanjidic2]
-# EDRDG publishes only the latest file; the pack records its database_version and sha256.
+# Pinned JSON conversion on GitHub (scriptin/jmdict-simplified): versioned and reachable from CI.
+# EDRDG itself publishes only the latest file and is often unreachable from GitHub runners; it is the fallback.
+mirror_repo = "scriptin/jmdict-simplified"
+mirror_tag = "3.6.2+20261208010459"
 url = "https://www.edrdg.org/kanjidic/kanjidic2.xml.gz"

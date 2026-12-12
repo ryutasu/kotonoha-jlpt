@@ -15,9 +15,18 @@ def main() -> int:
     b.add_argument("--kanjidic2", type=Path, help="使用本機的 kanjidic2.xml(.gz)，不從 EDRDG 下載")
     b.add_argument("--pack-version", help="預設為 sources.toml 的 [pack].version")
     b.add_argument("--build-id", help="建置識別（CI 用日期＋git sha），寫入 pack_meta.build")
+    s = sub.add_parser("audio-sample", help="用 VOICEVOX 產生 50 段試聽樣本（需要 voicevox_core 與 ffmpeg）")
+    s.add_argument("--pack", type=Path, required=True)
+    s.add_argument("--voicevox", type=Path, required=True, help="VOICEVOX CORE downloader 的輸出資料夾")
+    s.add_argument("--out", type=Path, default=Path("samples"))
     v = sub.add_parser("validate", help="依 docs/content-pack.md §5 驗證 .kpack")
     v.add_argument("files", nargs="+", type=Path)
     args = ap.parse_args()
+
+    if args.cmd == "audio-sample":
+        from . import audio
+        print(audio.sample(args.pack, args.voicevox, args.out))
+        return 0
 
     if args.cmd == "validate":
         failed = False

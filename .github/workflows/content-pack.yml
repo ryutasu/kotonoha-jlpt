@@ -79,7 +79,10 @@ jobs:
           # compare with what pack-latest serves now, so a re-run repairs a half-finished publish
           current=$(gh release download pack-latest -p pack-manifest.json -O - 2>/dev/null \
             | python3 -c "import json,sys;print(json.load(sys.stdin)['pack_version'])" 2>/dev/null || true)
-          if [ "$current" = "$version" ]; then echo "pack-latest 已是 $version"; exit 0; fi
+          # only move forward: re-running an old commit's workflow must not roll pack-latest back
+          if [ -n "$current" ] && python3 -c "import sys;v=lambda s:tuple(map(int,s.split('.')));sys.exit(v('$version')>v('$current'))" 2>/dev/null; then
+            echo "pack-latest 已是 $current（本次 $version 不比較新）"; exit 0
+          fi
           gh release view pack-latest >/dev/null 2>&1 || \
             gh release create pack-latest --target "$GITHUB_SHA" --latest=false --title "公開內容包（最新）" --notes "-"
           gh release upload pack-latest dist/kotonoha-public.kpack dist/pack-manifest.json dist/LICENSES.md \
