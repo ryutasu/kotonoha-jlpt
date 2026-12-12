@@ -32,7 +32,9 @@ def _download(url: str, dest: Path) -> Path:
         dest.parent.mkdir(parents=True, exist_ok=True)
         with urllib.request.urlopen(url, timeout=120) as r:
             data = r.read()
-        dest.write_bytes(data)
+        tmp = dest.with_suffix(dest.suffix + ".part")
+        tmp.write_bytes(data)
+        tmp.replace(dest)  # an interrupted download must not leave a truncated file in the cache
     return dest
 
 
