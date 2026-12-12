@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import ichisatsu  # noqa: E402
+import kiso_jiten  # noqa: E402
 import oishii  # noqa: E402
 from build_kpack import u, b, strip_marks  # noqa: E402
 
@@ -111,3 +112,30 @@ def test_mock_script_headers_and_grouped_answers():
     page = "\n".join(["問題4", "1番", "音声 00-20", "男：文。", "女：1 あ", "2 い", "3 う",
                       "2番", "音声 00-21", "女：文二。", "男：1 か", "2 き", "3 く", "正答 (1番) 3 (2番) 1"])
     assert [(q["no"], q["answer"], q["options"][0]) for q in ichisatsu.parse_listening([(1, page)])] == [(1, 3, "あ"), (2, 1, "か")]
+
+
+def test_dictionary_entry_layout():
+    preface = '<p>前書き</p>'
+    page = ('<p>序</p><p class="font-1em20" id="t">あおい　〔青い　蒼い〕<span class="gfont font-0em85">形容詞</span></p>'
+            '<p><br/></p><p>　空の<ruby>色<rt>いろ</rt></ruby>。<span class="em-sesame">強</span>調'
+            '<img class="gaiji" src="x.jpeg" alt="しかく１"/></p>'
+            '<p><span class="gfont font-0em90">【分析】</span>「空が青い」「海が青い」</p>'
+            '<p><span class="gfont font-0em90">［関連語］</span><span class="font-1em10">あおあお　‐っぽい</span></p>'
+            '<p>説明 1 &lt; 2。</p>')
+    (e,) = kiso_jiten.parse_pages([preface, page])
+    assert (e["kana"], e["kanji"], e["pos"], e["related"]) == ("あおい", "青い", "形容詞", ["あおあお", "‐っぽい"])
+    assert e["paragraphs"][0] == "空の{色|いろ}。<b>強</b>調❶"
+    assert e["paragraphs"][-1] == "説明 1 ＜ 2。"
+    assert e["examples"] == ["空が青い", "海が青い"]
+
+
+def test_integrated_listening_two_questions_and_wrapped_option():
+    text = "\n".join(["問題5", "【3番 01-37 正答 1 ④ 2 ③】", "話の本文。", "男：会話。",
+                      "質問1 男の人はどれにしますか。", "1 あ", "2 い", "3 う", "4 え",
+                      "この1冊で合格する(模擬試験）",
+                      "質問2 女の人はどれにしますか。", "1 か", "2 き", "3 く",
+                      "4 とても長い選択肢でございますので次の行に続いてしまう", "企画", "2021年12月22日 初版発行"])
+    q1, q2 = ichisatsu.parse_mock_scripts([text], 1)
+    assert (q1["sub"], q1["answer"], q1["stem"], q1["options"]) == (1, 4, "男の人はどれにしますか。", ["あ", "い", "う", "え"])
+    assert (q2["sub"], q2["answer"], q2["options"][3]) == (2, 3, "とても長い選択肢でございますので次の行に続いてしまう企画")
+    assert q1["script"] == q2["script"] == "話の本文。\n男：会話。"

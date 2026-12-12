@@ -1,4 +1,4 @@
--- docs/content-pack.md §4, schema_version 1, schema_minor 1
+-- docs/content-pack.md §4, schema_version 1, schema_minor 2
 CREATE TABLE pack_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 
 CREATE TABLE source (
@@ -61,7 +61,7 @@ CREATE TABLE confusable (
 
 CREATE TABLE synonym_note (
   note_key TEXT PRIMARY KEY, source_id TEXT NOT NULL, level INTEGER, title TEXT NOT NULL,
-  members TEXT NOT NULL, explanation_zh TEXT NOT NULL, examples TEXT
+  members TEXT NOT NULL, explanation_zh TEXT, examples TEXT, explanation_ja TEXT
 );
 
 -- schema_minor 1

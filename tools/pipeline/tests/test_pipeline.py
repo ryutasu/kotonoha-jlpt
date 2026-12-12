@@ -336,7 +336,7 @@ class SchemaMinor1Test(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = self.make(d)
             db = sqlite3.connect(p)
-            self.assertEqual(dict(db.execute("SELECT key, value FROM pack_meta"))["schema_minor"], "1")
+            self.assertEqual(dict(db.execute("SELECT key, value FROM pack_meta"))["schema_minor"], str(pack.SCHEMA_MINOR))
             db.execute("UPDATE vocab SET meaning_zh = NULL")
             db.execute("INSERT INTO grammar (grammar_key, merge_key, source_id, pattern, meaning_zh, meaning_ja, forms, chapter)"
                        " VALUES ('g','〜ばかり','s1','〜ばかり',NULL,'…だけ','[\"ばかりだ\"]','第1章')")
