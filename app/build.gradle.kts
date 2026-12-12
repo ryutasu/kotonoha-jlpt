@@ -14,6 +14,7 @@ val releaseStore = System.getenv("KOTONOHA_KEYSTORE")?.let { file(it) }?.takeIf 
 android {
     namespace = "io.github.ryutasu.kotonoha"
     compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "io.github.ryutasu.kotonoha"
