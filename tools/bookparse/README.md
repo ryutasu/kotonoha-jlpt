@@ -9,7 +9,9 @@ pip install pdfplumber
 python build_kpack.py --books "I:/言の葉/參考資料" --out "I:/言の葉/個人內容包"
 ```
 
-約 5 分鐘。輸出：`personal-books.kpack` 與 `intermediate/*.json`（每本書的中間資料，可人工檢查）。之後只想改打包方式時加 `--cache 輸出/intermediate`，不用重讀 PDF。
+約 5 分鐘。完成後可檢查格式：`cd tools/pipeline && python -m kpack validate "I:/言の葉/個人內容包/personal-books.kpack"`。
+
+輸出：`personal-books.kpack` 與 `intermediate/*.json`（每本書的中間資料，可人工檢查）。之後只想改打包方式時加 `--cache 輸出/intermediate`，不用重讀 PDF。
 
 ## 支援的書
 

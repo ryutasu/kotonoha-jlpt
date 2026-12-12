@@ -159,7 +159,7 @@ def main():
     db.executescript(SCHEMA)
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     meta = {"format": "kotonoha-pack", "schema_version": "1", "schema_minor": "0", "pack_id": "personal-books",
-            "pack_version": now[:10].replace("-", ""), "kind": "personal", "title": "我的參考書（個人內容包）",
+            "pack_version": "1.0.0", "kind": "personal", "title": "我的參考書（個人內容包）",
             "created_at": now, "generator": "kotonoha-bookparse 0.1"}
     db.executemany("INSERT INTO pack_meta VALUES(?,?)", meta.items())
     report = {}
