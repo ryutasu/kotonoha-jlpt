@@ -27,6 +27,17 @@ class VocabCardTest {
         assertEquals(listOf("T-personal-books"), card.alsoIn)
     }
 
+    @Test fun sourceWithChineseMeaningLeadsWhenPublicHasNone() {
+        val card = VocabCard.assemble(
+            listOf(
+                row("kotonoha-public", PackKind.Public, "p1", 5, 1.0, ""),
+                row("personal-books", PackKind.Personal, "b1", 5, 1.0, "書"),
+            ),
+        )
+        assertEquals("personal-books", card.sections[0].packId)
+        assertEquals(emptyList<String>(), card.sections[1].senses[0].meanings)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun rejectsEmpty() { VocabCard.assemble(emptyList()) }
 }

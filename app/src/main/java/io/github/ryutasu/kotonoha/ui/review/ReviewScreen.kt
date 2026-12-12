@@ -145,7 +145,11 @@ private fun Answer(card: VocabCard) {
                 }
                 section.senses.forEachIndexed { j, sense ->
                     val number = if (section.senses.size > 1) "${j + 1}. " else ""
-                    Text(number + sense.meanings.joinToString("、"), fontSize = if (i == 0) 20.sp else 16.sp, fontWeight = FontWeight.Bold)
+                    if (sense.meanings.isNotEmpty()) {
+                        Text(number + sense.meanings.joinToString("、"), fontSize = if (i == 0) 20.sp else 16.sp, fontWeight = FontWeight.Bold)
+                    } else {
+                        sense.noteJa?.takeIf { it.isNotBlank() }?.let { RubyText(number + it, fontSize = 15.sp) }
+                    }
                     val detail = listOfNotNull(sense.pos?.takeIf { section.senses.size > 1 }, sense.origin?.let { "源自 $it" })
                     if (detail.isNotEmpty()) Text(detail.joinToString("　"), fontSize = 13.sp, color = Kc.Muted)
                     sense.examples.filter { it.kind == "example" }.take(2).forEach { ex ->

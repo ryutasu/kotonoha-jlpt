@@ -22,6 +22,8 @@ data class VocabRow(
     val examples: List<VocabExample>,
     /** Loanword origin, e.g. "camera" (schema 1.1). */
     val origin: String? = null,
+    /** Japanese notes; shown when a pack has no Chinese meaning (meaning_zh may be NULL in personal packs). */
+    val noteJa: String? = null,
 )
 
 data class Sense(
@@ -29,6 +31,7 @@ data class Sense(
     val pos: String?,
     val origin: String?,
     val meanings: List<String>,
+    val noteJa: String?,
     val examples: List<VocabExample>,
 )
 
@@ -53,7 +56,13 @@ data class VocabCard(
             val sections = rows
                 .groupBy { it.packId }
                 .values
-                .sortedWith(compareBy({ it.first().packKind != PackKind.Public }, { it.first().packId }))
+                .sortedWith(
+                    compareBy(
+                        { packRows -> packRows.none { it.meaningZh.isNotBlank() } },
+                        { it.first().packKind != PackKind.Public },
+                        { it.first().packId },
+                    ),
+                )
                 .map { packRows ->
                     SourceSection(
                         packId = packRows.first().packId,
@@ -61,7 +70,7 @@ data class VocabCard(
                         senses = packRows
                             .sortedWith(compareBy(nullsLast()) { it.sortKey })
                             .map { r ->
-                                Sense(r.vocabKey, r.pos, r.origin, r.meaningZh.split('；').map { it.trim() }.filter { it.isNotEmpty() }, r.examples)
+                                Sense(r.vocabKey, r.pos, r.origin, r.meaningZh.split('；').map { it.trim() }.filter { it.isNotEmpty() }, r.noteJa, r.examples)
                             },
                     )
                 }

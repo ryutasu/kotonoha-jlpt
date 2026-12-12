@@ -197,7 +197,7 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
             packs.flatMap { (alias, pack) ->
                 val origin = if (hasColumn(conn, alias, "vocab", "origin")) "origin" else "NULL"
                 val rows = conn.rawQuery(
-                    "SELECT vocab_key, level, sort_key, headword, reading, pitch, pos, meaning_zh, tags, $origin " +
+                    "SELECT vocab_key, level, sort_key, headword, reading, pitch, pos, meaning_zh, tags, $origin, note_ja " +
                         "FROM $alias.vocab WHERE merge_key = ?",
                     arrayOf(mergeKey),
                 ).use { c ->
@@ -220,6 +220,7 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
                                     tags = parseTags(c.getString(8)),
                                     examples = emptyList(),
                                     origin = c.getString(9),
+                                    noteJa = c.getString(10),
                                 ),
                             )
                         }
