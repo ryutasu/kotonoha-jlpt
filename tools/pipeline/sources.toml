@@ -1,4 +1,9 @@
-# Pinned inputs of the public content pack. Bump a pin in a PR; CI rebuilds and publishes.
+# Pinned inputs of the public content pack.
+# Releases follow [pack].version: CI publishes pack-v<version> only when that tag does not exist yet,
+# so bump the version (MAJOR.MINOR.PATCH) in the same PR as any content change.
+
+[pack]
+version = "1.0.0"
 
 [eggrolls]
 repo = "5mdld/anki-jlpt-decks"
