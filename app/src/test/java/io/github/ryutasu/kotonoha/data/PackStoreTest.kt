@@ -78,6 +78,7 @@ class PackStoreTest {
         val info = store.kanji("本")!!
         assertEquals(listOf("ホン"), info.onReadings)
         assertEquals(2, info.strokes.size)
+        assertEquals("pack without meanings_zh (schema minor < 4)", emptyList<String>(), info.meaningsZh)
         assertEquals(null, store.kanji("謎"))
 
         assertEquals(listOf("本", "日本", "本質"), store.wordsWithKanji("本").map { it.headword })
@@ -88,6 +89,16 @@ class PackStoreTest {
         assertEquals("包 personal-books", m.packTitle)
         assertEquals(listOf("木", "一"), m.components)
         assertEquals("{日本|にほん}", m.examples.single().ruby)
+    }
+
+    @Test
+    fun kanjiChineseMeaningsWhenThePackHasThem() = runTest {
+        val store = PackStore(context)
+        store.import(TestPacks.build(context, "kotonoha-public", "public", listOf(arrayOf<Any?>("p1", "本|ほん", 5, 1.0, "本", "ほん", "書")), kanji = true, kanjiZh = true).inputStream())
+        assertEquals(listOf("書", "根本"), store.kanji("本")!!.meaningsZh)
+        val untranslated = store.kanji("日")!!
+        assertEquals(emptyList<String>(), untranslated.meaningsZh)
+        assertEquals(listOf("day", "sun"), untranslated.meaningsEn)
     }
 
     /** Runs against the real public pack when CI downloads it (KOTONOHA_TEST_PACK). */

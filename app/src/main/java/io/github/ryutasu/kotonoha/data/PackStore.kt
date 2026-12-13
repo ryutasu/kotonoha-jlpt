@@ -40,6 +40,8 @@ data class KanjiInfo(
     val meaningsEn: List<String>,
     /** SVG path data per stroke (KanjiVG, viewBox 0 0 109 109); empty when no pack has strokes for it. */
     val strokes: List<String>,
+    /** Traditional Chinese meanings (schema minor 4); empty when the pack has none yet. */
+    val meaningsZh: List<String> = emptyList(),
 )
 
 data class KanjiExample(val ruby: String, val reading: String?)
@@ -336,13 +338,14 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
             }.orEmpty()
             packs.firstNotNullOfOrNull { (alias, _) ->
                 runCatching {
+                    val zh = if (hasColumn(conn, alias, "kanji", "meanings_zh")) "meanings_zh" else "NULL"
                     conn.rawQuery(
-                        "SELECT stroke_count, on_readings, kun_readings, meanings_en FROM $alias.kanji WHERE literal = ?", arrayOf(literal),
+                        "SELECT stroke_count, on_readings, kun_readings, meanings_en, $zh FROM $alias.kanji WHERE literal = ?", arrayOf(literal),
                     ).use { c ->
                         if (!c.moveToFirst()) null
                         else KanjiInfo(
                             literal, if (c.isNull(0)) null else c.getInt(0),
-                            parseTags(c.getString(1)), parseTags(c.getString(2)), parseTags(c.getString(3)), strokes,
+                            parseTags(c.getString(1)), parseTags(c.getString(2)), parseTags(c.getString(3)), strokes, parseTags(c.getString(4)),
                         )
                     }
                 }.getOrNull()
