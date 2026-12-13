@@ -59,6 +59,16 @@ class SmokeTest {
             db.execSQL("INSERT INTO vocab VALUES ('v2', 'カメラ|カメラ', 's', 5, NULL, 2, 'カメラ', 'カメラ', 'camera', '1', '名', '照相機', NULL, '[\"カタカナ語\"]', NULL)")
             db.execSQL("INSERT INTO vocab_example VALUES ('v1', 1, 'example', '明日の天気はどうですか', '{明日|あした}の<b>{天気|てんき}</b>はどうですか', '明天天氣如何？', 's', NULL)")
             db.execSQL("INSERT INTO vocab_example VALUES ('v1', 2, 'related', '晴れ', '{晴|は}れ', NULL, 's', NULL)")
+            db.execSQL(
+                "CREATE TABLE kanji (literal TEXT PRIMARY KEY, source_id TEXT, grade INTEGER, stroke_count INTEGER, freq_rank INTEGER, " +
+                    "jlpt_old INTEGER, radical INTEGER, on_readings TEXT, kun_readings TEXT, nanori TEXT, meanings_en TEXT)",
+            )
+            db.execSQL("INSERT INTO kanji VALUES ('天', 's', 1, 4, 512, 4, 37, '[\"テン\"]', '[\"あまつ\",\"あめ\",\"あま-\"]', '[]', '[\"heavens\",\"sky\",\"imperial\"]')")
+            db.execSQL("CREATE TABLE kanji_strokes (literal TEXT PRIMARY KEY, source_id TEXT, viewbox TEXT, strokes TEXT)")
+            db.execSQL(
+                "INSERT INTO kanji_strokes VALUES ('天', 's', '0 0 109 109', '[{\"d\":\"M25,30L84,30\"},{\"d\":\"M15,55L94,55\"}," +
+                    "{\"d\":\"M54,12C54,60 40,88 15,100\"},{\"d\":\"M57,60C66,80 80,94 96,100\"}]')",
+            )
         }
         // An audio pack whose clip is not playable: the speaker button must fall back to TTS without crashing.
         SQLiteDatabase.openOrCreateDatabase(File(packs, "kotonoha-audio-words.kpack"), null).use { db ->
@@ -110,12 +120,27 @@ class SmokeTest {
             compose.onNodeWithContentDescription("播放發音").performClick()
             compose.onNodeWithContentDescription("明日の天気はどうですか", useUnmergedTree = true).performClick()
 
+            compose.onNodeWithText("天").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("テン"), 5_000)
+            shot("3b-kanji")
+            compose.onNodeWithText("筆順動畫", substring = true).performClick()
+            compose.mainClock.advanceTimeBy(1_500)
+            shot("3c-kanji-strokes")
+            compose.onNodeWithContentDescription("返回").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("記得"), 5_000)
+
             compose.onNodeWithText("記得").performClick()
             compose.waitUntilAtLeastOneExists(hasText("已完成 1 張"), 5_000)
 
             compose.onNodeWithContentDescription("結束複習").performClick()
             compose.waitUntilAtLeastOneExists(hasText("今日任務"), 5_000)
             shot("4-today-after")
+
+            compose.onNodeWithText("漢字一覽").performScrollTo().performClick()
+            compose.waitUntilAtLeastOneExists(hasText("N5 · 2 字"), 5_000)
+            shot("4b-kanji-list")
+            compose.onNodeWithContentDescription("返回").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("今日任務"), 5_000)
 
             compose.onAllNodesWithText("書庫").onFirst().performClick()
             compose.waitUntilAtLeastOneExists(hasText("言の葉 公開內容包"), 5_000)

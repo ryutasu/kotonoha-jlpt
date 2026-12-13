@@ -28,6 +28,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
@@ -61,7 +64,7 @@ class TodayViewModel @Inject constructor(repo: StudyRepository) : ViewModel() {
 }
 
 @Composable
-fun TodayScreen(onStartReview: () -> Unit, onOpenLibrary: () -> Unit, vm: TodayViewModel = hiltViewModel()) {
+fun TodayScreen(onStartReview: () -> Unit, onOpenLibrary: () -> Unit, onOpenKanjiList: () -> Unit, vm: TodayViewModel = hiltViewModel()) {
     val s by vm.summary.collectAsStateWithLifecycle()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
@@ -81,6 +84,18 @@ fun TodayScreen(onStartReview: () -> Unit, onOpenLibrary: () -> Unit, vm: TodayV
         }
         TaskList(summary, onStartReview)
         Stats(summary)
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Kc.Card).border(1.dp, Kc.Line, RoundedCornerShape(16.dp))
+                .clickable(role = Role.Button, onClick = onOpenKanjiList).padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("漢", fontFamily = SerifJp, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Kc.Leaf)
+            Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                Text("漢字一覽", fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                Text("學習級數的漢字：讀音、筆順與例詞", fontSize = 12.sp, color = Kc.Muted)
+            }
+            Text("›", fontSize = 20.sp, color = Kc.Muted)
+        }
     }
 }
 

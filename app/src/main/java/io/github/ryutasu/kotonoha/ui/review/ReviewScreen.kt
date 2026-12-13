@@ -36,6 +36,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -51,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ryutasu.kotonoha.core.fsrs.Rating
+import io.github.ryutasu.kotonoha.core.kanji.Kanji
 import io.github.ryutasu.kotonoha.core.vocab.VocabCard
 import io.github.ryutasu.kotonoha.core.vocab.VocabExample
 import io.github.ryutasu.kotonoha.tts.TtsStatus
@@ -60,7 +63,7 @@ import io.github.ryutasu.kotonoha.ui.theme.Kc
 import io.github.ryutasu.kotonoha.ui.theme.SerifJp
 
 @Composable
-fun ReviewScreen(onClose: () -> Unit, vm: ReviewViewModel = hiltViewModel()) {
+fun ReviewScreen(onClose: () -> Unit, onOpenKanji: (String) -> Unit, vm: ReviewViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val tts by vm.ttsStatus.collectAsStateWithLifecycle()
     val canSpeak by vm.canSpeak.collectAsStateWithLifecycle()
@@ -76,7 +79,7 @@ fun ReviewScreen(onClose: () -> Unit, vm: ReviewViewModel = hiltViewModel()) {
             ReviewUi.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Kc.Leaf) }
             is ReviewUi.Finished -> Finished(s.done, onClose)
             is ReviewUi.Showing -> {
-                CardFace(s, tts, canSpeak, onSpeak = vm::speak, onSpeakExample = vm::speakExample, onReveal = vm::reveal, modifier = Modifier.weight(1f))
+                CardFace(s, tts, canSpeak, onSpeak = vm::speak, onSpeakExample = vm::speakExample, onOpenKanji = onOpenKanji, onReveal = vm::reveal, modifier = Modifier.weight(1f))
                 Spacer(Modifier.height(16.dp))
                 if (s.revealed) RatingButtons(s.intervals, vm::answer)
                 else Button(
@@ -97,6 +100,7 @@ private fun CardFace(
     canSpeak: Boolean,
     onSpeak: () -> Unit,
     onSpeakExample: (String, VocabExample) -> Unit,
+    onOpenKanji: (String) -> Unit,
     onReveal: () -> Unit,
     modifier: Modifier,
 ) {
@@ -131,6 +135,7 @@ private fun CardFace(
                 modifier = Modifier.semantics { heading() },
             )
             if (s.revealed) SpeakButton(tts, canSpeak, onSpeak)
+            if (s.revealed) KanjiLinks(card.headword, onOpenKanji)
         }
         AnimatedVisibility(s.revealed, enter = fadeIn()) { Answer(card, if (canSpeak) onSpeakExample else null) }
         if (!s.revealed) {
@@ -191,6 +196,27 @@ private fun Answer(card: VocabCard, onSpeakExample: ((String, VocabExample) -> U
                     }
                 }
             }
+        }
+    }
+}
+
+/** The kanji of the headword, each opening its kanji page. */
+@Composable
+private fun KanjiLinks(headword: String, onOpenKanji: (String) -> Unit) {
+    val kanji = remember(headword) { Kanji.inText(headword) }
+    if (kanji.isEmpty()) return
+    Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        kanji.forEach { k ->
+            Text(
+                k,
+                fontFamily = SerifJp,
+                fontSize = 20.sp,
+                color = Kc.LeafDark,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(Kc.LeafTint)
+                    .clickable(role = Role.Button, onClickLabel = "查看漢字「$k」") { onOpenKanji(k) }
+                    .wrapContentHeight(),
+            )
         }
     }
 }

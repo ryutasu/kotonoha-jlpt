@@ -18,7 +18,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import android.net.Uri
 import io.github.ryutasu.kotonoha.ui.about.AboutScreen
+import io.github.ryutasu.kotonoha.ui.kanji.KanjiListScreen
+import io.github.ryutasu.kotonoha.ui.kanji.KanjiScreen
 import io.github.ryutasu.kotonoha.ui.components.Icons
 import io.github.ryutasu.kotonoha.ui.library.LibraryScreen
 import io.github.ryutasu.kotonoha.ui.review.ReviewScreen
@@ -42,7 +45,7 @@ fun KotonohaNavHost() {
     Scaffold(
         containerColor = Kc.Paper,
         bottomBar = {
-            if (route != "review") {
+            if (route == null || tabs.any { it.route == route }) {
                 Column {
                     HorizontalDivider(color = Kc.Line)
                     NavigationBar(containerColor = Kc.Card) {
@@ -74,11 +77,19 @@ fun KotonohaNavHost() {
     ) { padding ->
         NavHost(nav, startDestination = "today", modifier = Modifier.padding(padding)) {
             composable("today") {
-                TodayScreen(onStartReview = { nav.navigate("review") }, onOpenLibrary = { nav.navigate("library") })
+                TodayScreen(
+                    onStartReview = { nav.navigate("review") },
+                    onOpenLibrary = { nav.navigate("library") },
+                    onOpenKanjiList = { nav.navigate("kanji-list") },
+                )
             }
-            composable("review") { ReviewScreen(onClose = { nav.popBackStack() }) }
+            composable("review") { ReviewScreen(onClose = { nav.popBackStack() }, onOpenKanji = { nav.navigate("kanji/${Uri.encode(it)}") }) }
             composable("library") { LibraryScreen(onOpenAbout = { nav.navigate("about") }) }
             composable("settings") { SettingsScreen(onOpenAbout = { nav.navigate("about") }) }
+            composable("kanji-list") {
+                KanjiListScreen(onBack = { nav.popBackStack() }, onOpenKanji = { nav.navigate("kanji/${Uri.encode(it)}") })
+            }
+            composable("kanji/{literal}") { KanjiScreen(onBack = { nav.popBackStack() }) }
             composable("about") { AboutScreen(onBack = { nav.popBackStack() }) }
         }
     }

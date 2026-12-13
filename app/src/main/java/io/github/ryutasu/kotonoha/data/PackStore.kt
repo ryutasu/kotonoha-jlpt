@@ -4,6 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.ryutasu.kotonoha.core.kanji.Kanji
 import io.github.ryutasu.kotonoha.core.pack.PackCheck
 import io.github.ryutasu.kotonoha.core.pack.PackKind
 import io.github.ryutasu.kotonoha.core.pack.PackMeta
@@ -26,6 +27,31 @@ data class SourceInfo(val title: String, val author: String, val license: String
 /** A candidate study item: merge_key with its easiest level and suggested order. */
 data class Candidate(val mergeKey: String, val level: Int?, val sortKey: Double?, val fromPublic: Boolean)
 
+data class KanjiInfo(
+    val literal: String,
+    val strokeCount: Int?,
+    val onReadings: List<String>,
+    val kunReadings: List<String>,
+    val meaningsEn: List<String>,
+    /** SVG path data per stroke (KanjiVG, viewBox 0 0 109 109); empty when no pack has strokes for it. */
+    val strokes: List<String>,
+)
+
+data class KanjiExample(val ruby: String, val reading: String?)
+
+/** One personal pack's memory aid for a kanji (docs/content-pack.md §4.9). */
+data class KanjiMnemonic(
+    val packTitle: String,
+    val components: List<String>,
+    val mnemonicJa: String?,
+    val onReadings: List<String>,
+    val kunReadings: List<String>,
+    val glossesJa: List<String>,
+    val examples: List<KanjiExample>,
+)
+
+data class KanjiWord(val headword: String, val reading: String, val meaningZh: String?, val level: Int?)
+
 class PackImportException(message: String) : Exception(message)
 
 /**
@@ -39,6 +65,7 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
     private var db: SQLiteDatabase? = null
     private var attached: List<Pair<String, InstalledPack>> = emptyList()
     private var candidateCache: Pair<Set<Int>, List<Candidate>>? = null
+    private var kanjiLevelCache: Map<String, Int>? = null
 
     private val _packs = MutableStateFlow<List<InstalledPack>>(emptyList())
     val packs: StateFlow<List<InstalledPack>> = _packs
@@ -124,6 +151,7 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
 
     private fun closeLocked() {
         candidateCache = null
+        kanjiLevelCache = null
         db?.close()
         db = null
         attached = emptyList()
@@ -266,6 +294,98 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
                     buildList { while (c.moveToNext()) add(SourceInfo(c.getString(0), c.getString(1), c.getString(2), c.getString(3), c.getString(4))) }
                 }
             }.distinct()
+        }
+    }
+
+    /** JLPT level of every kanji used in an installed word list (easiest word wins, §7). */
+    suspend fun kanjiLevels(): Map<String, Int> = withContext(Dispatchers.IO) {
+        query { conn, packs ->
+            kanjiLevelCache ?: Kanji.levels(
+                packs.asSequence().flatMap { (alias, _) ->
+                    conn.rawQuery("SELECT headword, level FROM $alias.vocab ORDER BY level DESC, sort_key", null).use { c ->
+                        buildList { while (c.moveToNext()) add(c.getString(0) to (if (c.isNull(1)) null else c.getInt(1))) }
+                    }
+                },
+            ).also { kanjiLevelCache = it }
+        }
+    }
+
+    /** Dictionary data and strokes for [literal] from the first pack that has them; null when no pack knows it. */
+    suspend fun kanji(literal: String): KanjiInfo? = withContext(Dispatchers.IO) {
+        query { conn, packs ->
+            val strokes = packs.firstNotNullOfOrNull { (alias, _) ->
+                runCatching {
+                    conn.rawQuery("SELECT strokes FROM $alias.kanji_strokes WHERE literal = ?", arrayOf(literal)).use { c ->
+                        if (c.moveToFirst()) Kanji.strokes(c.getString(0)) else null
+                    }
+                }.getOrNull()
+            }.orEmpty()
+            packs.firstNotNullOfOrNull { (alias, _) ->
+                runCatching {
+                    conn.rawQuery(
+                        "SELECT stroke_count, on_readings, kun_readings, meanings_en FROM $alias.kanji WHERE literal = ?", arrayOf(literal),
+                    ).use { c ->
+                        if (!c.moveToFirst()) null
+                        else KanjiInfo(
+                            literal, if (c.isNull(0)) null else c.getInt(0),
+                            parseTags(c.getString(1)), parseTags(c.getString(2)), parseTags(c.getString(3)), strokes,
+                        )
+                    }
+                }.getOrNull()
+            } ?: strokes.takeIf { it.isNotEmpty() }?.let { KanjiInfo(literal, it.size, emptyList(), emptyList(), emptyList(), it) }
+        }
+    }
+
+    suspend fun kanjiMnemonics(literal: String): List<KanjiMnemonic> = withContext(Dispatchers.IO) {
+        query { conn, packs ->
+            packs.flatMap { (alias, pack) ->
+                runCatching {
+                    conn.rawQuery(
+                        "SELECT source_id, components, mnemonic_ja, on_readings, kun_readings, glosses_ja " +
+                            "FROM $alias.kanji_mnemonic WHERE literal = ?",
+                        arrayOf(literal),
+                    ).use { c ->
+                        buildList {
+                            while (c.moveToNext()) {
+                                val examples = conn.rawQuery(
+                                    "SELECT ruby, reading FROM $alias.kanji_example WHERE literal = ? AND source_id = ? ORDER BY ord",
+                                    arrayOf(literal, c.getString(0)),
+                                ).use { e -> buildList { while (e.moveToNext()) add(KanjiExample(e.getString(0), e.getString(1))) } }
+                                add(
+                                    KanjiMnemonic(
+                                        pack.meta.title, parseTags(c.getString(1)), c.getString(2), parseTags(c.getString(3)),
+                                        parseTags(c.getString(4)), parseTags(c.getString(5)), examples,
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                }.getOrDefault(emptyList())
+            }
+        }
+    }
+
+    /** Up to [limit] words whose headword contains [literal], easiest level first, one per headword and reading. */
+    suspend fun wordsWithKanji(literal: String, limit: Int = 30): List<KanjiWord> = withContext(Dispatchers.IO) {
+        query { conn, packs ->
+            val byKey = LinkedHashMap<String, KanjiWord>()
+            for ((alias, _) in packs) {
+                // instr() scans ~10k short strings in a few ms; LIMIT keeps the result small.
+                conn.rawQuery(
+                    "SELECT headword, reading, meaning_zh, level FROM $alias.vocab WHERE instr(headword, ?) > 0 " +
+                        "ORDER BY level DESC, sort_key LIMIT ?",
+                    arrayOf(literal, limit.toString()),
+                ).use { c ->
+                    while (c.moveToNext()) {
+                        val w = KanjiWord(c.getString(0), c.getString(1), c.getString(2), if (c.isNull(3)) null else c.getInt(3))
+                        val key = "${w.headword}|${w.reading}"
+                        val old = byKey[key]
+                        if (old == null) byKey[key] = w
+                        else byKey[key] = old.copy(meaningZh = old.meaningZh ?: w.meaningZh, level = listOfNotNull(old.level, w.level).maxOrNull())
+                    }
+                }
+            }
+            byKey.values.sortedByDescending { it.level ?: 0 }.take(limit)
         }
     }
 
