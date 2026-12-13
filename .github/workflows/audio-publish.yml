@@ -1,7 +1,8 @@
 name: audio-publish
 
 # Publishes the audio packs of a finished audio-build run as Release audio-v<[audio].version>.
-# Run it from the Actions tab with that run's ID. Refuses when any pack lacks clips or the tag already exists.
+# Run it from the Actions tab with that run's ID. Refuses when any pack lacks clips; an existing tag is not re-released.
+# audio-latest always mirrors the newest audio-v<version>: the app reads its audio-manifest.json at a fixed URL.
 on:
   workflow_dispatch:
     inputs:
@@ -21,6 +22,7 @@ jobs:
         working-directory: tools/pipeline
     env:
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -46,3 +48,18 @@ jobs:
           fi
           gh release create "audio-v$version" dist/*.kpack dist/*-LICENSES.md dist/audio-manifest.json \
             --target "$GITHUB_SHA" --latest=false --title "音檔包 v$version（VOICEVOX:四国めたん）" --notes-file dist/notes.md
+      - name: Point audio-latest at this version (fixed download URL for the app)
+        run: |
+          # only move forward: publishing an older version must not roll audio-latest back
+          current=$(gh release download audio-latest -p audio-manifest.json -O - 2>/dev/null \
+            | python3 -c "import json,sys;print(json.load(sys.stdin)['version'])" 2>/dev/null || true)
+          if [ -n "$current" ] && python3 -c "import sys;v=lambda s:tuple(map(int,s.split('.')));sys.exit(v('$version')>=v('$current'))"; then
+            echo "audio-latest 已是 $current（本次 $version 較舊）"; exit 0
+          fi
+          gh release view audio-latest >/dev/null 2>&1 || \
+            gh release create audio-latest --target "$GITHUB_SHA" --latest=false --title "音檔包（最新）" --notes "-"
+          gh release upload audio-latest dist/*.kpack dist/*-LICENSES.md dist/audio-manifest.json --clobber
+          gh release edit audio-latest --title "音檔包（最新版：v$version）" --notes "$(printf '%s\n\n%s\n\n%s' \
+            "這裡永遠是最新版的音檔包（VOICEVOX:四国めたん），目前內容等於 [v$version](https://github.com/$GH_REPO/releases/tag/audio-v$version)。" \
+            "在言の葉 APP 中可直接下載；也可以下載附件的 .kpack，再於 APP 書庫選擇「匯入內容包」。" \
+            "各版本的內容與授權說明請看對應的版本頁。")"
