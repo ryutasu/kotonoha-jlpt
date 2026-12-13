@@ -32,6 +32,7 @@ class Inputs:
     grammar: list[Path] = dataclasses.field(default_factory=list)  # OpenJLPT data/json/grammar/n5..n1.json
     grammar_version: str = ""
     grammar_zh: Path = openjlpt.TRANSLATIONS
+    kanji_zh: Path | None = None  # fetch() uses the repo table; tests pass their own
 
 
 def configured_version() -> str:
@@ -84,7 +85,8 @@ def fetch(cache: Path, kanjidic2_path: Path | None = None) -> Inputs:
         except urllib.error.URLError as err:
             print(f"KANJIDIC2 mirror failed ({err}); falling back to EDRDG")
             kd = _download(k["url"], cache / "kanjidic2.xml.gz")
-    return Inputs(notes, f"{e['commit']}", Path(kd), kanjivg_dir, v["tag"], grammar=grammar, grammar_version=o["commit"])
+    return Inputs(notes, f"{e['commit']}", Path(kd), kanjivg_dir, v["tag"], grammar=grammar, grammar_version=o["commit"],
+                  kanji_zh=kanjidic2.TRANSLATIONS)
 
 
 def build(inputs: Inputs, out: Path, pack_version: str, build_id: str | None = None) -> dict:
@@ -93,12 +95,15 @@ def build(inputs: Inputs, out: Path, pack_version: str, build_id: str | None = N
     fixed = fixes.apply(vocab, examples, inputs.zh_fixes)
     hits = fixes.term_hits(vocab, examples)
     kanji, kd_version = kanjidic2.parse(inputs.kanjidic2)
+    if inputs.kanji_zh:
+        kanjidic2.apply_zh(kanji, inputs.kanji_zh)
+    kanji_zh = sum(1 for k in kanji if k.get("meanings_zh"))
     strokes = kanjivg.parse(inputs.kanjivg_dir)
     grammar, grammar_examples = openjlpt.parse(inputs.grammar, inputs.grammar_zh) if inputs.grammar else ([], [])
     sources = [dict(eggrolls.SOURCE, version=inputs.notes_version),
                dict(kanjidic2.SOURCE, version=kd_version, attribution=kanjidic2.SOURCE["attribution"] + (
                    "資料檔取自 jmdict-simplified 的 JSON 轉換版（https://github.com/scriptin/jmdict-simplified）。"
-                   if str(inputs.kanjidic2).endswith(".json.zip") else "")),
+                   if str(inputs.kanjidic2).endswith(".json.zip") else "") + (kanjidic2.ZH_CREDIT if kanji_zh else "")),
                dict(kanjivg.SOURCE, version=inputs.kanjivg_version)]
     if grammar:
         sources.append(dict(openjlpt.SOURCE, version=inputs.grammar_version))
@@ -119,6 +124,7 @@ def build(inputs: Inputs, out: Path, pack_version: str, build_id: str | None = N
         pack_id="kotonoha-public", pack_version=pack_version, build=build_id, file=PACK_FILE,
         size=path.stat().st_size, sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
         counts={"vocab": len(vocab), "vocab_example": len(examples), "kanji": len(kanji), "kanji_strokes": len(strokes)}
+        | ({"kanji_zh": kanji_zh} if kanji_zh else {})
         | ({"grammar": len(grammar), "grammar_example": len(grammar_examples)} if grammar else {}),
         sources=[{k: s[k] for k in ("source_id", "license", "version")} for s in sources],
     )
@@ -143,7 +149,7 @@ def release_notes(manifest: dict, changelog: str) -> str:
 ## 內容
 - 單字 {c['vocab']:,} 筆（N5–N1，繁體中文釋義）
 - 例句、關聯詞與反義詞 {c['vocab_example']:,} 筆
-- 漢字 {c['kanji']:,} 字，其中 {c['kanji_strokes']:,} 字附筆順
+- 漢字 {c['kanji']:,} 字，其中 {c['kanji_strokes']:,} 字附筆順{f"、{c['kanji_zh']:,} 字附繁體中文字義" if 'kanji_zh' in c else ''}
 {f"- 文法 {c['grammar']:,} 條（N5–N1，附接續、解說與例句 {c['grammar_example']:,} 句）" + chr(10) if 'grammar' in c else ''}
 ## 下載與使用
 - 在言の葉 APP 中選擇「下載公開內容包」，會自動取得最新版。
@@ -206,6 +212,10 @@ def _report(path: Path, manifest: dict, errors: list[str], fixed: int = 0, hits:
               f"KanjiVG 有筆順 {pct(len(set(vocab_kanji) & in_vg), len(vocab_kanji))}",
               f"- 單字表漢字缺筆順者：{''.join(sorted(set(vocab_kanji) - in_vg)) or '無'}",
               f"- KANJIDIC2 常用漢字（grade≤8）有筆順：{pct(*q('SELECT SUM(literal IN (SELECT literal FROM kanji_strokes)), COUNT(*) FROM kanji WHERE grade <= 8')[0])}"]
+    zh = {r[0] for r in q("SELECT literal FROM kanji WHERE meanings_zh IS NOT NULL")}
+    joyo = {r[0] for r in q("SELECT literal FROM kanji WHERE grade <= 8")}
+    lines.append(f"- 繁中字義：{len(zh):,} 字（常用漢字 {pct(len(zh & joyo), len(joyo))}，"
+                 f"單字表漢字 {pct(len(zh & set(vocab_kanji)), len(vocab_kanji))}；translations/kanji_zh.tsv）")
 
     lines += ["\n## 單字抽樣（30 筆，依版本號固定亂數）\n", "請人工核對：讀音、釋義、例句翻譯、振假名位置。\n",
               "| 級 | 表記 | 讀音 | 音調 | 詞性 | 釋義 | 第一個例句（振假名） | 翻譯 |", "|---|---|---|---|---|---|---|---|"]
@@ -218,15 +228,15 @@ def _report(path: Path, manifest: dict, errors: list[str], fixed: int = 0, hits:
         lines.append(f"| N{level} | {head} | {reading} | {pitch or ''} | {pos or ''} | {cell(meaning)} | "
                      f"{cell(ex[0][0]).replace('<b>', '**').replace('</b>', '**')} | {cell(ex[0][1])} |")
 
-    lines += ["\n## 漢字抽樣（15 筆，單字表中出現者）\n", "| 漢字 | 學年 | 畫數 | 筆順筆畫數 | 音讀 | 訓讀 | 英文字義 |", "|---|---|---|---|---|---|---|"]
+    lines += ["\n## 漢字抽樣（15 筆，單字表中出現者）\n", "| 漢字 | 學年 | 畫數 | 筆順筆畫數 | 音讀 | 訓讀 | 英文字義 | 繁中字義 |", "|---|---|---|---|---|---|---|---|"]
     for c in sorted(rnd.sample(sorted(set(vocab_kanji) & in_kd), min(15, len(set(vocab_kanji) & in_kd)))):
-        grade, count, on, kun, meanings = q(
-            "SELECT grade, stroke_count, on_readings, kun_readings, meanings_en FROM kanji WHERE literal=?", c)[0]
+        grade, count, on, kun, meanings, zh_meanings = q(
+            "SELECT grade, stroke_count, on_readings, kun_readings, meanings_en, meanings_zh FROM kanji WHERE literal=?", c)[0]
         s = q("SELECT strokes FROM kanji_strokes WHERE literal=?", c)
         n = len(json.loads(s[0][0])) if s else "-"
         flag = "" if n == count else " ⚠"
         lines.append(f"| {c} | {grade or '-'} | {count} | {n}{flag} | {'、'.join(json.loads(on))} | "
-                     f"{'、'.join(json.loads(kun))} | {', '.join(json.loads(meanings)[:4])} |")
+                     f"{'、'.join(json.loads(kun))} | {', '.join(json.loads(meanings)[:4])} | {'；'.join(json.loads(zh_meanings or '[]'))} |")
     mismatch = [lit for lit, cnt, st in q("SELECT k.literal, k.stroke_count, s.strokes FROM kanji k "
                                           "JOIN kanji_strokes s USING(literal)") if len(json.loads(st)) != cnt]
     lines.append(f"\n- KANJIDIC2 畫數與 KanjiVG 筆畫數不一致：{len(mismatch)} 字"

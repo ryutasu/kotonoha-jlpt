@@ -22,7 +22,7 @@ CREATE TABLE vocab_example (
 CREATE TABLE kanji (
   literal TEXT PRIMARY KEY, source_id TEXT NOT NULL, grade INTEGER, stroke_count INTEGER, freq_rank INTEGER,
   jlpt_old INTEGER, radical INTEGER, on_readings TEXT NOT NULL DEFAULT '[]', kun_readings TEXT NOT NULL DEFAULT '[]',
-  nanori TEXT NOT NULL DEFAULT '[]', meanings_en TEXT NOT NULL DEFAULT '[]'
+  nanori TEXT NOT NULL DEFAULT '[]', meanings_en TEXT NOT NULL DEFAULT '[]', meanings_zh TEXT
 );
 
 CREATE TABLE kanji_strokes (
