@@ -21,6 +21,8 @@ data class Settings(
     /** Level the user is aiming for, shown on the Today screen. */
     val targetLevel: Int = 5,
     val autoSpeak: Boolean = true,
+    /** New grammar patterns per day; 0 turns grammar study off. */
+    val dailyNewGrammar: Int = 2,
 )
 
 private val Context.dataStore by preferencesDataStore("settings")
@@ -32,6 +34,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val levels = stringPreferencesKey("levels")
         val targetLevel = intPreferencesKey("target_level")
         val autoSpeak = booleanPreferencesKey("auto_speak")
+        val dailyNewGrammar = intPreferencesKey("daily_new_grammar")
     }
 
     val settings: Flow<Settings> = context.dataStore.data.map { it.toSettings() }
@@ -45,6 +48,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             prefs[Keys.levels] = s.levels.filter { it in 1..5 }.joinToString(",")
             prefs[Keys.targetLevel] = s.targetLevel.coerceIn(1, 5)
             prefs[Keys.autoSpeak] = s.autoSpeak
+            prefs[Keys.dailyNewGrammar] = s.dailyNewGrammar.coerceIn(0, 20)
         }
     }
 
@@ -53,6 +57,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         "levels" to s.levels.joinToString(","),
         "target_level" to s.targetLevel.toString(),
         "auto_speak" to s.autoSpeak.toString(),
+        "daily_new_grammar" to s.dailyNewGrammar.toString(),
     )
 
     fun fromMap(m: Map<String, String>): Settings {
@@ -62,6 +67,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             levels = m["levels"]?.let(::parseLevels) ?: d.levels,
             targetLevel = m["target_level"]?.toIntOrNull() ?: d.targetLevel,
             autoSpeak = m["auto_speak"]?.toBooleanStrictOrNull() ?: d.autoSpeak,
+            dailyNewGrammar = m["daily_new_grammar"]?.toIntOrNull() ?: d.dailyNewGrammar,
         )
     }
 
@@ -72,6 +78,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             levels = this[Keys.levels]?.let(::parseLevels) ?: d.levels,
             targetLevel = this[Keys.targetLevel] ?: d.targetLevel,
             autoSpeak = this[Keys.autoSpeak] ?: d.autoSpeak,
+            dailyNewGrammar = this[Keys.dailyNewGrammar] ?: d.dailyNewGrammar,
         )
     }
 

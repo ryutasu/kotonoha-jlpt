@@ -64,7 +64,14 @@ class TodayViewModel @Inject constructor(repo: StudyRepository) : ViewModel() {
 }
 
 @Composable
-fun TodayScreen(onStartReview: () -> Unit, onOpenLibrary: () -> Unit, onOpenKanjiList: () -> Unit, vm: TodayViewModel = hiltViewModel()) {
+fun TodayScreen(
+    onStartReview: () -> Unit,
+    onOpenLibrary: () -> Unit,
+    onOpenKanjiList: () -> Unit,
+    onStartGrammar: () -> Unit,
+    onOpenGrammarList: () -> Unit,
+    vm: TodayViewModel = hiltViewModel(),
+) {
     val s by vm.summary.collectAsStateWithLifecycle()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
@@ -82,20 +89,10 @@ fun TodayScreen(onStartReview: () -> Unit, onOpenLibrary: () -> Unit, onOpenKanj
             val minutes = ((summary.dueToday * 8 + summary.newToday * 20) / 60.0).roundToInt()
             Text("約 $minutes 分鐘", fontSize = 13.sp, color = Kc.Muted)
         }
-        TaskList(summary, onStartReview)
+        TaskList(summary, onStartReview, onStartGrammar)
         Stats(summary)
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Kc.Card).border(1.dp, Kc.Line, RoundedCornerShape(16.dp))
-                .clickable(role = Role.Button, onClick = onOpenKanjiList).padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("漢", fontFamily = SerifJp, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Kc.Leaf)
-            Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                Text("漢字一覽", fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                Text("學習級數的漢字：讀音、筆順與例詞", fontSize = 12.sp, color = Kc.Muted)
-            }
-            Text("›", fontSize = 20.sp, color = Kc.Muted)
-        }
+        LinkRow("漢", "漢字一覽", "學習級數的漢字：讀音、筆順與例詞", onOpenKanjiList)
+        LinkRow("文", "文法一覽", "學習級數的句型：意思、接續與例句", onOpenGrammarList)
     }
 }
 
@@ -147,7 +144,7 @@ private fun ExamBanner(s: TodaySummary) {
 }
 
 @Composable
-private fun TaskList(s: TodaySummary, onStartReview: () -> Unit) {
+private fun TaskList(s: TodaySummary, onStartReview: () -> Unit, onStartGrammar: () -> Unit) {
     val reviewDone = s.dueToday == 0 && s.reviewsToday > 0
     val newDone = s.newToday == 0 && s.newIntroducedToday > 0
     Column(Modifier.fillMaxWidth().background(Kc.Card, RoundedCornerShape(16.dp)).border(1.dp, Kc.Line, RoundedCornerShape(16.dp))) {
@@ -164,6 +161,16 @@ private fun TaskList(s: TodaySummary, onStartReview: () -> Unit) {
             subtitle = if (s.newToday == 0 && !newDone) "目前級數的單字都學過了，可在「我的」加選級數" else "今天已學 ${s.newIntroducedToday} 個",
             action = if (s.newToday > 0) onStartReview else null,
         )
+        if (s.grammarDue + s.grammarNew + s.grammarIntroducedToday > 0) {
+            HorizontalDivider(color = Kc.Divider)
+            val grammarDone = s.grammarDue + s.grammarNew == 0
+            TaskRow(
+                done = grammarDone,
+                title = if (grammarDone) "文法完成（${s.grammarIntroducedToday} 條新句型）" else "文法 ${s.grammarDue + s.grammarNew} 條",
+                subtitle = "新句型 ${s.grammarNew} 條・複習 ${s.grammarDue} 條",
+                action = if (!grammarDone) onStartGrammar else null,
+            )
+        }
     }
     if (s.dueToday + s.newToday > 0) {
         Button(
@@ -172,6 +179,22 @@ private fun TaskList(s: TodaySummary, onStartReview: () -> Unit) {
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Kc.Leaf),
         ) { Text("開始今天的學習", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
+    }
+}
+
+@Composable
+private fun LinkRow(mark: String, title: String, subtitle: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Kc.Card).border(1.dp, Kc.Line, RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(mark, fontFamily = SerifJp, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Kc.Leaf)
+        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+            Text(title, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text(subtitle, fontSize = 12.sp, color = Kc.Muted)
+        }
+        Text("›", fontSize = 20.sp, color = Kc.Muted)
     }
 }
 

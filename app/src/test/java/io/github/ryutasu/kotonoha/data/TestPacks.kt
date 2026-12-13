@@ -16,6 +16,7 @@ object TestPacks {
         withOrigin: Boolean = true,
         media: Map<String, ByteArray> = emptyMap(),
         kanji: Boolean = false,
+        grammar: Boolean = false,
     ): File {
         val f = File(context.cacheDir, "$id-${System.nanoTime()}.kpack")
         SQLiteDatabase.openOrCreateDatabase(f, null).use { db ->
@@ -63,6 +64,23 @@ object TestPacks {
                 db.execSQL("INSERT INTO kanji_mnemonic VALUES ('本', 's', 5, '[\"木\",\"一\"]', '{木|き}の根もと', '[\"ホン\"]', '[\"もと\"]', '[\"書物\"]', NULL, 1)")
                 db.execSQL("CREATE TABLE kanji_example (literal TEXT, source_id TEXT, ord INTEGER, ja TEXT, ruby TEXT, reading TEXT, PRIMARY KEY (literal, source_id, ord))")
                 db.execSQL("INSERT INTO kanji_example VALUES ('本', 's', 1, '日本', '{日本|にほん}', 'にほん')")
+            }
+            if (grammar) {
+                db.execSQL(
+                    "CREATE TABLE grammar (grammar_key TEXT PRIMARY KEY, merge_key TEXT NOT NULL, source_id TEXT NOT NULL, level INTEGER, " +
+                        "pattern TEXT NOT NULL, meaning_zh TEXT, connection TEXT, explanation_zh TEXT, note TEXT, sort_key REAL, " +
+                        "meaning_ja TEXT, forms TEXT, chapter TEXT)",
+                )
+                db.execSQL("CREATE TABLE grammar_example (grammar_key TEXT, ord INTEGER, ja TEXT, ruby TEXT, zh TEXT, source_id TEXT, audio_media_key TEXT)")
+                val g = listOf("にもかかわらず" to "儘管", "ばかりか" to "不僅", "に限って" to "偏偏", "をはじめ" to "以…為首")
+                g.forEachIndexed { i, (p, m) ->
+                    val meaning = if (kind == "public") m else null
+                    db.execSQL(
+                        "INSERT INTO grammar VALUES (?, ?, 's', 2, ?, ?, NULL, NULL, NULL, ?, '意味', NULL, NULL)",
+                        arrayOf<Any?>("$id-g$i", p, "〜$p", meaning, i.toDouble()),
+                    )
+                }
+                db.execSQL("INSERT INTO grammar_example VALUES ('$id-g0', 1, '雨にもかかわらず行われた。', '{雨|あめ}<b>にもかかわらず</b>{行|おこな}われた。', '儘管下雨仍舉行。', 's', NULL)")
             }
             if (media.isNotEmpty()) {
                 db.execSQL("CREATE TABLE media (media_key TEXT PRIMARY KEY, source_id TEXT NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL)")

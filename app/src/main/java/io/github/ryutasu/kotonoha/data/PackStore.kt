@@ -4,6 +4,9 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.ryutasu.kotonoha.core.grammar.GrammarExample
+import io.github.ryutasu.kotonoha.core.grammar.GrammarOption
+import io.github.ryutasu.kotonoha.core.grammar.GrammarRow
 import io.github.ryutasu.kotonoha.core.kanji.Kanji
 import io.github.ryutasu.kotonoha.core.pack.PackCheck
 import io.github.ryutasu.kotonoha.core.pack.PackKind
@@ -64,7 +67,7 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
     private val lock = Any()
     private var db: SQLiteDatabase? = null
     private var attached: List<Pair<String, InstalledPack>> = emptyList()
-    private var candidateCache: Pair<Set<Int>, List<Candidate>>? = null
+    private val candidateCache = HashMap<Pair<String, Set<Int>>, List<Candidate>>()
     private var kanjiLevelCache: Map<String, Int>? = null
 
     private val _packs = MutableStateFlow<List<InstalledPack>>(emptyList())
@@ -150,7 +153,7 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
     private fun reopen() = synchronized(lock) { reopenLocked() }
 
     private fun closeLocked() {
-        candidateCache = null
+        candidateCache.clear()
         kanjiLevelCache = null
         db?.close()
         db = null
@@ -188,13 +191,19 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
         synchronized(lock) { block(checkNotNull(db), attached) }
 
     /** Every vocab merge_key whose easiest level is in [levels]; public-pack order first. */
-    suspend fun vocabCandidates(levels: Set<Int>): List<Candidate> = withContext(Dispatchers.IO) {
+    suspend fun vocabCandidates(levels: Set<Int>): List<Candidate> = candidates("vocab", levels)
+
+    /** Same as [vocabCandidates] for grammar patterns; packs without a grammar table are skipped. */
+    suspend fun grammarCandidates(levels: Set<Int>): List<Candidate> = candidates("grammar", levels)
+
+    private suspend fun candidates(table: String, levels: Set<Int>): List<Candidate> = withContext(Dispatchers.IO) {
         query { conn, packs ->
-            candidateCache?.takeIf { it.first == levels }?.let { return@query it.second }
+            candidateCache[table to levels]?.let { return@query it }
             val byKey = HashMap<String, Candidate>()
             for ((alias, pack) in packs) {
                 val isPublic = pack.meta.kind == PackKind.Public
-                conn.rawQuery("SELECT merge_key, level, sort_key FROM $alias.vocab", null).use { c ->
+                if (!hasTable(conn, alias, table)) continue
+                conn.rawQuery("SELECT merge_key, level, sort_key FROM $alias.$table", null).use { c ->
                     while (c.moveToNext()) {
                         val key = c.getString(0)
                         val level = if (c.isNull(1)) null else c.getInt(1)
@@ -220,7 +229,7 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
                         .thenBy { !it.fromPublic }
                         .thenBy(nullsLast()) { it.sortKey }
                         .thenBy { it.mergeKey },
-                ).also { candidateCache = levels to it }
+                ).also { candidateCache[table to levels] = it }
         }
     }
 
@@ -263,6 +272,9 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
             }
         }
     }
+
+    private fun hasTable(conn: SQLiteDatabase, alias: String, table: String): Boolean =
+        conn.rawQuery("SELECT 1 FROM $alias.sqlite_master WHERE type = 'table' AND name = ?", arrayOf(table)).use { it.moveToFirst() }
 
     private fun hasColumn(conn: SQLiteDatabase, alias: String, table: String, column: String): Boolean =
         conn.rawQuery("PRAGMA $alias.table_info($table)", null).use { c ->
@@ -386,6 +398,70 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
                 }
             }
             byKey.values.sortedByDescending { it.level ?: 0 }.take(limit)
+        }
+    }
+
+    /** All grammar rows sharing [mergeKey] across packs, with examples. */
+    suspend fun grammarRows(mergeKey: String): List<GrammarRow> = withContext(Dispatchers.IO) {
+        query { conn, packs ->
+            packs.filter { (alias, _) -> hasTable(conn, alias, "grammar") }.flatMap { (alias, pack) ->
+                val minor1 = hasColumn(conn, alias, "grammar", "meaning_ja")
+                val extra = if (minor1) "meaning_ja, forms" else "NULL, NULL"
+                conn.rawQuery(
+                    "SELECT grammar_key, level, sort_key, pattern, meaning_zh, $extra, connection, explanation_zh, note " +
+                        "FROM $alias.grammar WHERE merge_key = ?",
+                    arrayOf(mergeKey),
+                ).use { c ->
+                    buildList {
+                        while (c.moveToNext()) {
+                            val key = c.getString(0)
+                            add(
+                                GrammarRow(
+                                    packId = pack.meta.packId, packTitle = pack.meta.title, packKind = pack.meta.kind,
+                                    grammarKey = key, mergeKey = mergeKey,
+                                    level = if (c.isNull(1)) null else c.getInt(1), sortKey = if (c.isNull(2)) null else c.getDouble(2),
+                                    pattern = c.getString(3), meaningZh = c.getString(4), meaningJa = c.getString(5),
+                                    forms = parseTags(c.getString(6)), connection = c.getString(7),
+                                    explanationZh = c.getString(8), note = c.getString(9),
+                                    examples = grammarExamples(conn, alias, key),
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun grammarExamples(conn: SQLiteDatabase, alias: String, key: String): List<GrammarExample> = runCatching {
+        conn.rawQuery("SELECT ja, ruby, zh FROM $alias.grammar_example WHERE grammar_key = ? ORDER BY ord", arrayOf(key)).use { c ->
+            buildList { while (c.moveToNext()) add(GrammarExample(c.getString(0), c.getString(1) ?: c.getString(0), c.getString(2))) }
+        }
+    }.getOrDefault(emptyList())
+
+    /** Display pattern of every grammar merge_key (public pack wins), for lists; merge_key itself is never shown. */
+    suspend fun grammarPatterns(): Map<String, String> = withContext(Dispatchers.IO) {
+        query { conn, packs ->
+            val out = HashMap<String, String>()
+            for ((alias, pack) in packs.sortedBy { it.second.meta.kind != PackKind.Public }) {
+                if (!hasTable(conn, alias, "grammar")) continue
+                conn.rawQuery("SELECT merge_key, pattern FROM $alias.grammar", null).use { c ->
+                    while (c.moveToNext()) out.putIfAbsent(c.getString(0), c.getString(1))
+                }
+            }
+            out
+        }
+    }
+
+    /** Patterns of [level] from every pack, as distractor candidates for cloze questions. */
+    suspend fun grammarOptions(level: Int): List<GrammarOption> = withContext(Dispatchers.IO) {
+        query { conn, packs ->
+            packs.filter { (alias, _) -> hasTable(conn, alias, "grammar") }.flatMap { (alias, _) ->
+                val forms = if (hasColumn(conn, alias, "grammar", "forms")) "forms" else "NULL"
+                conn.rawQuery("SELECT merge_key, pattern, $forms, connection FROM $alias.grammar WHERE level = ?", arrayOf(level.toString())).use { c ->
+                    buildList { while (c.moveToNext()) add(GrammarOption(c.getString(0), c.getString(1), parseTags(c.getString(2)), c.getString(3))) }
+                }
+            }
         }
     }
 

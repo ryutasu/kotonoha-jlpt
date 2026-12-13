@@ -4,6 +4,7 @@ import io.github.ryutasu.kotonoha.core.backup.Backup
 import io.github.ryutasu.kotonoha.core.backup.CardRecord
 import io.github.ryutasu.kotonoha.core.backup.LogRecord
 import io.github.ryutasu.kotonoha.core.fsrs.FsrsCard
+import io.github.ryutasu.kotonoha.core.grammar.GrammarCard
 import io.github.ryutasu.kotonoha.core.fsrs.FsrsScheduler
 import io.github.ryutasu.kotonoha.core.fsrs.Rating
 import io.github.ryutasu.kotonoha.core.study.DueItem
@@ -24,6 +25,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 const val VOCAB = "vocab"
+const val GRAMMAR = "grammar"
 
 data class TodaySummary(
     val today: LocalDate,
@@ -39,6 +41,9 @@ data class TodaySummary(
     val examDate: LocalDate,
     val daysToExam: Long,
     val hasPacks: Boolean,
+    val grammarDue: Int = 0,
+    val grammarNew: Int = 0,
+    val grammarIntroducedToday: Int = 0,
 )
 
 @Singleton
@@ -70,7 +75,14 @@ class StudyRepository @Inject constructor(
             dao.countCards(VOCAB),
             available,
         ) { due, introduced, reviews, learned, avail -> listOf(due, introduced, reviews, learned, avail.first, avail.second) }
-        combine(base, dao.countPassedSince(monthAgo), dao.countReviewsSince(monthAgo), dao.reviewTimes()) { b, passed, total, times ->
+        val grammarUnseen = dao.countCards(GRAMMAR).map {
+            val known = dao.keys(GRAMMAR).toHashSet()
+            packs.grammarCandidates(s.levels).count { c -> c.mergeKey !in known }
+        }
+        val grammar = combine(dao.countDueBefore(GRAMMAR, dayEnd), dao.countIntroducedSince(GRAMMAR, dayStart), grammarUnseen) { due, intro, unseen ->
+            Triple(due, intro, minOf((s.dailyNewGrammar - intro).coerceAtLeast(0), unseen))
+        }
+        combine(base, dao.countPassedSince(monthAgo), dao.countReviewsSince(monthAgo), dao.reviewTimes(), grammar) { b, passed, total, times, g ->
             val exam = JlptCalendar.nextExam(LocalDate.now(zone))
             TodaySummary(
                 today = day,
@@ -86,21 +98,26 @@ class StudyRepository @Inject constructor(
                 examDate = exam,
                 daysToExam = ChronoUnit.DAYS.between(LocalDate.now(zone), exam),
                 hasPacks = p.isNotEmpty(),
+                grammarDue = g.first,
+                grammarNew = g.third,
+                grammarIntroducedToday = g.second,
             )
         }
     }
 
-    /** Picks the next card for a review session, or null when done for now. */
-    suspend fun next(exclude: Set<String> = emptySet()): NextCard? {
+    /** Picks the next [itemType] card for a study session, or null when done for now. */
+    suspend fun next(exclude: Set<String> = emptySet(), itemType: String = VOCAB): NextCard? {
         val now = System.currentTimeMillis()
         val s = settingsRepo.current()
         val dayStart = StudyDay.startMillis(StudyDay.of(now, zone), zone)
-        val due = dao.dueBefore(VOCAB, now + ReviewQueue.LEARN_AHEAD_MILLIS).filter { it.key !in exclude }.map { DueItem(it.key, it.dueMillis) }
-        val introduced = dao.introducedSince(VOCAB, dayStart)
-        val remaining = (s.dailyNew - introduced).coerceAtLeast(0)
+        val due = dao.dueBefore(itemType, now + ReviewQueue.LEARN_AHEAD_MILLIS).filter { it.key !in exclude }.map { DueItem(it.key, it.dueMillis) }
+        val introduced = dao.introducedSince(itemType, dayStart)
+        val daily = if (itemType == GRAMMAR) s.dailyNewGrammar else s.dailyNew
+        val remaining = (daily - introduced).coerceAtLeast(0)
         val newKeys = if (remaining > 0 && due.none { it.dueMillis <= now }) {
-            val known = dao.keys(VOCAB).toHashSet()
-            packs.vocabCandidates(s.levels).asSequence().map { it.mergeKey }.filter { it !in known }.take(1).toList()
+            val known = dao.keys(itemType).toHashSet()
+            val candidates = if (itemType == GRAMMAR) packs.grammarCandidates(s.levels) else packs.vocabCandidates(s.levels)
+            candidates.asSequence().map { it.mergeKey }.filter { it !in known && it !in exclude }.take(1).toList()
         } else {
             emptyList()
         }
@@ -109,15 +126,18 @@ class StudyRepository @Inject constructor(
 
     suspend fun card(mergeKey: String): VocabCard? = packs.vocabRows(mergeKey).takeIf { it.isNotEmpty() }?.let(VocabCard::assemble)
 
-    suspend fun fsrsCard(mergeKey: String): FsrsCard = dao.card(VOCAB, mergeKey)?.toFsrs() ?: FsrsCard.new(System.currentTimeMillis())
+    suspend fun grammarCard(mergeKey: String): GrammarCard? = packs.grammarRows(mergeKey).takeIf { it.isNotEmpty() }?.let(GrammarCard::assemble)
 
-    suspend fun answer(mergeKey: String, rating: Rating, durationMillis: Long) {
+    suspend fun fsrsCard(mergeKey: String, itemType: String = VOCAB): FsrsCard =
+        dao.card(itemType, mergeKey)?.toFsrs() ?: FsrsCard.new(System.currentTimeMillis())
+
+    suspend fun answer(mergeKey: String, rating: Rating, durationMillis: Long, itemType: String = VOCAB) {
         val now = System.currentTimeMillis()
-        val existing = dao.card(VOCAB, mergeKey)
+        val existing = dao.card(itemType, mergeKey)
         val updated = scheduler.review(existing?.toFsrs() ?: FsrsCard.new(now), rating, now)
         dao.recordReview(
-            CardEntity.from(VOCAB, mergeKey, updated, existing?.introducedMillis ?: now),
-            ReviewLogEntity(itemType = VOCAB, key = mergeKey, rating = rating.value, reviewedMillis = now, durationMillis = durationMillis),
+            CardEntity.from(itemType, mergeKey, updated, existing?.introducedMillis ?: now),
+            ReviewLogEntity(itemType = itemType, key = mergeKey, rating = rating.value, reviewedMillis = now, durationMillis = durationMillis),
         )
     }
 

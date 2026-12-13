@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -182,7 +183,7 @@ private fun Head(d: KanjiDetail) {
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Box(
             Modifier.size(168.dp).background(Kc.Card, RoundedCornerShape(16.dp)).border(1.dp, Kc.Line, RoundedCornerShape(16.dp))
-                .semantics { contentDescription = d.literal },
+                .clearAndSetSemantics { contentDescription = d.literal; heading() }, // read the kanji once, not box + glyph
             contentAlignment = Alignment.Center,
         ) {
             Canvas(Modifier.fillMaxSize()) {
@@ -193,7 +194,7 @@ private fun Head(d: KanjiDetail) {
             if (played && strokes.isNotEmpty()) {
                 StrokeCanvas(strokes, progress.value)
             } else {
-                Text(d.literal, fontFamily = SerifJp, fontWeight = FontWeight.Medium, fontSize = 112.sp, modifier = Modifier.semantics { heading() })
+                Text(d.literal, fontFamily = SerifJp, fontWeight = FontWeight.Medium, fontSize = 112.sp)
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
