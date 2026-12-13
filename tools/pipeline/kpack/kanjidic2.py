@@ -6,6 +6,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 SOURCE_ID = "kanjidic2"
+TRANSLATIONS = Path(__file__).parent.parent / "translations" / "kanji_zh.tsv"
+ZH_CREDIT = "繁中字義由言の葉撰寫（依 KANJIDIC2 英文字義），本表依同一授權釋出。"
 
 
 def _int(el):
@@ -59,6 +61,27 @@ def _parse_json(path: Path) -> tuple[list[dict], str]:
             meanings_en=dump([m["value"] for g in rm["groups"] for m in g["meanings"] if m["lang"] == "en"]),
         ))
     return rows, f"{d['databaseVersion']} ({d['dictDate']})"
+
+
+def apply_zh(rows: list[dict], path: Path) -> list[dict]:
+    """Fill meanings_zh from the translation table (literal, English as translated, Chinese separated by ；).
+
+    Fails when the English in KANJIDIC2 changed since translation, or a listed kanji is no longer upstream."""
+    by_literal = {r["literal"]: r for r in rows}
+    for r in rows:
+        r["meanings_zh"] = None
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        literal, en, zh = line.split("\t")
+        row = by_literal.get(literal)
+        if row is None:
+            raise ValueError(f"{path}: {literal} 已不在 KANJIDIC2，請刪除這一列")
+        upstream = "; ".join(json.loads(row["meanings_en"]))
+        if upstream != en:
+            raise ValueError(f"{path}: {literal} 的英文字義已改為「{upstream}」，請重新翻譯")
+        row["meanings_zh"] = json.dumps(zh.split("；"), ensure_ascii=False)
+    return rows
 
 
 SOURCE = dict(

@@ -9,12 +9,12 @@ from pathlib import Path
 from . import markup
 
 SCHEMA_VERSION = 1
-SCHEMA_MINOR = 3
+SCHEMA_MINOR = 4
 GENERATOR = "kotonoha-pipeline 1.0"
 META_KEYS = ("format", "schema_version", "schema_minor", "pack_id", "pack_version", "kind", "title",
              "created_at", "generator")
 
-JSON_COLUMNS = {"vocab": ["tags"], "kanji": ["on_readings", "kun_readings", "nanori", "meanings_en"],
+JSON_COLUMNS = {"vocab": ["tags"], "kanji": ["on_readings", "kun_readings", "nanori", "meanings_en", "meanings_zh"],
                 "kanji_strokes": ["strokes"], "question": ["choices"], "synonym_note": ["members"],
                 "grammar": ["forms"],
                 "kanji_mnemonic": ["components", "on_readings", "kun_readings", "glosses_ja"]}

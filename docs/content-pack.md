@@ -1,6 +1,6 @@
-# 言の葉 Kotonoha 內容包格式規格（.kpack）v1.3
+# 言の葉 Kotonoha 內容包格式規格（.kpack）v1.4
 
-狀態：schema_version 1、schema_minor 3（2026-12-13）。Android 匯入、公開資料管線、個人內容包腳本三方都依此規格。
+狀態：schema_version 1、schema_minor 4（2026-12-13）。Android 匯入、公開資料管線、個人內容包腳本三方都依此規格。
 變更規則：新增欄位或新表＝小版本（`schema_minor` +1）；改名、刪除、改語意＝大版本（`schema_version` +1）。
 
 **相容規則（APP 必須遵守）**
@@ -136,7 +136,8 @@ PK `(vocab_key, ord)`。
 | `on_readings` | JSON | 音讀（片假名） |
 | `kun_readings` | JSON | 訓讀（平假名，`.` 分隔送假名） |
 | `nanori` | JSON | 名乘 |
-| `meanings_en` | JSON | 英文字義（KANJIDIC2 無中文字義） |
+| `meanings_en` | JSON | 英文字義（KANJIDIC2 原文） |
+| `meanings_zh` | JSON? | 繁體中文字義，1–4 個義項（minor 4；公開包由言の葉依英文字義撰寫，見 `tools/pipeline/translations/kanji_zh.tsv`；NULL＝尚未翻譯，APP 顯示英文字義） |
 
 ### 4.6 `kanji_strokes` 筆順（KanjiVG）
 
@@ -285,7 +286,7 @@ APP 流程：讀 manifest → `schema_version` 不支援就停止並提示更新
 | source_id | 來源 | 授權 | 進入的表 |
 |---|---|---|---|
 | `eggrolls-jlpt10k` | [5mdld/anki-jlpt-decks](https://github.com/5mdld/anki-jlpt-decks)（egg rolls JLPT N1–N5 一万词）`deck-source/notes.csv` 的繁中欄位 | CC BY-NC 4.0 | vocab、vocab_example |
-| `kanjidic2` | [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project)，EDRDG | CC BY-SA 4.0 | kanji |
+| `kanjidic2` | [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project)，EDRDG；繁中字義由言の葉撰寫 | CC BY-SA 4.0 | kanji |
 | `kanjivg` | [KanjiVG](https://kanjivg.tagaini.net/)，Ulrich Apel | CC BY-SA 3.0 | kanji_strokes |
 | `openjlpt-grammar` | [evanclan/OpenJLPT](https://github.com/evanclan/OpenJLPT) `data/json/grammar/`（上游說明：解說與例句皆為專案自行撰寫）；繁中由言の葉翻譯（`tools/pipeline/translations/grammar_zh.tsv`）；分級依常見教材共識，非官方 | CC BY-SA 4.0 | grammar、grammar_example |
 
