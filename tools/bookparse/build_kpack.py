@@ -87,7 +87,7 @@ def add_ichisatsu(db, data, sid, level):
     grammar, examples = [], []
     for g in data["grammar"]:
         key = f"{sid}:g:{g['no']}"
-        grammar.append(dict(grammar_key=key, merge_key=nfkc(g["pattern"]), source_id=sid, level=level,
+        grammar.append(dict(grammar_key=key, merge_key=markup.grammar_merge_key(g["pattern"])[0], source_id=sid, level=level,
                             pattern=g["pattern"], meaning_zh=None, connection=g["connection"] or None,
                             note="\n".join(g["notes"]) or None, sort_key=g["no"], meaning_ja=g["meaning"],
                             forms=json.dumps(g["forms"], ensure_ascii=False), chapter=g["chapter"]))

@@ -1,0 +1,427 @@
+# id	field	en（上游英文原文，上游改了建置會失敗，需重翻）	zh（言の葉翻譯，CC BY-SA 4.0）
+wa	meaning	as for; marks the topic of the sentence	提示主題（「關於…」）
+wa	notes	Written は but pronounced 'wa'. It sets up what the sentence is about; the key information comes after it.	寫作「は」，讀作「wa」。用來提出句子要談的主題，重要資訊放在後面。
+wa	ex1	I am a student.	我是學生。
+wa	ex2	The weather is nice today.	今天天氣很好。
+wa	ex3	This book is interesting.	這本書很有趣。
+ga-subject	pattern	〜が（subject）	〜が（主語）
+ga-subject	meaning	marks the subject; points out new or focused information	標示主語；指出新資訊或焦點
+ga-subject	notes	Question words such as だれ and 何 take が, never は, when they are the subject. が is also used with 好き, ほしい, 上手 and わかる for the thing liked, wanted or understood.	だれ、何 等疑問詞當主語時用 が，不用 は。好き、ほしい、上手、わかる 的對象（喜歡、想要、懂的東西）也用 が。
+ga-subject	ex1	It is raining.	正在下雨。
+ga-subject	ex2	Who opened the window?	是誰打開窗戶的？
+ga-subject	ex3	I'll be the one to go.	我去。（由我去）
+o	meaning	marks the direct object of a verb; marks a place moved through or left	標示動詞的受詞；標示經過或離開的場所
+o	notes	Written を but pronounced 'o'. With movement verbs such as 歩く, 散歩する and 出る it marks the route or the place being left.	寫作「を」，讀作「o」。和 歩く、散歩する、出る 等移動動詞連用時，表示經過的路線或離開的地點。
+o	ex1	I eat bread every morning.	我每天早上吃麵包。
+o	ex2	My older sister bought a new bag.	姊姊買了新包包。
+o	ex3	I took a walk in the park.	我在公園散步了。
+ni-time	pattern	〜に（time）	〜に（時間）
+ni-time	meaning	at; on; in (a specific point in time)	在（某個時間點）
+ni-time	notes	Used with clock times, dates, days of the week and months. Relative words such as 今日, 明日, 毎日 and 来週 take no に.	用於鐘點、日期、星期和月份。今日、明日、毎日、来週 等相對時間詞不加 に。
+ni-time	ex1	I get up at seven every morning.	我每天早上七點起床。
+ni-time	ex2	I'm meeting a friend on Sunday.	我星期天要和朋友見面。
+ni-time	ex3	I'm going back to my country in August.	我八月要回國。
+ni-destination	pattern	〜に（destination）	〜に（目的地）
+ni-destination	meaning	to; into (the destination of movement)	到、往（移動的目的地）
+ni-destination	notes	Close in meaning to へ. に puts the focus on the arrival point, へ on the direction.	意思接近 へ。に 著重在抵達的地點，へ 著重在方向。
+ni-destination	ex1	I go to school by bus every day.	我每天搭公車去學校。
+ni-destination	ex2	I got home at 10 p.m.	我晚上十點回到家。
+ni-destination	ex3	My older sister is coming to Japan next month.	姊姊下個月要來日本。
+ni-location	pattern	〜に（place of existence）	〜に（存在的場所）
+ni-location	meaning	in; at; on (where someone or something is)	在（人或物所在的地方）
+ni-location	notes	Used with ある, いる and 住む. For the place where an action happens (eat, study, play), use で instead.	和 ある、いる、住む 連用。動作發生的場所（吃、讀書、玩）要用 で。
+ni-location	ex1	There is a dictionary on the desk.	桌上有字典。
+ni-location	ex2	My older sister lives in Tokyo.	姊姊住在東京。
+ni-location	ex3	Where is the cat now?	貓現在在哪裡？
+ni-indirect-object	pattern	〜に（indirect object）	〜に（動作的對象）
+ni-indirect-object	meaning	to (the person who receives or is the target of an action)	給、向（接受動作或作為動作對象的人）
+ni-indirect-object	notes	Common with あげる, 貸す, 教える, 見せる, 電話をかける and 会う. With もらう and 借りる, に marks the person you get something from.	常和 あげる、貸す、教える、見せる、電話をかける、会う 連用。和 もらう、借りる 連用時，に 表示從誰那裡得到。
+ni-indirect-object	ex1	I'm going to write a letter to my mother.	我要寫信給媽媽。
+ni-indirect-object	ex2	I lent a book to my younger sister.	我借了書給妹妹。
+ni-indirect-object	ex3	I called my friend.	我打了電話給朋友。
+ni-frequency	pattern	〜に（frequency）	〜に（頻率）
+ni-frequency	meaning	per; in (how many times within a period)	每（一段期間內的次數）
+ni-frequency	notes	The period comes first, then に, then the number of times: 月に一回 (once a month).	先說期間，再接 に，最後是次數：月に一回（一個月一次）。
+ni-frequency	ex1	I swim in the pool twice a week.	我一個星期在游泳池游兩次泳。
+ni-frequency	ex2	My mother walks the dog twice a day.	媽媽一天遛兩次狗。
+ni-frequency	ex3	Once a year, my family goes on a trip.	我們全家一年去旅行一次。
+e	meaning	to; toward (the direction of movement)	往、向（移動的方向）
+e	notes	Written へ but pronounced 'e'. Usually interchangeable with に for destinations; へ stresses the direction a little more.	寫作「へ」，讀作「e」。表示目的地時通常可以和 に 互換；へ 稍微強調方向。
+e	ex1	I'm going to Hokkaido during summer vacation.	暑假我要去北海道。
+e	ex2	I'm going back to my home country next week.	我下星期要回國。
+e	ex3	Where are you going?	你要去哪裡？
+de-place	pattern	〜で（place of action）	〜で（動作的場所）
+de-place	meaning	at; in (the place where an action happens)	在（動作發生的場所）
+de-place	notes	Compare 教室にいます (being somewhere: に) with 教室で勉強します (doing something there: で).	比較 教室にいます（存在於某處：に）和 教室で勉強します（在那裡做某事：で）。
+de-place	ex1	I read books at the library.	我在圖書館看書。
+de-place	ex2	Yesterday I bought shoes at the department store.	我昨天在百貨公司買了鞋子。
+de-place	ex3	I waited for my friend in front of the station.	我在車站前面等朋友。
+de-means	pattern	〜で（means）	〜で（手段）
+de-means	meaning	by; with; in (means, tool, method or language)	用、搭、以（手段、工具、方法或語言）
+de-means	notes	To say 'on foot', use 歩いて行きます rather than で.	「走路去」要說 歩いて行きます，不用 で。
+de-means	ex1	I go to work by train every day.	我每天搭電車去公司。
+de-means	ex2	I eat my meals with chopsticks.	我用筷子吃飯。
+de-means	ex3	I wrote a letter in Japanese.	我用日文寫了信。
+to-and	pattern	〜と（and）	〜と（和）
+to-and	meaning	and (joining nouns in a complete list)	和、跟（完整列舉名詞）
+to-and	notes	と lists every item; to give just some examples, use や. It joins nouns only, not verbs or adjectives.	と 會列出全部項目；只舉幾個例子時用 や。と 只能連接名詞，不能連接動詞或形容詞。
+to-and	ex1	There is a pen and a notebook in my bag.	包包裡有筆和筆記本。
+to-and	ex2	I had bread and eggs for breakfast.	早餐我吃了麵包和蛋。
+to-and	ex3	My father and mother work at a bank.	爸爸和媽媽在銀行工作。
+to-with	pattern	〜と（with）	〜と（一起）
+to-with	meaning	with; together with (a partner in an action)	和、跟（一起做動作的對象）
+to-with	notes	Often followed by いっしょに. With verbs like 話す, 会う and 結婚する, と marks the other person.	後面常接 いっしょに。和 話す、会う、結婚する 等動詞連用時，と 表示對方。
+to-with	ex1	I saw a movie with a friend on the weekend.	週末我和朋友看了電影。
+to-with	ex2	I'm going shopping with my younger sister.	我要和妹妹一起去買東西。
+to-with	ex3	Who did you have lunch with?	你和誰吃了午餐？
+ya	meaning	and (giving some examples out of more); ... and so on	和、或（從多項中舉例）；…等等
+ya	notes	Suggests the list is not complete. Often ends with など: 本や雑誌など.	表示沒有全部列出，常以 など 結尾：本や雑誌など。
+ya	ex1	On the desk there are books, magazines and so on.	桌上有書、雜誌等等。
+ya	ex2	I bought meat, vegetables and other things at the supermarket.	我在超市買了肉、蔬菜等東西。
+ka-or	pattern	〜か（or）	〜か（或）
+ka-or	meaning	or (a choice between nouns)	或、還是（在名詞之間選擇）
+ka-or	notes	Means one of the items is chosen. To list items together, use と or や.	表示從中選一個。要一起列舉時用 と 或 や。
+ka-or	ex1	For a drink, coffee or tea would be good.	飲料的話，咖啡或紅茶都好。
+ka-or	ex2	I'll go shopping on Saturday or Sunday.	我星期六或星期天要去買東西。
+ka-or	ex3	I'll go to the station by bus or taxi.	我要搭公車或計程車去車站。
+mo	meaning	also; too; (with a negative) not ... either; neither ... nor	也；（接否定）也不…；既不…也不…
+mo	notes	も replaces は, が and を, but comes after other particles: 京都にも行きました.	も 會取代 は、が、を，但接在其他助詞後面：京都にも行きました。
+mo	ex1	I'm a student too.	我也是學生。
+mo	ex2	My older brother likes soccer too.	哥哥也喜歡足球。
+mo	ex3	I eat neither meat nor fish.	我肉和魚都不吃。
+no	pattern	〜の（possessive）	〜の（所屬）
+no	meaning	's; of (possession, belonging or description)	的（所有、所屬或說明）
+no	notes	The first noun describes the second: 日本の車 (a Japanese car). The second noun can be dropped when clear: それは私のです.	前面的名詞修飾後面的名詞：日本の車（日本的車）。意思清楚時可以省略後面的名詞：それは私のです。
+no	ex1	This is my umbrella.	這是我的傘。
+no	ex2	The Japanese teacher is very kind.	日文老師非常親切。
+no	ex3	There is a new shop near the station.	車站附近有一家新的店。
+kara-from	pattern	〜から（from）	〜から（從）
+kara-from	meaning	from (a starting point in time or place)	從（時間或地點的起點）
+kara-from	notes	Often paired with まで: 月曜日から金曜日まで (from Monday to Friday).	常和 まで 搭配：月曜日から金曜日まで（從星期一到星期五）。
+kara-from	ex1	Class starts at nine.	課從九點開始。
+kara-from	ex2	I walk from school to the station.	我從學校走路到車站。
+kara-from	ex3	I'm from Brazil.	我來自巴西。
+made	pattern	〜まで（until）	〜まで（到）
+made	meaning	until; up to; as far as	到、直到（時間或地點的終點）
+made	notes	Marks the end point of something that continues. For a deadline ('by'), use までに (N4).	表示持續的事情的終點。表示期限（在…之前）要用 までに（N4）。
+made	ex1	Lunch break is until one o'clock.	午休到一點。
+made	ex2	Let's go together as far as the station.	我們一起走到車站吧。
+made	ex3	Yesterday I studied until 11 p.m.	我昨天讀書讀到晚上十一點。
+ka-question	pattern	〜か（question）	〜か（疑問）
+ka-question	meaning	(question marker) turns a sentence into a question	（疑問助詞）把句子變成問句
+ka-question	notes	Polite questions end in か and are usually written with 。. In casual speech か is normally dropped and rising intonation is used instead.	禮貌的問句以 か 結尾，通常用「。」。口語中通常省略 か，改用上揚語調。
+ka-question	ex1	Is this your bag?	這是你的包包嗎？
+ka-question	ex2	Did you eat breakfast?	你吃早餐了嗎？
+ka-question	ex3	Where is the restroom?	廁所在哪裡？
+ne	meaning	isn't it?; right? (seeking agreement or sharing a feeling)	…吧、…對吧（尋求同意或分享感受）
+ne	notes	Used when the speaker expects the listener to share the same view or knowledge. Compare よ, which tells the listener something new.	說話者預期對方有相同看法或知道同樣的事時使用。比較 よ，よ 是告訴對方新資訊。
+ne	ex1	It's hot today, isn't it?	今天好熱喔。
+ne	ex2	This cake is delicious, isn't it?	這個蛋糕好好吃喔。
+ne	ex3	Tomorrow's test starts at ten, right?	明天的考試是十點開始，對吧？
+yo	meaning	you know; I tell you (giving new information or emphasis)	…喔、…啦（告知新資訊或加強語氣）
+yo	notes	Tells the listener something they may not know. Overusing it with superiors can sound pushy.	告訴對方可能不知道的事。對長輩、上司用太多會顯得強勢。
+yo	ex1	This ramen is really good, you know.	這家拉麵非常好吃喔。
+yo	ex2	You're forgetting your umbrella.	你忘了帶傘喔。
+yo	ex3	There's a test tomorrow, you know.	明天有考試喔。
+yori	meaning	than (the standard of comparison)	比（比較的基準）
+yori	notes	In X は Y より + adjective, Y is the standard. Japanese adjectives have no '-er' form; より does that job.	在「X は Y より＋形容詞」中，Y 是比較的基準。日文形容詞沒有比較級，由 より 表示。
+yori	ex1	Today is colder than yesterday.	今天比昨天冷。
+yori	ex2	Trains are faster than buses.	電車比公車快。
+yori	ex3	My older brother is taller than my father.	哥哥比爸爸高。
+no-hou-ga-yori	meaning	X is more ... than Y	X 比 Y 更…
+no-hou-ga-yori	notes	The two parts can come in either order. Often used to answer a どちら question.	兩個部分的順序可以對調。常用來回答 どちら 的問句。
+no-hou-ga-yori	ex1	I like dogs more than cats.	比起貓，我更喜歡狗。
+no-hou-ga-yori	ex2	Tokyo has more people than Osaka.	東京的人比大阪多。
+no-hou-ga-yori	ex3	I like winter better than summer.	比起夏天，我更喜歡冬天。
+to-to-dochira-ga	meaning	which is more ..., X or Y?	X 和 Y 哪一個比較…？
+to-to-dochira-ga	notes	Compares exactly two things. どっち is the casual form of どちら. Answer with 〜の方が.	只用於比較兩樣東西。どっち 是 どちら 的口語。回答時用 〜の方が。
+to-to-dochira-ga	ex1	Which do you like better, coffee or tea?	咖啡和紅茶，你比較喜歡哪一個？
+to-to-dochira-ga	ex2	Which is cheaper, the train or the bus?	電車和公車，哪一個比較便宜？
+to-to-dochira-ga	ex3	"Which is better, the mountains or the sea?" "The sea is better."	「山和海，哪一個比較好？」「海比較好。」
+no-naka-de-ga-ichiban	meaning	... is the most ... among/of	在…之中，…最…
+no-naka-de-ga-ichiban	notes	Used for three or more items. In questions use 何, だれ, どこ or いつ before が一番.	用於三樣以上的東西。問句在 が一番 前面用 何、だれ、どこ 或 いつ。
+no-naka-de-ga-ichiban	ex1	Of all fruits, I like apples the most.	水果之中，我最喜歡蘋果。
+no-naka-de-ga-ichiban	ex2	Who is the tallest in the class?	班上誰最高？
+no-naka-de-ga-ichiban	ex3	In my family, my father gets up the earliest.	我們家裡爸爸最早起床。
+desu	meaning	is; am; are (polite copula)	是（禮貌的斷定）
+desu	notes	Forms: です, ではありません, でした, ではありませんでした. After an い-adjective, です only adds politeness: 高いです.	變化：です、ではありません、でした、ではありませんでした。接在い形容詞後面時，です 只增加禮貌：高いです。
+desu	ex1	I'm Maria.	我是瑪莉亞。
+desu	ex2	Today is Monday.	今天是星期一。
+desu	ex3	This room is very quiet.	這個房間非常安靜。
+da	meaning	is; am; are (plain copula)	是（普通形的斷定）
+da	notes	Forms: だ, じゃない, だった, じゃなかった. Never used right after an い-adjective (高いだ is wrong). Often dropped in casual questions: 学生？	變化：だ、じゃない、だった、じゃなかった。不能直接接在い形容詞後面（高いだ 是錯的）。口語問句常省略：学生？
+da	ex1	Today is Sunday.	今天是星期天。
+da	ex2	That person is my older brother.	那個人是我哥哥。
+da	ex3	Tomorrow is a day off, so I'll sleep in.	明天放假，所以要好好睡一覺。
+de-wa-arimasen-ja-nai	meaning	is not; am not; are not	不是
+de-wa-arimasen-ja-nai	notes	じゃありません and じゃないです are more conversational polite forms. Past: ではありませんでした / じゃなかった. い-adjectives use 〜くない instead.	じゃありません 和 じゃないです 是較口語的禮貌形。過去式：ではありませんでした／じゃなかった。い形容詞改用 〜くない。
+de-wa-arimasen-ja-nai	ex1	I'm not a teacher. I'm a student.	我不是老師，是學生。
+de-wa-arimasen-ja-nai	ex2	Today isn't a day off.	今天不是休假日。
+de-wa-arimasen-ja-nai	ex3	This town isn't very lively.	這個城鎮不太熱鬧。
+deshita	meaning	was; were (polite past copula)	是（禮貌的過去式斷定）
+deshita	notes	Past negative: ではありませんでした. い-adjectives do not take でした: say 高かったです, not 高いでした.	過去否定：ではありませんでした。い形容詞不接 でした：要說 高かったです，不說 高いでした。
+deshita	ex1	Yesterday was my birthday.	昨天是我的生日。
+deshita	ex2	When I was a child, I didn't like vegetables.	小時候我討厭蔬菜。
+deshita	ex3	The test was easy.	考試很簡單。
+masu	meaning	polite non-past verb ending (do; will do)	動詞的禮貌形（非過去：做、會做）
+masu	notes	Covers habits and future actions. 飲む→飲みます, 食べる→食べます, する→します, 来る→来ます.	表示習慣和未來的動作。飲む→飲みます，食べる→食べます，する→します，来る→来ます。
+masu	ex1	I drink coffee every morning.	我每天早上喝咖啡。
+masu	ex2	I'm going to Kyoto tomorrow.	我明天要去京都。
+masu	ex3	My younger brother goes to bed at nine every night.	弟弟每天晚上九點睡覺。
+masen	meaning	do not; will not (polite negative)	不做、不會做（禮貌的否定）
+masen	notes	The plain equivalent is the ない-form: 飲みません = 飲まない.	對應的普通形是ない形：飲みません＝飲まない。
+masen	ex1	I don't drink alcohol.	我不喝酒。
+masen	ex2	I don't go to school on Sundays.	星期天不去學校。
+masen	ex3	I won't watch TV tonight.	我今晚不看電視。
+mashita	meaning	did (polite past)	做了（禮貌的過去式）
+mashita	notes	The plain equivalent is the た-form: 会いました = 会った.	對應的普通形是た形：会いました＝会った。
+mashita	ex1	I met a friend yesterday.	我昨天和朋友見了面。
+mashita	ex2	I bought new shoes last week.	我上星期買了新鞋子。
+mashita	ex3	I got up at six this morning.	我今天早上六點起床。
+masen-deshita	meaning	did not (polite past negative)	沒有做（禮貌的過去否定）
+masen-deshita	notes	The plain equivalent is 〜なかった: 食べませんでした = 食べなかった.	對應的普通形是 〜なかった：食べませんでした＝食べなかった。
+masen-deshita	ex1	I didn't eat breakfast this morning.	我今天早上沒吃早餐。
+masen-deshita	ex2	I didn't do my homework over the weekend.	週末我沒寫功課。
+masen-deshita	ex3	It rained yesterday, so I didn't go out.	昨天下雨，所以我沒出門。
+nai	meaning	do not; will not (plain negative of verbs)	不做、不會做（動詞普通形的否定）
+nai	notes	う-verbs change the last -u sound to -a: 書く→書かない, 買う→買わない. る-verbs drop る: 食べない. する→しない, 来る→こない, ある→ない. Past: 〜なかった.	五段動詞把最後的 う段音改成 あ段音：書く→書かない，買う→買わない。一段動詞去掉 る：食べない。する→しない，来る→こない，ある→ない。過去式：〜なかった。
+nai	ex1	I'm not going to school today.	我今天不去學校。
+nai	ex2	My older brother doesn't eat meat.	哥哥不吃肉。
+nai	ex3	"Are you having coffee?" "No, I'm not."	「要喝咖啡嗎？」「不，不喝。」
+ta	meaning	did (plain past of verbs)	做了（動詞普通形的過去式）
+ta	notes	Made exactly like the て-form, with て→た and で→だ: 書いて→書いた, 飲んで→飲んだ, 行って→行った. Polite equivalent: 〜ました.	變化方式和て形完全相同，只是 て→た、で→だ：書いて→書いた，飲んで→飲んだ，行って→行った。禮貌形是 〜ました。
+ta	ex1	I watched a movie at home over the weekend.	週末我在家看了電影。
+ta	ex2	I ran into my teacher at the station.	我在車站遇到了老師。
+ta	ex3	"Did you eat lunch?" "Yeah, I already ate."	「吃午餐了嗎？」「嗯，已經吃了。」
+mashou	meaning	let's (do)	…吧（我們一起做）
+mashou	notes	Used when the speaker expects the listener to agree. To invite more gently, use 〜ませんか.	說話者預期對方會同意時使用。要更委婉地邀請，用 〜ませんか。
+mashou	ex1	Let's go together.	我們一起去吧。
+mashou	ex2	Let's take a short break.	稍微休息一下吧。
+mashou	ex3	Let's meet in front of the station.	我們在車站前面見吧。
+mashou-ka	meaning	shall I ...?; shall we ...?	要我…嗎？我們…好嗎？
+mashou-ka	notes	Offers to do something for the listener (shall I?) or asks them to decide something together (shall we?).	主動提議幫對方做某事（要我…嗎？），或請對方一起決定某事（我們…好嗎？）。
+mashou-ka	ex1	Shall I open the window?	要我開窗嗎？
+mashou-ka	ex2	Shall I carry your bags?	要我幫你拿行李嗎？
+mashou-ka	ex3	What time shall we meet?	我們幾點見面好呢？
+masen-ka	meaning	won't you ...?; would you like to ...? (polite invitation)	要不要…？（禮貌的邀請）
+masen-ka	notes	Gentler than 〜ましょう because it leaves the listener room to decline. Accept with ええ、〜ましょう.	比 〜ましょう 委婉，因為留給對方拒絕的空間。答應時說 ええ、〜ましょう。
+masen-ka	ex1	Would you like to have lunch together?	要不要一起吃午餐？
+masen-ka	ex2	Would you like to play tennis on Sunday?	星期天要不要打網球？
+masen-ka	ex3	How about a walk in the park tomorrow?	明天要不要去公園散步？
+tai	meaning	want to (do)	想（做）
+tai	notes	Conjugates like an い-adjective: 〜たくない, 〜たかった. The object can take が or を. Not used to state another person's wishes directly.	變化和い形容詞一樣：〜たくない、〜たかった。受詞可以用 が 或 を。不用來直接陳述別人的願望。
+tai	ex1	I want to go to Okinawa during summer vacation.	暑假我想去沖繩。
+tai	ex2	I want to drink some cold water.	我想喝冰水。
+tai	ex3	What do you want to eat?	你想吃什麼？
+ga-hoshii	meaning	want (something)	想要（某樣東西）
+ga-hoshii	notes	For things, not actions (actions use 〜たい). Conjugates like an い-adjective: ほしくない, ほしかった.	用於東西，不用於動作（動作用 〜たい）。變化和い形容詞一樣：ほしくない、ほしかった。
+ga-hoshii	ex1	I want a new computer.	我想要一台新電腦。
+ga-hoshii	ex2	What do you want for your birthday?	生日你想要什麼？
+ga-hoshii	ex3	I don't want anything right now.	我現在什麼都不想要。
+o-kudasai	meaning	please give me (something); I'll have	請給我（某樣東西）；我要
+o-kudasai	notes	Used when shopping or ordering. A quantity goes after を with no particle: 切手を二枚ください.	用於購物或點餐。數量放在 を 後面，不加助詞：切手を二枚ください。
+o-kudasai	ex1	Excuse me, could I have some water?	不好意思，請給我水。
+o-kudasai	ex2	I'll take three of these apples, please.	這種蘋果請給我三個。
+o-kudasai	ex3	Could I have the menu, please?	請給我菜單。
+te-kudasai	meaning	please (do)	請（做）
+te-kudasai	notes	Polite, but still an instruction the speaker expects to be followed. Softer requests use 〜てくれませんか (N4).	雖然禮貌，但仍是說話者預期對方照做的指示。較委婉的請求用 〜てくれませんか（N4）。
+te-kudasai	ex1	Please speak a little more slowly.	請說慢一點。
+te-kudasai	ex2	Please take off your shoes here.	請在這裡脫鞋。
+te-kudasai	ex3	Excuse me, could you tell me the way to the station?	不好意思，請告訴我去車站的路。
+naide-kudasai	meaning	please don't (do)	請不要（做）
+naide-kudasai	notes	Softer than 〜てはいけません. In casual speech ください is dropped: 見ないで.	比 〜てはいけません 委婉。口語中省略 ください：見ないで。
+naide-kudasai	ex1	Please don't eat in the classroom.	請不要在教室裡吃東西。
+naide-kudasai	ex2	Please don't go into this room.	請不要進這個房間。
+naide-kudasai	ex3	Please don't worry.	請不要擔心。
+te-mo-ii	meaning	may; it's okay to	可以（做）
+te-mo-ii	notes	Add ですか to ask for permission. A polite refusal is often just すみません、ちょっと….	加上 ですか 表示請求許可。禮貌的拒絕常只說 すみません、ちょっと…。
+te-mo-ii	ex1	May I use this dictionary?	可以用這本字典嗎？
+te-mo-ii	ex2	You may go home early today.	你今天可以早點回去。
+te-mo-ii	ex3	Is it all right if I sit here?	我可以坐這裡嗎？
+te-wa-ikenai	meaning	must not; may not	不可以（做）
+te-wa-ikenai	notes	A strong prohibition, often for rules. Polite form: 〜てはいけません. Casual contraction: 〜ちゃいけない / 〜じゃいけない.	語氣強烈的禁止，常用於規定。禮貌形：〜てはいけません。口語縮約：〜ちゃいけない／〜じゃいけない。
+te-wa-ikenai	ex1	You must not talk loudly in the library.	在圖書館不可以大聲說話。
+te-wa-ikenai	ex2	Children must not swim in this river.	小孩不可以在這條河游泳。
+te-wa-ikenai	ex3	You must not smoke here.	這裡不可以抽菸。
+nakereba-naranai-nakute-wa-ikenai	meaning	must; have to	必須、不得不
+nakereba-naranai-nakute-wa-ikenai	notes	Polite forms end in なりません / いけません. The two mean the same; なければならない sounds slightly more formal.	禮貌形以 なりません／いけません 結尾。兩者意思相同，なければならない 稍微正式一點。
+nakereba-naranai-nakute-wa-ikenai	ex1	I have to get up at six tomorrow.	我明天必須六點起床。
+nakereba-naranai-nakute-wa-ikenai	ex2	I have to go home early today.	我今天必須早點回家。
+nakereba-naranai-nakute-wa-ikenai	ex3	In Japan, you have to take off your shoes before going into a house.	在日本，進家門前必須脫鞋。
+nakute-mo-ii	meaning	don't have to; need not	不用（做）也可以
+nakute-mo-ii	notes	The opposite of 〜なければならない. Ask with 〜なくてもいいですか (Is it all right if I don't ...?).	和 〜なければならない 相反。問句用 〜なくてもいいですか（不…也可以嗎？）。
+nakute-mo-ii	ex1	You don't have to come to school tomorrow.	你明天不用來學校。
+nakute-mo-ii	ex2	You don't need to write your name.	不用寫名字。
+nakute-mo-ii	ex3	You don't have to cook today.	你今天不用煮飯喔。
+te-iru	meaning	be doing (ongoing action); be in a state (result of a change); do regularly	正在做（動作進行中）；處於某狀態（變化的結果）；習慣做
+te-iru	notes	With action verbs (食べる, 読む) it shows an action in progress; with change verbs (結婚する, 開く, 知る) it shows the resulting state. Polite: 〜ています.	接動作動詞（食べる、読む）表示動作正在進行；接變化動詞（結婚する、開く、知る）表示變化後的狀態。禮貌形：〜ています。
+te-iru	ex1	My younger brother is playing a game in his room now.	弟弟現在正在房間裡玩遊戲。
+te-iru	ex2	My older sister is married.	姊姊已經結婚了。
+te-iru	ex3	The window is open.	窗戶開著。
+te	meaning	and; and then (linking actions in order)	然後（依序連接動作）
+te	notes	The final verb sets the tense for the whole sentence. 書く→書いて, 飲む→飲んで, 話す→話して, 買う→買って, 行く→行って (irregular).	句尾的動詞決定整句的時態。書く→書いて，飲む→飲んで，話す→話して，買う→買って，行く→行って（不規則）。
+te	ex1	I get up in the morning and wash my face.	早上起床後洗臉。
+te	ex2	I went to the department store and bought a sweater.	我去了百貨公司，買了毛衣。
+te	ex3	I went home, ate dinner and went to bed.	我回家，吃了晚餐，然後就睡了。
+te-kara	meaning	after doing; (do A) and then (B); since	做完…之後；（做 A）然後（B）；自從…以來
+te-kara	notes	Stresses that A is finished before B starts, more clearly than a plain て. With ている in the main clause it often means 'since'.	比單用 て 更強調 A 做完之後才開始 B。主要子句是 ている 時常表示「自從…以來」。
+te-kara	ex1	Let's wash our hands and then eat.	洗完手再吃飯吧。
+te-kara	ex2	I'll watch TV after I do my homework.	我寫完功課再看電視。
+te-kara	ex3	Since coming to Japan, I've been studying Japanese every day.	自從來到日本，我每天都在學日文。
+tari-tari-suru	meaning	do things like A and B; sometimes A, sometimes B	又…又…、做 A 啦做 B 啦；有時 A 有時 B
+tari-tari-suru	notes	Picks out a few actions from many. Tense and politeness go on the final する: 〜たりしました.	從許多動作中舉出幾個。時態和禮貌形放在最後的 する：〜たりしました。
+tari-tari-suru	ex1	On Sundays I do things like cleaning and laundry.	星期天我會打掃、洗衣服等等。
+tari-tari-suru	ex2	On my days off I read books, listen to music and so on.	休假日我會看看書、聽聽音樂。
+tari-tari-suru	ex3	During summer vacation I swam in the sea, climbed mountains and so on.	暑假我去海邊游泳、去爬山等等。
+ta-koto-ga-aru	meaning	have (ever) done; have the experience of doing	曾經（做過）
+ta-koto-ga-aru	notes	Talks about life experience, not something just done: きのう食べたことがある is wrong. Negative 〜たことがありません means 'have never'.	談的是人生經驗，不是剛做過的事：きのう食べたことがある 是錯的。否定 〜たことがありません 表示「從來沒有」。
+ta-koto-ga-aru	ex1	I have climbed Mt. Fuji.	我爬過富士山。
+ta-koto-ga-aru	ex2	Have you ever seen a Japanese movie?	你看過日本電影嗎？
+ta-koto-ga-aru	ex3	I have never ridden a horse.	我從來沒騎過馬。
+mae-ni	meaning	before (doing); before (an event); ago	（做）…之前；（某件事）之前；…前
+mae-ni	notes	The verb before 前に is always in dictionary form, even when talking about the past. With a length of time there is no の: 3年前に (three years ago).	前に 前面的動詞一律用辭書形，即使說的是過去的事。接一段時間時不加 の：3年前に（三年前）。
+mae-ni	ex1	I brush my teeth before going to bed.	我睡覺前刷牙。
+mae-ni	ex2	I drink coffee before class.	我在上課前喝咖啡。
+mae-ni	ex3	I came to Japan three years ago.	我三年前來到日本。
+ato-de	meaning	after (doing); after (an event)	（做）…之後；（某件事）之後
+ato-de	notes	The verb before 後で is always in た-form, even for future plans. On its own, 後で means 'later'.	後で 前面的動詞一律用た形，即使說的是未來的計畫。單獨使用時，後で 是「等一下、之後」的意思。
+ato-de	ex1	I take a walk after eating dinner.	我吃完晚餐後去散步。
+ato-de	ex2	Would you like to go for a drink after work?	下班後要不要一起去喝一杯？
+ato-de	ex3	After the test was over, I hung out with friends.	考完試之後，我和朋友出去玩。
+nagara	pattern	〜ながら（while）	〜ながら（一邊）
+nagara	meaning	while (doing two actions at the same time)	一邊…一邊…（同時做兩個動作）
+nagara	notes	Both actions are done by the same person. The main action comes last: in A-ながら B, B is the main activity.	兩個動作由同一個人做。主要動作放在後面：在「A ながら B」中，B 是主要的動作。
+nagara	ex1	I study while listening to music.	我一邊聽音樂一邊讀書。
+nagara	ex2	My father always eats breakfast while reading the newspaper.	爸爸總是一邊看報紙一邊吃早餐。
+nagara	ex3	Let's talk over coffee.	我們邊喝咖啡邊聊吧。
+ni-iku	meaning	go (somewhere) to do	去（某處）做…
+ni-iku	notes	来る and 帰る work the same way: 遊びに来る. With する-nouns the noun can come directly: 買い物に行く, 散歩に行く.	来る、帰る 也一樣：遊びに来る。する動詞的名詞可以直接接：買い物に行く、散歩に行く。
+ni-iku	ex1	I'm going to the department store to buy clothes.	我要去百貨公司買衣服。
+ni-iku	ex2	I went to the beach to swim on the weekend.	週末我去海邊游泳了。
+ni-iku	ex3	A friend came over to my place to hang out.	朋友來我家玩了。
+ga-suki-ga-kirai	meaning	like; dislike	喜歡；討厭
+ga-suki-ga-kirai	notes	好き and 嫌い are な-adjectives, so the thing liked takes が, not を. 大好き and 大嫌い are stronger. 嫌い can sound blunt; あまり好きじゃない is softer.	好き 和 嫌い 是な形容詞，所以喜歡的對象用 が，不用 を。大好き、大嫌い 語氣更強。嫌い 聽起來可能太直接，あまり好きじゃない 比較委婉。
+ga-suki-ga-kirai	ex1	I like sweet things.	我喜歡甜食。
+ga-suki-ga-kirai	ex2	My younger brother doesn't like vegetables.	弟弟討厭蔬菜。
+ga-suki-ga-kirai	ex3	My mother likes cooking.	媽媽喜歡做菜。
+ga-jouzu-ga-heta	meaning	good at; bad at	擅長；不擅長
+ga-jouzu-ga-heta	notes	Mostly used about other people; calling yourself 上手 can sound like bragging. Both are な-adjectives: 料理が上手な人.	大多用來說別人；說自己 上手 聽起來像在炫耀。兩者都是な形容詞：料理が上手な人。
+ga-jouzu-ga-heta	ex1	My older sister is good at the piano.	姊姊很會彈鋼琴。
+ga-jouzu-ga-heta	ex2	I'm bad at singing.	我不太會唱歌。
+ga-jouzu-ga-heta	ex3	Mike, your Japanese is really good.	麥克，你的日文說得真好。
+ga-aru-ga-iru	meaning	there is; there are; have (ある for things, いる for people and animals)	有（ある 用於物品，いる 用於人和動物）
+ga-aru-ga-iru	notes	ある is for things, plants and events; いる is for people and animals. Negatives: ない / いない (polite: ありません / いません).	ある 用於物品、植物和活動；いる 用於人和動物。否定：ない／いない（禮貌形：ありません／いません）。
+ga-aru-ga-iru	ex1	There is a big tree in the park.	公園裡有一棵大樹。
+ga-aru-ga-iru	ex2	I have one younger sister.	我有一個妹妹。
+ga-aru-ga-iru	ex3	There's a Japanese test tomorrow.	明天有日文考試。
+kara-reason	pattern	〜から（reason）	〜から（原因）
+kara-reason	meaning	because; since; so	因為、所以
+kara-reason	notes	The reason comes first: A から B (A, so B). Answer どうして with 〜からです. Nouns and な-adjectives need だ: 雨だから.	原因放在前面：A から B（因為 A，所以 B）。回答 どうして 時用 〜からです。名詞和な形容詞要加 だ：雨だから。
+kara-reason	ex1	It's cold today, so I'll wear a coat.	今天很冷，所以我要穿大衣。
+kara-reason	ex2	We don't have time, so let's take a taxi.	沒有時間了，我們搭計程車去吧。
+kara-reason	ex3	"Why were you absent?" "Because I had a headache."	「你為什麼請假？」「因為頭痛。」
+ga-but	pattern	〜が（but）	〜が（但是）
+ga-but	meaning	but; although	但是、雖然
+ga-but	notes	Also used just to soften a request or lead into a topic: すみませんが…. A little more formal than けど (N4).	也用來緩和請求的語氣或作為開場白：すみませんが…。比 けど（N4）稍微正式。
+ga-but	ex1	This restaurant is cheap, but the food isn't very good.	這家店很便宜，但是不太好吃。
+ga-but	ex2	Japanese is difficult, but interesting.	日文很難，但是很有趣。
+ga-but	ex3	Excuse me, but please be a little quieter.	不好意思，請稍微安靜一點。
+deshou	meaning	probably; I think; ..., right?	大概…吧；我想…；…對吧？
+deshou	notes	Typical of weather forecasts. Said with rising intonation, it asks the listener to agree. Plain form: だろう (N4).	氣象預報中很常見。用上揚語調說時，是請對方同意。普通形：だろう（N4）。
+deshou	ex1	It will probably rain tomorrow.	明天大概會下雨吧。
+deshou	ex2	It's probably cold at the top of the mountain.	山上大概很冷吧。
+deshou	ex3	This bag is cute, isn't it?	這個包包很可愛吧？
+ku-naru-ni-naru	meaning	become; get; turn	變得、成為
+ku-naru-ni-naru	notes	いい becomes よくなる. Often used in the past to describe a change that has happened: 大きくなりました.	いい 變成 よくなる。常用過去式描述已經發生的變化：大きくなりました。
+ku-naru-ni-naru	ex1	It's gotten warmer, hasn't it?	變暖和了呢。
+ku-naru-ni-naru	ex2	The room has become clean.	房間變乾淨了。
+ku-naru-ni-naru	ex3	My older brother will become a doctor next year.	哥哥明年要當醫生了。
+ni-suru	pattern	〜にする（decide）	〜にする（決定）
+ni-suru	meaning	decide on; choose; I'll have	決定、選擇；我要（點…）
+ni-suru	notes	Common when ordering food or picking from options. Past: 〜にしました (I decided on ...).	點餐或從選項中挑選時很常用。過去式：〜にしました（決定了…）。
+ni-suru	ex1	I'll have the curry.	我要咖哩。
+ni-suru	ex2	What would you like to drink?	飲料要喝什麼？
+ni-suru	ex3	Let's plan the trip for next month.	旅行就訂在下個月吧。
+mada-te-inai	meaning	not yet (have done)	還沒（做）
+mada-te-inai	notes	Use ていない, not ませんでした, for something that may still happen. The short answer is いいえ、まだです.	可能之後還會發生的事，用 ていない，不用 ませんでした。簡短回答是 いいえ、まだです。
+mada-te-inai	ex1	I haven't eaten lunch yet.	我還沒吃午餐。
+mada-te-inai	ex2	"Have you done your homework yet?" "No, not yet."	「功課寫了嗎？」「不，還沒寫。」
+mada-te-inai	ex3	The train hasn't come yet.	電車還沒來。
+mou-ta	meaning	already (have done); (in questions) yet	已經（做了）；（問句）…了嗎
+mou-ta	notes	In questions もう means 'yet'. With a negative verb, もう means 'no longer': もう食べません.	問句中的 もう 是「…了嗎」的意思。接否定動詞時，もう 表示「不再」：もう食べません。
+mou-ta	ex1	"Have you eaten dinner yet?" "Yes, I already have."	「吃晚餐了嗎？」「是的，已經吃了。」
+mou-ta	ex2	My younger sister has already gone to bed.	妹妹已經睡了。
+mou-ta	ex3	The movie has already started.	電影已經開始了喔。
+amari-nai	meaning	not very; not much; not often	不太、不常
+amari-nai	notes	Always followed by a negative form. あまり好きじゃない is a softer way to say you dislike something.	後面一定接否定形。あまり好きじゃない 是表示不喜歡的委婉說法。
+amari-nai	ex1	I don't watch much TV.	我不太看電視。
+amari-nai	ex2	This apple isn't very sweet.	這個蘋果不太甜。
+amari-nai	ex3	I'm not very busy today.	我今天不太忙。
+zenzen-nai	meaning	not at all; not in the least	完全不、一點也不
+zenzen-nai	notes	Stronger than あまり〜ない. In casual speech 全然 is sometimes used with positive words (全然大丈夫), but with a negative is the standard use.	語氣比 あまり〜ない 強。口語中 全然 有時接肯定的詞（全然大丈夫），但接否定才是標準用法。
+zenzen-nai	ex1	I don't understand this question at all.	這個問題我完全不懂。
+zenzen-nai	ex2	It's not cold at all today.	今天一點也不冷。
+zenzen-nai	ex3	My younger brother doesn't study at all.	弟弟完全不讀書。
+dake	meaning	only; just	只、僅
+dake	notes	Neutral in tone. Compare しか〜ない (N4), which stresses that the amount is small.	語氣中性。比較 しか〜ない（N4），しか〜ない 強調數量少。
+dake	ex1	I only have 100 yen in my wallet.	我錢包裡只有一百日圓。
+dake	ex2	In the morning I only have coffee.	早上我只喝咖啡。
+dake	ex3	Sunday is my only day off.	只有星期天放假。
+kurai-gurai	pattern	〜くらい / 〜ぐらい（approximately）	〜くらい / 〜ぐらい（大約）
+kurai-gurai	meaning	about; approximately (an amount or length of time)	大約（數量或時間長度）
+kurai-gurai	notes	Used with amounts and durations. For a point in time (around three o'clock), use ごろ: 3時ごろ.	用於數量和時間長度。表示時間點（三點左右）要用 ごろ：3時ごろ。
+kurai-gurai	ex1	It's about a ten-minute walk to the station.	走路到車站大約十分鐘。
+kurai-gurai	ex2	I study for about two hours every day.	我每天讀書大約兩個小時。
+kurai-gurai	ex3	This bag was about 5,000 yen.	這個包包大約五千日圓。
+goro	meaning	around; about (a point in time)	左右、前後（時間點）
+goro	notes	Attaches to clock times, dates and months. に after ごろ is optional: 7時ごろ(に)起きます.	接在鐘點、日期和月份後面。ごろ 後面的 に 可加可不加：7時ごろ(に)起きます。
+goro	ex1	I go to bed around eleven every night.	我每天晚上十一點左右睡覺。
+goro	ex2	The cherry blossoms bloom around April.	櫻花在四月左右開花。
+goro	ex3	I get home around six in the evening.	我傍晚六點左右回家。
+nani-mo-nai-dare-mo-nai	meaning	nothing; nobody; not anything; not anyone	什麼都不…；誰都不…
+nani-mo-nai-dare-mo-nai	notes	With places, a particle comes before も: どこにも / どこへも行きません (go nowhere). 誰 is often written in hiragana: だれ.	說地點時，助詞放在 も 前面：どこにも／どこへも行きません（哪裡都不去）。誰 常寫成平假名 だれ。
+nani-mo-nai-dare-mo-nai	ex1	I didn't eat anything this morning.	我今天早上什麼都沒吃。
+nani-mo-nai-dare-mo-nai	ex2	There's nobody in the classroom.	教室裡一個人都沒有。
+nani-mo-nai-dare-mo-nai	ex3	There's nothing in the fridge.	冰箱裡什麼都沒有。
+nani-ka-dare-ka-doko-ka	meaning	something; someone; somewhere	某樣東西；某人；某處
+nani-ka-dare-ka-doko-ka	notes	Question word + か gives 'some-' words; question word + も + negative gives 'no-' words. が and を after 何か / だれか are often dropped.	疑問詞＋か 表示「某…」；疑問詞＋も＋否定表示「沒有任何…」。何か／だれか 後面的 が 和 を 常省略。
+nani-ka-dare-ka-doko-ka	ex1	Would you like something to drink?	要喝點什麼嗎？
+nani-ka-dare-ka-doko-ka	ex2	Someone's here.	有人來了喔。
+nani-ka-dare-ka-doko-ka	ex3	Did you go anywhere during summer vacation?	暑假你有去哪裡嗎？
+kore-sore-are-dore	meaning	this one; that one (near you); that one (over there); which one	這個；那個（你旁邊的）；那個（遠處的）；哪一個
+kore-sore-are-dore	notes	こ = near the speaker, そ = near the listener, あ = away from both, ど = question. They stand alone; as a subject どれ takes が, not は.	こ＝靠近說話者，そ＝靠近聽話者，あ＝離兩者都遠，ど＝疑問。它們單獨使用；どれ 當主語時用 が，不用 は。
+kore-sore-are-dore	ex1	This is my dictionary.	這是我的字典。
+kore-sore-are-dore	ex2	What is that?	那是什麼？
+kore-sore-are-dore	ex3	"Which one is your umbrella?" "That one over there."	「你的傘是哪一把？」「那一把。」
+kono-sono-ano-dono	meaning	this; that (near you); that ... over there; which (before a noun)	這；那（你旁邊的）；那（遠處的）；哪（接在名詞前）
+kono-sono-ano-dono	notes	Always followed by a noun: この本, never この alone. これ / それ / あれ / どれ are used when there is no noun.	後面一定接名詞：この本，不能單用 この。沒有名詞時用 これ／それ／あれ／どれ。
+kono-sono-ano-dono	ex1	This cake is delicious.	這個蛋糕很好吃。
+kono-sono-ano-dono	ex2	Whose book is that?	那本書是誰的？
+kono-sono-ano-dono	ex3	"Which person is the teacher?" "That person over there."	「哪一位是老師？」「那一位。」
+koko-soko-asoko-doko	meaning	here; there (near you); over there; where	這裡；那裡（你旁邊）；那裡（遠處）；哪裡
+koko-soko-asoko-doko	notes	こちら / そちら / あちら / どちら are politer versions: お国はどちらですか (Where are you from?).	こちら／そちら／あちら／どちら 是較禮貌的說法：お国はどちらですか（您是哪國人？）。
+koko-soko-asoko-doko	ex1	This is my school.	這裡是我的學校。
+koko-soko-asoko-doko	ex2	The restroom is over there.	廁所在那裡。
+koko-soko-asoko-doko	ex3	Excuse me, where is the station?	不好意思，車站在哪裡？
+ku-nai-katta-ku-nakatta	meaning	negative and past forms of i-adjectives (is not; was; was not)	い形容詞的否定和過去形（不…；…了；不…了）
+ku-nai-katta-ku-nakatta	notes	高い→高くない, 高かった, 高くなかった. Add です to be polite. いい is irregular: よくない, よかった, よくなかった.	高い→高くない、高かった、高くなかった。加上 です 就是禮貌形。いい 是不規則變化：よくない、よかった、よくなかった。
+ku-nai-katta-ku-nakatta	ex1	This room isn't very big.	這個房間不太大。
+ku-nai-katta-ku-nakatta	ex2	Yesterday's test was difficult.	昨天的考試很難。
+ku-nai-katta-ku-nakatta	ex3	The movie I saw last week wasn't interesting.	上星期看的電影不好看。
+na-na-adjective	pattern	〜な（na-adjective）	〜な（な形容詞）
+na-na-adjective	meaning	na-adjectives: take な before a noun and です or だ at the end of a sentence	な形容詞：接名詞時加 な，句尾接 です 或 だ
+na-na-adjective	notes	Before a noun, add な: 静かな部屋. At the end of a sentence they change like nouns. きれい and きらい end in い but are な-adjectives.	接名詞時加 な：静かな部屋。句尾的變化和名詞一樣。きれい 和 きらい 雖然以 い 結尾，但是な形容詞。
+na-na-adjective	ex1	Kyoto is a famous city.	京都是有名的城市。
+na-na-adjective	ex2	I was free yesterday.	我昨天很閒。
+na-na-adjective	ex3	This room isn't very quiet.	這個房間不太安靜。
+kute-de	meaning	and (linking adjectives or nouns)	又…又…（連接形容詞或名詞）
+kute-de	notes	いい becomes よくて. Join qualities that point the same way (both good or both bad); for a contrast, use が instead.	いい 變成 よくて。連接方向一致的性質（都好或都不好）；相反的性質要用 が。
+kute-de	ex1	This restaurant is cheap and good.	這家店又便宜又好吃。
+kute-de	ex2	My town is quiet and clean.	我住的城鎮又安靜又乾淨。
+kute-de	ex3	My older brother is a university student, and my younger sister is a high school student.	哥哥是大學生，妹妹是高中生。
+to-iu-named	pattern	〜という（named）	〜という（叫做）
+to-iu-named	meaning	called; named	叫做…、名叫…
+to-iu-named	notes	Introduces a name the listener may not know.	用來介紹對方可能不知道的名稱。
+to-iu-named	ex1	This is a dish called sukiyaki.	這是一道叫做壽喜燒的料理。
+to-iu-named	ex2	I work part-time at a shop called Sakura.	我在一家叫做「櫻」的店打工。
+to-iu-named	ex3	There was a call from someone named Yamada.	有一位叫做山田的人打電話來。
