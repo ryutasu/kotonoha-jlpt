@@ -7,14 +7,17 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -57,6 +60,8 @@ import io.github.ryutasu.kotonoha.core.exam.ExamProgress
 import io.github.ryutasu.kotonoha.core.exam.ExamScore
 import io.github.ryutasu.kotonoha.core.exam.Exams
 import io.github.ryutasu.kotonoha.core.exam.MockExam
+import io.github.ryutasu.kotonoha.core.exam.SectionScore
+import io.github.ryutasu.kotonoha.core.exam.Weakness
 import io.github.ryutasu.kotonoha.core.pack.Ruby
 import io.github.ryutasu.kotonoha.core.practice.Passage
 import io.github.ryutasu.kotonoha.core.practice.Practice
@@ -84,7 +89,7 @@ sealed interface ExamUi {
     data object Missing : ExamUi
 
     /** Before a sitting starts (or between sittings): the clock is stopped. */
-    data class Intro(val exam: MockExam, val progress: ExamProgress) : ExamUi
+    data class Intro(val exam: MockExam, val progress: ExamProgress, val lastResult: Long? = null) : ExamUi
 
     data class Running(
         val exam: MockExam,
@@ -101,7 +106,15 @@ sealed interface ExamUi {
         val elapsed: Long get() = progress.elapsed(progress.sitting)
     }
 
-    data class Done(val exam: MockExam, val score: ExamScore, val overtime: List<Pair<String, Long>>) : ExamUi
+    data class Done(
+        val exam: MockExam,
+        val sessionId: Long,
+        val answers: Map<String, Int>,
+        val score: ExamScore,
+        val previous: ExamScore?,
+        val weaknesses: List<Weakness>,
+        val overtime: List<Pair<String, Long>>,
+    ) : ExamUi
 }
 
 @HiltViewModel
@@ -122,16 +135,30 @@ class ExamViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             val exam = repo.exam(examId) ?: run { _ui.value = ExamUi.Missing; return@launch }
-            val (id, progress) = repo.openOrStart(examId)
-            sessionId = id
+            val open = repo.open(examId)
+            sessionId = open?.first ?: 0L
+            val progress = open?.second ?: ExamProgress()
             // A sitting interrupted by closing the app resumes paused, so no time passes unseen.
-            if (progress.inSitting) show(exam, progress, paused = true) else _ui.value = ExamUi.Intro(exam, skipEmpty(exam, progress))
+            if (progress.inSitting) show(exam, progress, paused = true)
+            else _ui.value = ExamUi.Intro(exam, skipEmpty(exam, progress), lastResult = if (open == null) repo.finished(examId).firstOrNull()?.first else null)
         }
     }
 
     fun startSitting() {
         val s = _ui.value as? ExamUi.Intro ?: return
-        show(s.exam, s.progress.copy(inSitting = true, index = 0), paused = false)
+        val progress = s.progress.copy(inSitting = true, index = 0)
+        viewModelScope.launch {
+            if (sessionId == 0L) sessionId = repo.start(examId, progress)
+            show(s.exam, progress, paused = false)
+        }
+    }
+
+    fun showResult(id: Long) {
+        val s = _ui.value as? ExamUi.Intro ?: return
+        viewModelScope.launch {
+            val progress = repo.finished(examId).firstOrNull { it.first == id }?.second ?: return@launch
+            _ui.value = done(s.exam, id, progress)
+        }
     }
 
     private fun show(exam: MockExam, progress: ExamProgress, paused: Boolean) {
@@ -168,6 +195,7 @@ class ExamViewModel @Inject constructor(
     }
 
     private fun save() {
+        if (sessionId == 0L) return
         val p = when (val s = _ui.value) { is ExamUi.Running -> s.progress; is ExamUi.Intro -> s.progress; else -> return }
         viewModelScope.launch { repo.save(sessionId, p) }
     }
@@ -239,7 +267,7 @@ class ExamViewModel @Inject constructor(
                 repo.save(sessionId, next)
             } else {
                 repo.finish(sessionId, s.exam, next)
-                _ui.value = done(s.exam, next)
+                _ui.value = done(s.exam, sessionId, next)
             }
         }
     }
@@ -248,9 +276,11 @@ class ExamViewModel @Inject constructor(
     private fun skipEmpty(exam: MockExam, p: ExamProgress) =
         p.copy(sitting = (p.sitting until exam.spec.sittings.size).firstOrNull { exam.sitting(it).isNotEmpty() } ?: exam.spec.sittings.size)
 
-    private fun done(exam: MockExam, p: ExamProgress) = ExamUi.Done(
-        exam, Exams.score(exam, p.answers),
-        exam.spec.sittings.mapIndexedNotNull { i, sitting -> (p.elapsed(i) - sitting.minutes * 60_000L).takeIf { it > 0 }?.let { sitting.name to it } },
+    private suspend fun done(exam: MockExam, id: Long, p: ExamProgress) = ExamUi.Done(
+        exam, id, p.answers, Exams.score(exam, p.answers),
+        previous = repo.finished(exam.id).firstOrNull { it.first < id }?.let { Exams.score(exam, it.second.answers) },
+        weaknesses = Exams.weaknesses(exam, p.answers),
+        overtime = exam.spec.sittings.mapIndexedNotNull { i, sitting -> (p.elapsed(i) - sitting.minutes * 60_000L).takeIf { it > 0 }?.let { sitting.name to it } },
     )
 
     override fun onCleared() {
@@ -264,7 +294,7 @@ private fun clock(millis: Long): String {
 }
 
 @Composable
-fun ExamScreen(onClose: () -> Unit, vm: ExamViewModel = hiltViewModel()) {
+fun ExamScreen(onClose: () -> Unit, onPracticeWrong: (sessionId: Long) -> Unit, vm: ExamViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val tts by vm.ttsStatus.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { vm.pause() }
@@ -275,15 +305,15 @@ fun ExamScreen(onClose: () -> Unit, vm: ExamViewModel = hiltViewModel()) {
                 TopBar("模擬考", onClose)
                 Text("找不到這回考題。可能是內容包已移除。", fontSize = 14.sp, color = Kc.Muted, modifier = Modifier.padding(top = 16.dp))
             }
-            is ExamUi.Intro -> Intro(s, onClose, vm::startSitting)
+            is ExamUi.Intro -> Intro(s, onClose, vm::startSitting, vm::showResult)
             is ExamUi.Running -> Running(s, tts, onClose, vm)
-            is ExamUi.Done -> Done(s, onClose)
+            is ExamUi.Done -> Done(s, onClose, onPracticeWrong)
         }
     }
 }
 
 @Composable
-private fun ColumnScope.Intro(s: ExamUi.Intro, onClose: () -> Unit, onStart: () -> Unit) {
+private fun ColumnScope.Intro(s: ExamUi.Intro, onClose: () -> Unit, onStart: () -> Unit, onShowResult: (Long) -> Unit) {
     val spec = s.exam.spec
     val current = s.progress.sitting
     TopBar(s.exam.title, onClose, closeLabel = "離開模擬考")
@@ -308,6 +338,12 @@ private fun ColumnScope.Intro(s: ExamUi.Intro, onClose: () -> Unit, onStart: () 
                 "成績是依答對率換算的估計分數，非官方計分。",
             fontSize = 13.sp, color = Kc.Muted, lineHeight = 21.sp,
         )
+    }
+    s.lastResult?.let { id ->
+        OutlinedButton(
+            onClick = { onShowResult(id) }, shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp).height(52.dp),
+        ) { Text("查看上次成績", color = Kc.Leaf, fontSize = 16.sp) }
     }
     Button(
         onClick = onStart, colors = ButtonDefaults.buttonColors(containerColor = Kc.Leaf), shape = RoundedCornerShape(14.dp),
@@ -453,7 +489,8 @@ private fun Grid(s: ExamUi.Running, onGo: (Int) -> Unit) {
 }
 
 @Composable
-private fun ColumnScope.Done(s: ExamUi.Done, onClose: () -> Unit) {
+private fun ColumnScope.Done(s: ExamUi.Done, onClose: () -> Unit, onPracticeWrong: (Long) -> Unit) {
+    val wrong = s.exam.questions.count { s.answers[it.key] != it.answer }
     TopBar(s.exam.title, onClose)
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(
@@ -463,25 +500,96 @@ private fun ColumnScope.Done(s: ExamUi.Done, onClose: () -> Unit) {
             Text(if (s.score.passed) "合格" else "不合格", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (s.score.passed) Kc.Leaf else Kc.Forget)
             Text("${s.score.total} / ${s.score.maxTotal}", fontSize = 40.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
             Text("估計分數（非官方計分）・合格點 ${s.score.passMark}", fontSize = 13.sp, color = Kc.Muted, textAlign = TextAlign.Center)
-        }
-        Column(
-            Modifier.fillMaxWidth().background(Kc.Card, RoundedCornerShape(16.dp)).border(1.dp, Kc.Line, RoundedCornerShape(16.dp)).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            s.score.sections.forEach { sec ->
-                Row {
-                    Text(sec.section.name, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                    Text(
-                        "${sec.points} / ${sec.section.max}（基準點 ${sec.section.base}）", fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold, color = if (sec.passed) Kc.Ink else Kc.Forget,
-                    )
-                }
+            s.previous?.let {
+                val diff = s.score.total - it.total
+                Text(
+                    "比上一回 ${if (diff > 0) "+$diff" else if (diff < 0) "$diff" else "±0"}", fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    color = if (diff >= 0) Kc.Leaf else Kc.Forget, modifier = Modifier.padding(top = 4.dp),
+                )
             }
+        }
+        ResultCard {
+            s.score.sections.forEach { sec -> SectionBar(sec) }
             s.overtime.forEach { (name, millis) -> Text("$name 超時 ${clock(millis)}", fontSize = 13.sp, color = Kc.Forget) }
         }
+        if (s.weaknesses.isNotEmpty()) {
+            Text("最需要加強", fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+            ResultCard {
+                s.weaknesses.forEach { w ->
+                    Row {
+                        Text(w.name, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        Text("錯 ${w.wrong}／${w.total} 題", fontSize = 14.sp, color = Kc.Forget)
+                    }
+                }
+            }
+        }
+        Text("逐題檢討", fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+        s.exam.spec.sittings.indices.forEach { i ->
+            val qs = s.exam.sitting(i)
+            if (qs.isEmpty()) return@forEach
+            Text(s.exam.spec.sittings[i].name, fontSize = 13.sp, color = Kc.Muted)
+            ResultCard {
+                qs.forEachIndexed { n, q ->
+                    if (n > 0) HorizontalDivider(color = Kc.Divider)
+                    ReviewRow(n + 1, q, s.answers[q.key])
+                }
+            }
+        }
+    }
+    if (wrong > 0) {
+        OutlinedButton(
+            onClick = { onPracticeWrong(s.sessionId) }, shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 10.dp).height(52.dp),
+        ) { Text("練習這回答錯的 $wrong 題", color = Kc.Leaf, fontSize = 16.sp) }
     }
     Button(
         onClick = onClose, colors = ButtonDefaults.buttonColors(containerColor = Kc.Leaf), shape = RoundedCornerShape(14.dp),
         modifier = Modifier.fillMaxWidth().height(52.dp),
     ) { Text("回到練習清單", fontSize = 16.sp) }
+}
+
+@Composable
+private fun ResultCard(content: @Composable ColumnScope.() -> Unit) = Column(
+    Modifier.fillMaxWidth().background(Kc.Card, RoundedCornerShape(16.dp)).border(1.dp, Kc.Line, RoundedCornerShape(16.dp)).padding(16.dp),
+    verticalArrangement = Arrangement.spacedBy(10.dp),
+    content = content,
+)
+
+/** Points as a bar with the sectional pass mark (基準點) as a tick. */
+@Composable
+private fun SectionBar(sec: SectionScore) {
+    val max = sec.section.max.toFloat()
+    Column(Modifier.semantics(mergeDescendants = true) {}) {
+        Row {
+            Text(sec.section.name, fontSize = 14.sp, modifier = Modifier.weight(1f))
+            Text("${sec.points} / ${sec.section.max}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (sec.passed) Kc.Ink else Kc.Forget)
+        }
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 6.dp).height(10.dp)) {
+            Box(Modifier.fillMaxSize().background(Kc.Divider, RoundedCornerShape(5.dp)))
+            Box(Modifier.fillMaxWidth(sec.points / max).fillMaxHeight().background(if (sec.passed) Kc.Leaf else Kc.Forget, RoundedCornerShape(5.dp)))
+            Box(Modifier.offset(x = maxWidth * (sec.section.base / max) - 1.dp).width(2.dp).fillMaxHeight().background(Kc.Ink))
+        }
+        Text("答對 ${sec.correct}／${sec.total} 題・基準點 ${sec.section.base}", fontSize = 12.sp, color = Kc.Muted, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+@Composable
+private fun ReviewRow(number: Int, q: Question, picked: Int?) {
+    val right = picked == q.answer
+    Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("$number", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(32.dp))
+            Text(
+                if (right) "答對" else if (picked == null) "未作答" else "答錯", fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                color = if (right) Kc.Leaf else Kc.Forget, modifier = Modifier.weight(1f),
+            )
+            Text(q.subtype ?: Practice.SECTION_NAMES[q.section].orEmpty(), fontSize = 12.sp, color = Kc.Muted)
+        }
+        if (q.stem.isNotBlank()) RubyText(q.stem, fontSize = 15.sp)
+        if (!right) {
+            picked?.let { Text("你的答案：${it + 1}　${Ruby.strip(q.choices[it])}", fontSize = 13.sp, color = Kc.Forget) }
+            Text("正解：${q.answer + 1}　${Ruby.strip(q.choices[q.answer])}", fontSize = 13.sp, color = Kc.LeafDark)
+            q.explanationZh?.let { Text(it, fontSize = 13.sp, color = Kc.Muted, lineHeight = 20.sp) }
+        }
+    }
 }

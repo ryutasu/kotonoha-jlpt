@@ -272,7 +272,7 @@ class SmokeTest {
             compose.onNodeWithText("N5 模擬考 · 第 1 回").performScrollTo().performClick()
             compose.waitUntilAtLeastOneExists(hasText("開始第 1 節"), 5_000)
             shot("4l-exam-intro")
-            for ((n, choice) in listOf(1 to "1　えき", 2 to "1　を", 3 to "1　先に行く")) {
+            for ((n, choice) in listOf(1 to "1　えき", 2 to "2　に", 3 to "1　先に行く")) {
                 if (n > 1) compose.waitUntilAtLeastOneExists(hasText("開始第 $n 節"), 5_000)
                 compose.onNodeWithText("開始第 $n 節").performClick()
                 compose.waitUntilAtLeastOneExists(hasText(choice), 5_000)
@@ -290,6 +290,12 @@ class SmokeTest {
             }
             compose.waitUntilAtLeastOneExists(hasText("估計分數", substring = true), 5_000)
             shot("4p-exam-done")
+            compose.onNodeWithText("逐題檢討").performScrollTo()
+            shot("4q-exam-review")
+            compose.onNodeWithText("練習這回答錯的 1 題").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("第 1／1 題"), 5_000)
+            compose.onNodeWithContentDescription("結束練習").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("回到練習清單"), 5_000)
             compose.onNodeWithText("回到練習清單").performClick()
             compose.waitUntilAtLeastOneExists(hasText("上次", substring = true), 5_000)
             compose.onNodeWithContentDescription("返回").performClick()

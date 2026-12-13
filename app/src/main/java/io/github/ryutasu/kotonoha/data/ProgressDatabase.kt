@@ -141,6 +141,12 @@ interface ProgressDao {
     @Query("SELECT * FROM exam_session WHERE examId = :examId AND finishedMillis IS NULL ORDER BY id DESC LIMIT 1")
     suspend fun openSession(examId: String): ExamSessionEntity?
 
+    @Query("SELECT * FROM exam_session WHERE id = :id")
+    suspend fun session(id: Long): ExamSessionEntity?
+
+    @Query("SELECT * FROM exam_session WHERE examId = :examId AND finishedMillis IS NOT NULL ORDER BY id DESC")
+    suspend fun finishedSessions(examId: String): List<ExamSessionEntity>
+
     @Query("SELECT * FROM exam_session ORDER BY startedMillis, id")
     fun sessions(): Flow<List<ExamSessionEntity>>
 

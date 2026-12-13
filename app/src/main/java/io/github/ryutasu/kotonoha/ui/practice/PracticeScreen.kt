@@ -190,6 +190,7 @@ sealed interface SessionUi {
 class PracticeSessionViewModel @Inject constructor(
     saved: SavedStateHandle,
     private val repo: PracticeRepository,
+    private val exams: ExamRepository,
     private val pronouncer: Pronouncer,
 ) : ViewModel() {
     private val _ui = MutableStateFlow<SessionUi>(SessionUi.Loading)
@@ -204,8 +205,17 @@ class PracticeSessionViewModel @Inject constructor(
 
     init {
         val groupId: String = checkNotNull(saved["group"])
-        val wrongOnly = saved.get<String>("mode") == "wrong"
+        val mode = saved.get<String>("mode")
+        val wrongOnly = mode == "wrong"
         viewModelScope.launch {
+            // "exam": the questions missed in one finished mock-exam sitting, [groupId] being its session id.
+            if (mode == "exam") {
+                val (exam, wrong) = groupId.toLongOrNull()?.let { exams.wrong(it) } ?: run { _ui.value = SessionUi.Finished("", 0, 0); return@launch }
+                title = "${exam.title}・答錯的題"
+                questions = wrong
+                show(0)
+                return@launch
+            }
             val group = repo.groups().firstOrNull { it.id == groupId }
             if (group == null) { _ui.value = SessionUi.Finished("", 0, 0); return@launch }
             title = group.title

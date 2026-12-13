@@ -111,7 +111,7 @@ fun KotonohaNavHost() {
                     onOpenExam = { nav.navigate("exam/${Uri.encode(it)}") },
                 )
             }
-            composable("exam/{exam}") { ExamScreen(onClose = { nav.popBackStack() }) }
+            composable("exam/{exam}") { ExamScreen(onClose = { nav.popBackStack() }, onPracticeWrong = { nav.navigate("practice/exam/$it") }) }
             composable("practice/{mode}/{group}") { PracticeSessionScreen(onClose = { nav.popBackStack() }) }
             composable("about") { AboutScreen(onBack = { nav.popBackStack() }) }
         }
