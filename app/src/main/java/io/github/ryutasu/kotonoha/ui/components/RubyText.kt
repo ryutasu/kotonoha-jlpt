@@ -4,6 +4,7 @@ package io.github.ryutasu.kotonoha.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,7 +24,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.ryutasu.kotonoha.core.pack.Kinsoku
 import io.github.ryutasu.kotonoha.core.pack.Ruby
+import io.github.ryutasu.kotonoha.core.pack.RubyPiece
 import io.github.ryutasu.kotonoha.ui.theme.Kc
 import io.github.ryutasu.kotonoha.ui.theme.SerifJp
 
@@ -56,37 +59,44 @@ private fun RubyCell(
     }
 }
 
-/** Renders `{漢字|かな}` furigana above the base text, `<b>` as a highlighter mark and `<u>` underlined. */
+/** Renders `{漢字|かな}` furigana above the base text, `<b>` as a highlighter mark and `<u>` underlined; wraps by 禁則 rules. */
 @Composable
 fun RubyText(markup: String, modifier: Modifier = Modifier, fontSize: TextUnit = 16.sp) {
     val segments = remember(markup) { Ruby.parse(markup) }
+    val units = remember(markup) { Kinsoku.units(segments) }
     val plain = remember(markup) { Ruby.strip(markup) }
+
+    @Composable
+    fun Piece(p: RubyPiece) {
+        val seg = segments[p.seg]
+        val mark = if (seg.bold) Modifier.background(Kc.Highlight) else Modifier
+        when (p) {
+            // A full-width item can't share a row, so it ends the line (passages and scripts have line breaks).
+            is RubyPiece.Break -> Spacer(Modifier.fillMaxWidth().height(4.dp))
+            is RubyPiece.Cell -> {
+                // Ruby may hang over a neighbour that has no ruby of its own, so long readings don't space out the sentence.
+                val bare = { j: Int -> segments.getOrNull(j)?.let { it.ruby == null && it.text.isNotEmpty() } == true }
+                RubyCell(seg.ruby!!, seg.text, fontSize, seg.bold, seg.underline, mark, overhangStart = bare(p.seg - 1), overhangEnd = bare(p.seg + 1))
+            }
+            is RubyPiece.Letter -> Text(
+                p.ch.toString(),
+                modifier = mark,
+                fontFamily = SerifJp,
+                fontSize = fontSize,
+                fontWeight = if (seg.bold) FontWeight.Bold else null,
+                textDecoration = if (seg.underline) TextDecoration.Underline else null,
+            )
+        }
+    }
+
     FlowRow(
         modifier = modifier.clearAndSetSemantics { contentDescription = plain },
         // Every item ends with base text of the same size, so bottom-aligning puts them on one baseline.
         itemVerticalAlignment = Alignment.Bottom,
     ) {
-        segments.forEachIndexed { i, seg ->
-            val mark = if (seg.bold) Modifier.background(Kc.Highlight) else Modifier
-            if (seg.ruby != null) {
-                // Ruby may hang over a neighbour that has no ruby of its own, so long readings don't space out the sentence.
-                val bare = { j: Int -> segments.getOrNull(j)?.let { it.ruby == null && it.text.isNotEmpty() } == true }
-                RubyCell(seg.ruby!!, seg.text, fontSize, seg.bold, seg.underline, mark, overhangStart = bare(i - 1), overhangEnd = bare(i + 1))
-            } else {
-                // One item per character so long sentences wrap anywhere, as Japanese text should.
-                for (ch in seg.text) {
-                    // A full-width item can't share a row, so it ends the line (passages and scripts have line breaks).
-                    if (ch == '\n') { Spacer(Modifier.fillMaxWidth().height(4.dp)); continue }
-                    Text(
-                        ch.toString(),
-                        modifier = mark,
-                        fontFamily = SerifJp,
-                        fontSize = fontSize,
-                        fontWeight = if (seg.bold) FontWeight.Bold else null,
-                        textDecoration = if (seg.underline) TextDecoration.Underline else null,
-                    )
-                }
-            }
+        // One item per character so long sentences wrap anywhere, except where line-breaking rules (禁則) keep pieces together.
+        units.forEach { unit ->
+            if (unit.size == 1) Piece(unit[0]) else Row(verticalAlignment = Alignment.Bottom) { unit.forEach { Piece(it) } }
         }
     }
 }
