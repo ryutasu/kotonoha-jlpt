@@ -940,3 +940,514 @@ naide	notes	〜ずに (N3) means the same but is more formal. Differs from 〜�
 naide	ex1	This morning I went to school without eating breakfast.	今天早上我沒吃早餐就去學校了。
 naide	ex2	I went out without an umbrella and got soaked.	我沒帶傘就出門，結果淋濕了。
 naide	ex3	Let's take the stairs instead of the elevator.	我們不搭電梯，走樓梯上去吧。
+wake-da	meaning	no wonder; that's why; it follows that	難怪…、所以才…、也就是說…
+wake-da	notes	States a conclusion that follows naturally from known facts, often with a feeling of 'now I understand'. Often preceded by だから, それで or どうりで.	陳述從已知事實自然推出的結論，常帶有「原來如此」的感覺。前面常接 だから、それで 或 どうりで。
+wake-da	ex1	You lived in China for three years? That's why your Chinese is so good.	你在中國住了三年啊？難怪中文這麼好。
+wake-da	ex2	All the windows are open. No wonder it's cold.	窗戶全都開著，難怪這麼冷。
+wake-da	ex3	This book has 300 pages, so if I read twenty pages a day, that means I'll finish it in fifteen days.	這本書有三百頁，一天讀二十頁的話，也就是十五天可以讀完。
+wake-de-wa-nai	meaning	it doesn't mean that; it's not that; not necessarily	並不是…、也不是說…、不一定…
+wake-de-wa-nai	notes	A partial or soft denial of what the listener might assume. Often with いつも, 全部 or 必ずしも. Not the same as 〜わけがない, which flatly rules something out.	部分或委婉地否定對方可能的推測。常和 いつも、全部、必ずしも 連用。和 〜わけがない 不同，後者是完全否定。
+wake-de-wa-nai	ex1	It's not that I dislike cooking, but I don't have time to cook every day.	並不是討厭做菜，只是沒時間每天做。
+wake-de-wa-nai	ex2	Just because something is expensive doesn't mean it tastes good.	並不是價格貴就一定好吃。
+wake-de-wa-nai	ex3	It's not that I don't understand at all, but could you speak a little more slowly?	也不是完全聽不懂，不過可以請您說慢一點嗎？
+wake-ga-nai	meaning	there's no way that; cannot possibly	不可能…、絕不會…
+wake-ga-nai	notes	The speaker's strong conviction that something is impossible. Casual: 〜わけない. Close to 〜はずがない, but sounds more emotional and less based on reasoning.	說話者強烈認定某事不可能。口語：〜わけない。接近 〜はずがない，但更帶情緒、較少根據推論。
+wake-ga-nai	ex1	We've practiced this hard, so there's no way we'll lose.	我們練習得這麼努力，不可能會輸。
+wake-ga-nai	ex2	There's no way someone that conscientious would forget a promise.	那麼認真的人，不可能忘記約定。
+wake-ga-nai	ex3	Learn a hundred kanji in one day? There's no way you can do that.	一天記一百個漢字？不可能做得到啦。
+wake-ni-wa-ikanai	meaning	can't afford to; can't very well; must not (for social or moral reasons)	不能…、總不能…（基於社會或道德的理由）
+wake-ni-wa-ikanai	notes	The action is physically possible but ruled out by duty, circumstances or common sense. 〜ないわけにはいかない means 'have to; can't avoid doing'.	動作本身做得到，但因為責任、情況或常理而不能做。〜ないわけにはいかない 是「不得不…」。
+wake-ni-wa-ikanai	ex1	There's an important meeting tomorrow, so I can't afford to take the day off.	明天有重要的會議，我不能請假。
+wake-ni-wa-ikanai	ex2	It was a favor my friend had asked, so I couldn't very well say no.	那是朋友拜託的事，我總不能拒絕。
+wake-ni-wa-ikanai	ex3	I was invited, so I can't not go to the party.	既然被邀請了，就不能不去派對。
+mono-da	meaning	it's natural that; one should; used to (nostalgia); how ...! (deep feeling)	本來就…；應該…；以前常…（懷念）；真是…啊（感慨）
+mono-da	notes	Main uses: general truth or natural tendency, a social norm (should), a nostalgic past habit with 〜たものだ, and deep feeling (時間がたつのは早いものだ). Casual: 〜もんだ.	主要用法：一般的道理或自然的傾向、社會規範（應該）、以 〜たものだ 懷念過去的習慣，以及深刻的感慨（時間がたつのは早いものだ）。口語：〜もんだ。
+mono-da	ex1	When I was a child, I used to swim in this river a lot.	小時候我常在這條河游泳。
+mono-da	ex2	It naturally takes time to get used to a new environment.	要習慣新環境，本來就需要時間。
+mono-da	ex3	You're supposed to use honorific language with your superiors.	對長輩、上司應該要用敬語。
+mono-de-wa-nai	meaning	one shouldn't; it's not right to	不應該…
+mono-de-wa-nai	notes	Advice based on common sense or social norms, often from an older person. Casual: 〜もんじゃない. Sounds more like general wisdom than 〜べきではない.	根據常識或社會規範的勸告，常出自年長者。口語：〜もんじゃない。比 〜べきではない 更像一般的道理。
+mono-de-wa-nai	ex1	You shouldn't laugh at other people's mistakes.	不應該嘲笑別人的失敗。
+mono-de-wa-nai	ex2	You shouldn't leave food that's been served to you.	別人端出來的食物不應該剩下喔。
+mono-de-wa-nai	ex3	One shouldn't phone someone's home late at night.	不應該在深夜打電話到別人家。
+mono-mon	meaning	because (casual excuse or self-justification)	因為…嘛（口語的藉口或辯解）
+mono-mon	notes	Sounds pouty or self-justifying; often begins with だって. もん is more colloquial. Used by children and among close friends; avoid at work.	聽起來像在撒嬌或辯解，常以 だって 開頭。もん 更口語。用於小孩和親近的朋友之間，工作場合不要用。
+mono-mon	ex1	'Why aren't you eating?' 'Because I hate green peppers!'	「為什麼不吃？」「因為人家討厭青椒嘛！」
+mono-mon	ex2	I can go by myself. I'm not a kid anymore!	我可以自己去啦，我又不是小孩子了。
+mono-mon	ex3	I ate the whole cake. Well, it was just so good!	我把蛋糕全吃光了。因為真的太好吃了嘛！
+mono-dakara-mono-de	meaning	because; since (explaining or excusing a situation)	因為…（說明或辯解情況）
+mono-dakara-mono-de	notes	Explains or excuses something that wasn't fully under the speaker's control. The main clause can't be a command or request. もので is common in polite apologies.	說明或辯解不完全在說話者控制之內的事。後句不能是命令或請求。もので 常用於禮貌的道歉。
+mono-dakara-mono-de	ex1	The roads were really crowded, so I couldn't make it on time.	因為路上非常塞，所以沒趕上約定的時間。
+mono-dakara-mono-de	ex2	I'm sorry, I was in such a hurry that I forgot to bring the documents.	對不起，因為太匆忙，我忘了帶文件來。
+mono-dakara-mono-de	ex3	It was my first trip abroad, so everything I saw seemed new.	因為是第一次出國旅行，看到的一切都很新奇。
+koto-da	meaning	should; the best thing is to (advice)	應該…、最好…（建議）
+koto-da	notes	Personal advice from someone in a position to give it (teacher, parent, senior). Not used toward superiors. Compare 〜ものだ, which appeals to general norms.	由有立場給建議的人（老師、父母、前輩）提出的個人建議，不對長輩、上司使用。比較 〜ものだ，後者訴諸一般規範。
+koto-da	ex1	If you want to get good at Japanese, you should speak it every day, even just a little.	想把日文學好的話，就應該每天說，即使一點點也好。
+koto-da	ex2	If you want to get over your cold quickly, the best thing is not to push yourself and to rest well.	想快點治好感冒的話，最好不要勉強，好好休息。
+koto-da	ex3	You should always listen carefully to what people say, right to the end.	別人說話應該好好聽到最後。
+koto-wa-nai	meaning	there's no need to; don't have to	不需要…、不必…
+koto-wa-nai	notes	Reassures or advises that something is unnecessary. Don't confuse with 〜たことはない ('have never done').	安慰或建議某事沒有必要。不要和 〜たことはない（從來沒…過）搞混。
+koto-wa-nai	ex1	It's a simple operation, so there's no need to worry so much.	只是個簡單的手術，不需要那麼擔心喔。
+koto-wa-nai	ex2	The station is a five-minute walk, so there's no need to take a taxi.	走到車站只要五分鐘，不必搭計程車。
+koto-wa-nai	ex3	There's no need to give up just because you failed once.	只是失敗一次，不需要放棄啦。
+koto-ni-shite-iru	meaning	make it a rule to; make a point of	習慣…、堅持…（自己定的規矩）
+koto-ni-shite-iru	notes	A personal rule the speaker (or subject) decided on and keeps. Compare 〜ことになっている, a rule or plan set by others.	說話者（或主語）自己決定並持續遵守的規矩。比較 〜ことになっている，指由別人定的規定或安排。
+koto-ni-shite-iru	ex1	For my health, I make it a rule to go to the gym at least three times a week.	為了健康，我固定每週至少上三次健身房。
+koto-ni-shite-iru	ex2	I make a point of not looking at my phone after 10 p.m.	晚上十點以後，我堅持不看手機。
+koto-ni-shite-iru	ex3	My dad makes a point of taking the family out to eat on payday.	爸爸習慣在發薪日帶全家出去吃飯。
+koto-ni-natte-iru	meaning	it has been arranged that; it's the rule that; be supposed to	規定…、按規定應該…、已經安排好…
+koto-ni-natte-iru	notes	Rules, customs or plans decided by others (a company, school, society), not a personal choice. Compare 〜ことにしている.	由別人（公司、學校、社會）決定的規定、習俗或計畫，不是個人的選擇。比較 〜ことにしている。
+koto-ni-natte-iru	ex1	In this dorm, you're supposed to be back by 11 p.m.	這間宿舍規定晚上十一點前要回來。
+koto-ni-natte-iru	ex2	It's been arranged that I'll work at the Osaka branch from next month.	已經安排好我下個月起到大阪分公司工作。
+koto-ni-natte-iru	ex3	The rules say you can't have drinks inside the library.	規定圖書館內不可以喝飲料。
+koto-instruction	pattern	〜こと（instruction）	〜こと（指示）
+koto-instruction	meaning	must; do (written rule or instruction)	必須…、要…（書面的規定或指示）
+koto-instruction	notes	Ends a sentence with こと to state a rule. Found in notices, regulations and teacher-to-student instructions. Impersonal; not used toward superiors.	以 こと 結尾表示規定。見於公告、規章和老師對學生的指示。語氣不帶個人色彩，不對長輩、上司使用。
+koto-instruction	ex1	Reports must be submitted by next Friday.	報告須於下週五前繳交。
+koto-instruction	ex2	Do not draw lines in library books.	不可在圖書館的書上畫線。
+koto-instruction	ex3	Keep your phone switched off during the exam.	考試中手機須關機。
+you-ni-iu-you-ni-tanomu	meaning	tell someone to do; ask someone to do (reported command or request)	叫（某人）做…；請（某人）做…（間接轉述的命令或請求）
+you-ni-iu-you-ni-tanomu	notes	Reports an instruction or request indirectly. Works with other verbs too: 伝える, 注意する, お願いする. Direct-quote version: 「〜てください」と言う.	間接轉述指示或請求。其他動詞也可以用：伝える、注意する、お願いする。直接引用的說法是「〜てください」と言う。
+you-ni-iu-you-ni-tanomu	ex1	My doctor told me not to drink too much.	醫生叫我不要喝太多酒。
+you-ni-iu-you-ni-tanomu	ex2	I asked the person next door to turn their music down at night.	我請隔壁房間的人晚上把音樂調小聲一點。
+you-ni-iu-you-ni-tanomu	ex3	Please tell Ms. Yamashita not to be late for tomorrow's meeting.	請轉告山下小姐明天的會議不要遲到。
+you-to-suru	meaning	try to; attempt to; be about to	想要…、試圖…、正要…
+you-to-suru	notes	Often an attempt that fails or is interrupted. 〜ようとしない = 'won't even try' (unwillingness). Compare 〜てみる, which means actually doing something to see how it goes.	常是失敗或被打斷的嘗試。〜ようとしない＝「連試都不試」（不願意）。比較 〜てみる，後者是實際做做看。
+you-to-suru	ex1	I tried to open the door, but it was locked and wouldn't open.	我想開門，但是鎖住了打不開。
+you-to-suru	ex2	Just as I was about to leave the house, it suddenly started to rain.	正要出門的時候，突然下起雨來。
+you-to-suru	ex3	No matter how many times I tell him, my younger brother won't even try to tidy his room.	不管說了幾次，弟弟就是不肯整理房間。
+sou-ni-nai-sou-mo-nai	meaning	unlikely to; doesn't look like it will	看樣子不會…、不太可能…
+sou-ni-nai-sou-mo-nai	notes	Negative of the appearance 〜そうだ with verbs, based on what the speaker observes. More emphatic: 〜そうにもない. With adjectives use 〜なさそうだ instead.	動詞接樣態 〜そうだ 的否定，根據說話者的觀察。更強調的說法：〜そうにもない。形容詞要用 〜なさそうだ。
+sou-ni-nai-sou-mo-nai	ex1	This rain doesn't look like it will stop before evening.	這場雨看樣子到傍晚都不會停。
+sou-ni-nai-sou-mo-nai	ex2	I have way too much work; it doesn't look like I'll finish today.	工作太多了，今天之內看樣子做不完。
+sou-ni-nai-sou-mo-nai	ex3	It doesn't look like the two of us will be able to finish all this food.	這麼多菜，我們兩個人看樣子吃不完吧。
+ippou-da	meaning	keep on -ing; more and more (change in one direction)	一直…下去、越來越…（朝同一方向變化）
+ippou-da	notes	Steady change in one direction, usually (not always) for the worse. Used with verbs of change such as 増える, 減る, 上がる, 悪くなる.	朝同一方向持續變化，通常（但不一定）是變壞。和 増える、減る、上がる、悪くなる 等表示變化的動詞連用。
+ippou-da	ex1	This town's population just keeps on shrinking.	這個城鎮的人口一直在減少。
+ippou-da	ex2	Prices keep going up and up, yet my salary doesn't rise at all.	物價一直上漲，薪水卻完全沒漲。
+ippou-da	ex3	Since I kept skipping my studies, my grades just kept dropping.	一直偷懶不讀書，成績就一路往下掉。
+ippou-de	meaning	while; on the other hand; at the same time	一方面…另一方面…、同時…
+ippou-de	notes	Presents two sides of one thing, or two parallel activities. Compare 〜に対して, which contrasts two different subjects.	呈現同一件事的兩面，或兩件並行的活動。比較 〜に対して，後者對比兩個不同的主體。
+ippou-de	ex1	The internet is convenient, but on the other hand it has its dangers.	網路很方便，但另一方面也有危險的地方。
+ippou-de	ex2	This company pays well, but on the other hand there are very few days off.	這家公司薪水高，但另一方面假非常少。
+ippou-de	ex3	While working at a company, she also attends graduate school in the evenings.	她一方面在公司上班，一方面晚上去讀研究所。
+ni-taishite	meaning	toward; against; in contrast to	對於…、針對…、與…相對
+ni-taishite	notes	Marks the target of an action, attitude or feeling, or contrasts two things. Compare 〜について, which marks the topic being discussed rather than a target.	標示行為、態度或感受的對象，或對比兩件事。比較 〜について，後者標示談論的主題，不是對象。
+ni-taishite	ex1	You mustn't speak like that to a customer.	對客人不可以用那種說法。
+ni-taishite	ex2	Opposition to the new tax is growing.	反對新稅的聲浪越來越高。
+ni-taishite	ex3	Whereas it's sunny in Tokyo, it's been pouring in Osaka since morning.	東京是晴天，相對地大阪從早上就下大雨。
+ni-tsuite	meaning	about; concerning; regarding	關於…
+ni-tsuite	notes	Marks the topic of speaking, thinking or research. More formal: 〜に関して. Compare 〜に対して (the target of an attitude or action).	標示說話、思考或研究的主題。較正式的說法：〜に関して。比較 〜に対して（態度或行為的對象）。
+ni-tsuite	ex1	In today's class, we discussed Japanese food culture.	今天的課我們討論了日本的飲食文化。
+ni-tsuite	ex2	Please send any questions about the new product to this email address.	關於新商品的問題，請寄到這個電子郵件地址。
+ni-tsuite	ex3	The police haven't announced anything about the incident yet.	關於那起事件，警方還沒有發表任何消息。
+ni-yotte-ni-yoru	meaning	by (agent); by means of; due to; depending on	由…（被動的動作者）；藉由…；因為…；依…而不同
+ni-yotte-ni-yoru	notes	Uses: agent of a passive (formal, for creating or discovering), cause, means, and 'varies by'. 〜によっては = 'in some cases, depending on'.	用法：被動句的動作者（正式，用於創作或發現）、原因、手段，以及「依…而不同」。〜によっては＝「依情況，有時…」。
+ni-yotte-ni-yoru	ex1	This bridge was designed by a famous architect.	這座橋是由一位知名建築師設計的。
+ni-yotte-ni-yoru	ex2	The full extent of the damage caused by the typhoon is still unknown.	颱風造成的災情目前還無法確切掌握。
+ni-yotte-ni-yoru	ex3	Table manners differ quite a lot from country to country.	用餐禮儀依國家不同而有很大差異。
+ni-yoru-to-ni-yoreba	meaning	according to	根據…
+ni-yoru-to-ni-yoreba	notes	Names the source of information. The sentence usually ends in a hearsay expression such as 〜そうだ, 〜らしい or 〜ということだ.	說出消息來源。句尾通常接傳聞的說法，如 〜そうだ、〜らしい 或 〜ということだ。
+ni-yoru-to-ni-yoreba	ex1	According to the weather forecast, there's going to be heavy snow this weekend.	根據氣象預報，週末會下大雪。
+ni-yoru-to-ni-yoreba	ex2	According to the news, the cause of the accident still isn't known.	根據新聞報導，事故原因好像還不清楚。
+ni-yoru-to-ni-yoreba	ex3	According to my sister, you can't get into that restaurant without a reservation.	根據我姊姊的說法，那家餐廳沒預約就進不去。
+bakari-de-naku	meaning	not only ... but also	不只…還…
+bakari-de-naku	notes	Same meaning as 〜だけでなく but a little more formal. The second part usually contains も or まで.	意思和 〜だけでなく 相同，但稍微正式。後半通常含有 も 或 まで。
+bakari-de-naku	ex1	Not only children but adults too can enjoy this film.	這部電影不只小孩，大人也能樂在其中。
+bakari-de-naku	ex2	The new smartphone not only has a big screen, its battery lasts a long time too.	新手機不只螢幕大，電池也很耐用。
+bakari-de-naku	ex3	Exercise is not only good for your body, it also helps reduce stress.	運動不只對身體好，也有減輕壓力的效果。
+dake-de-naku	meaning	not only ... but also	不只…還…
+dake-de-naku	notes	Common in both speech and writing. Casual: 〜だけじゃなくて. Slightly less formal than 〜ばかりでなく.	口語和書面都常用。口語：〜だけじゃなくて。比 〜ばかりでなく 稍微不正式。
+dake-de-naku	ex1	This restaurant not only has delicious food, it's cheap too.	這家店不只菜好吃，價格也便宜。
+dake-de-naku	ex2	After the earthquake, not only the water but also the electricity was cut off.	地震之後，不只停水，連電也停了。
+dake-de-naku	ex3	She not only sings well but also writes her own songs.	她不只歌唱得好，還自己作曲。
+mo-ba-mo	meaning	both ... and ...; not only ... but also	既…又…、也…也…
+mo-ba-mo	notes	Lists two facts of the same kind for emphasis; contrasting pairs (いいときも悪いときも) are very common. Compare 〜し, which lists reasons.	為了強調而列舉兩件同類的事；相對的組合（いいときも悪いときも）非常常見。比較 〜し，後者列舉理由。
+mo-ba-mo	ex1	She both sings and plays the piano.	她既會唱歌，也會彈鋼琴。
+mo-ba-mo	ex2	This town has both the sea and the mountains.	這個城鎮有海也有山。
+mo-ba-mo	ex3	In life there are good times and there are bad times.	人生有順遂的時候，也有不順的時候。
+rashii-typical-of	pattern	〜らしい（typical of）	〜らしい（典型）
+rashii-typical-of	meaning	typical of; befitting; truly like	有…的樣子、像…的、典型的…
+rashii-typical-of	notes	Having the qualities you expect of the noun. Negative: 〜らしくない ('not like'). Differs from the hearsay 〜らしい (N4) and from 〜っぽい (looks like X but isn't).	具有該名詞應有的特質。否定：〜らしくない（不像…）。和傳聞的 〜らしい（N4）以及 〜っぽい（像 X 但不是 X）不同。
+rashii-typical-of	ex1	Today was a warm, truly spring-like day.	今天是很有春天氣息的溫暖日子。
+rashii-typical-of	ex2	Complaining all the time isn't like you.	一直抱怨，真不像你。
+rashii-typical-of	ex3	Please come dressed in a way more appropriate for a student.	請穿得更像個學生一點來。
+ppoi	meaning	-ish; -like; tends to (casual)	有點…、像…似的、容易…（口語）
+ppoi	notes	Noun + っぽい: seems like X though it isn't (大人っぽい). Verb-stem + っぽい: tends to (怒りっぽい). Compare 〜らしい, which means truly typical of X.	名詞＋っぽい：看起來像 X 但不是（大人っぽい）。動詞ます形（去ます）＋っぽい：容易…（怒りっぽい）。比較 〜らしい，後者是真正具有 X 的典型特質。
+ppoi	ex1	This outfit is a bit childish, so let's go with a different one.	這件衣服有點孩子氣，換另一件吧。
+ppoi	ex2	I've become forgetful lately, and it's a problem.	最近變得很健忘，真傷腦筋。
+ppoi	ex3	That whitish building is the new city hall.	那棟偏白色的大樓是新的市公所。
+teki	meaning	-ic; -al; in terms of	…的、…性的、在…方面
+teki	notes	Turns a (usually kanji) noun into a na-adjective: 的な before nouns, 的に before verbs and adjectives. Many are best learned as words: 具体的, 基本的, 積極的.	把（通常是漢字的）名詞變成な形容詞：接名詞用 的な，接動詞和形容詞用 的に。很多最好直接當單字記：具体的、基本的、積極的。
+teki	ex1	I'd like to try traditional Japanese food.	我想吃吃看日本的傳統料理。
+teki	ex2	This problem is hard to solve for economic reasons.	這個問題因為經濟上的原因很難解決。
+teki	ex3	Personally, I'm in favor of this plan.	就我個人而言，我贊成這個方案。
+you-na-you-ni-like	pattern	〜ような / 〜ように（like）	〜ような / 〜ように（比喻・例示）
+you-na-you-ni-like	meaning	like; as; such as	像…一樣、如同…、像…這樣的
+you-na-you-ni-like	notes	ような comes before nouns, ように before verbs and adjectives. AのようなB can also mean 'B such as A'. Casual: 〜みたいな / 〜みたいに.	ような 接名詞，ように 接動詞和形容詞。AのようなB 也可以表示「像 A 這樣的 B」。口語：〜みたいな／〜みたいに。
+you-na-you-ni-like	ex1	I want to become a kind nurse like you, too.	我也想成為像你這樣溫柔的護理師。
+you-na-you-ni-like	ex2	As the teacher said, this grammar point often comes up on tests.	就像老師說的，這個文法常出現在考試裡。
+you-na-you-ni-like	ex3	In big cities such as Tokyo, rent is very high.	在像東京這樣的大城市，房租非常貴。
+marude-you-da	meaning	just like; as if	簡直就像…、彷彿…
+marude-you-da	notes	まるで signals a figurative comparison: it only seems so. Casual: まるで〜みたいだ. Compare N2 〜かのようだ.	まるで 表示比喻性的比較：只是看起來像。口語：まるで〜みたいだ。比較 N2 的 〜かのようだ。
+marude-you-da	ex1	This room is so big and bright, it's just like a hotel.	這個房間又大又明亮，簡直就像飯店一樣。
+marude-you-da	ex2	My friend, whom I hadn't seen in ages, had changed so much she seemed like a different person.	好久不見的朋友變得簡直像換了個人。
+marude-you-da	ex3	It's only March, but today it's as hot as midsummer.	明明才三月，今天卻熱得像盛夏一樣。
+ni-chigai-nai	meaning	must be; surely; no doubt	一定是…、肯定…
+ni-chigai-nai	notes	Strong conviction based on evidence or intuition; a slightly written tone. Compare 〜に決まっている, which is more subjective and conversational.	根據證據或直覺的強烈確信，帶點書面語氣。比較 〜に決まっている，後者較主觀、口語。
+ni-chigai-nai	ex1	The lights next door have been off for days. The family must have gone on a trip.	隔壁家好幾天都沒開燈了，一定是全家出去旅行了。
+ni-chigai-nai	ex2	With this many people in line, the ramen here must be good.	排了這麼多人，這家店的拉麵一定很好吃。
+ni-chigai-nai	ex3	The handwriting on this letter is surely my father's.	這封信的字跡一定是我爸爸的。
+ni-kimatte-iru	meaning	certainly; is bound to; of course	一定…、肯定會…、當然…
+ni-kimatte-iru	notes	A very confident, subjective judgment, common in conversation (〜に決まってる). More assertive than 〜に違いない and not suited to formal writing.	非常有把握的主觀判斷，口語很常用（〜に決まってる）。比 〜に違いない 更武斷，不適合正式書面。
+ni-kimatte-iru	ex1	If you play the match without practicing, you're bound to lose.	不練習就上場比賽，肯定會輸。
+ni-kimatte-iru	ex2	Climbing Mt. Fuji alone? Of course your mother's going to worry.	一個人去爬富士山？你媽媽當然會擔心啊。
+ni-kimatte-iru	ex3	A deal that good? It's got to be a lie.	那麼好康的事，一定是騙人的啦。
+ki-ga-suru	meaning	have a feeling that; feel like	覺得好像…、感覺…
+ki-ga-suru	notes	A vague, intuitive impression rather than a firm judgment; ような気がする is even softer. Different from N4 〜がする (a smell, sound or taste).	模糊、直覺的印象，不是確定的判斷；ような気がする 更委婉。和 N4 的 〜がする（氣味、聲音、味道）不同。
+ki-ga-suru	ex1	I feel like I've met this person somewhere before.	我覺得好像在哪裡見過這個人。
+ki-ga-suru	ex2	I have a feeling something good is going to happen today.	我有預感今天好像會有好事發生。
+ki-ga-suru	ex3	I had a feeling I'd forgotten to lock the door, so I went back home.	我覺得好像忘了鎖門，就回家了一趟。
+zu-ni	meaning	without doing	沒有…（就…）、不…而…
+zu-ni	notes	More formal, written-style equivalent of 〜ないで. Irregular: する → せずに (not しずに), 来る → 来ずに (こずに).	〜ないで 較正式、書面的說法。不規則：する→せずに（不是 しずに），来る→来ずに（こずに）。
+zu-ni	ex1	This morning I left home without eating breakfast.	今天早上我沒吃早餐就出門了。
+zu-ni	ex2	Can you read this newspaper article without using a dictionary?	你能不用字典讀懂這篇報紙報導嗎？
+zu-ni	ex3	He quit the company without consulting anyone.	他沒跟任何人商量就辭職了。
+mama	meaning	as it is; unchanged; while still (in a state)	保持原樣、照舊；就那樣…著
+mama	notes	An expected change hasn't happened and the state continues. Often suggests something unusual or undesirable (leaving the lights on, shoes on indoors).	預期的變化沒有發生，狀態持續下去。常暗示不尋常或不理想的情況（燈開著沒關、穿鞋進屋）。
+mama	ex1	I fell asleep with the air conditioner on and caught a cold.	我開著冷氣睡著了，結果感冒了。
+mama	ex2	This town is just as it was when I was a child.	這個城鎮還是我小時候的樣子。
+mama	ex3	Please don't come into the room with your shoes on.	請不要穿著鞋子進房間。
+uchi-ni	meaning	while (before it changes); before it's too late; in the course of	趁…的時候、在…之前；在…的過程中（不知不覺）
+uchi-ni	notes	Do something while a condition lasts, before it changes; or a change that happens unnoticed during an activity. Compare 〜間に, which marks a fixed period without that urgency.	在某狀態持續的期間、改變之前做某事；或在某個活動中不知不覺發生變化。比較 〜間に，後者只表示固定的期間，沒有那種急迫感。
+uchi-ni	ex1	You should travel to lots of countries while you're young.	最好趁年輕去很多國家旅行。
+uchi-ni	ex2	Please have your soup before it gets cold.	請趁湯還沒涼的時候享用。
+uchi-ni	ex3	While I was listening to music, I fell asleep before I knew it.	聽著音樂，不知不覺就睡著了。
+tokoro-ni-tokoro-e-tokoro-o	meaning	just when; at the moment (someone arrives or something interrupts)	正當…的時候（有人來或發生了打斷的事）
+tokoro-ni-tokoro-e-tokoro-o	notes	ところに/へ: something happens or someone arrives at that moment, often interrupting. ところを: the scene is the object of a verb like 見る, 見つかる, 助ける. Set phrase: お忙しいところを.	ところに／へ：在那個時候發生了某事或有人來了，常是打斷。ところを：那個場面是 見る、見つかる、助ける 等動詞的受詞。固定說法：お忙しいところを。
+tokoro-ni-tokoro-e-tokoro-o	ex1	Just as I was about to go out, a friend called.	正要出門的時候，朋友打電話來了。
+tokoro-ni-tokoro-e-tokoro-o	ex2	Just as we were all talking about you, you showed up.	大家正在聊你的時候，你剛好就來了。
+tokoro-ni-tokoro-e-tokoro-o	ex3	The teacher caught me looking at my phone during class.	上課時看手機被老師看到了。
+ba-hodo	meaning	the more ... the more	越…越…
+ba-hodo	notes	The same word is repeated, first in the ば/なら form, then in plain form. The first part can be dropped: 考えるほど分からなくなる.	重複同一個詞，先用 ば／なら 形，再用普通形。前半可以省略：考えるほど分からなくなる。
+ba-hodo	ex1	The more you study Japanese, the more interesting it gets.	日文越學越有趣。
+ba-hodo	ex2	The bigger a phone screen, the easier it is to see, but it's a pain to carry around.	手機螢幕越大越好看，但帶著走很麻煩。
+ba-hodo	ex3	The quieter the room, the better I sleep.	房間越安靜，我睡得越好。
+hodo	meaning	to the extent that; so ... that	到…的程度、…得…
+hodo	notes	Shows degree with an example or comparison. Often interchangeable with 〜くらい, but ほど sounds more formal and suits high degrees; it can't mark something as minimal.	用例子或比較表示程度。常可和 〜くらい 互換，但 ほど 較正式、適合程度高的情況；不能表示「最起碼」。
+hodo	ex1	Yesterday I was so tired I could hardly stand.	昨天我累到幾乎站不住。
+hodo	ex2	When I heard I'd passed the exam, I was so happy I cried.	聽到考試及格，我高興得都哭了。
+hodo	ex3	At night this area gets so quiet it's scary.	這一帶一到晚上就安靜得可怕。
+kurai-gurai-extent	pattern	〜くらい / 〜ぐらい（extent）	〜くらい / 〜ぐらい（程度）
+kurai-gurai-extent	meaning	to the extent that; so ... that; at least (something minimal)	到…的程度、…得…；至少（最低限度的事）
+kurai-gurai-extent	notes	Like 〜ほど, shows degree. くらい can also mark something as small or easy ('at least; such a simple thing as'), a use ほど doesn't have.	和 〜ほど 一樣表示程度。くらい 也可以表示事情很小或很簡單（「至少、這點小事」），這是 ほど 沒有的用法。
+kurai-gurai-extent	ex1	My stomach hurt so much I could barely walk.	肚子痛到幾乎走不動。
+kurai-gurai-extent	ex2	The music next door is so loud I can't even hear my own voice.	隔壁的音樂吵到連自己的聲音都聽不見。
+kurai-gurai-extent	ex3	At least clean your own room yourself.	至少自己的房間要自己打掃。
+sae	meaning	even	連…都…、甚至…
+sae	notes	Gives an extreme example, implying 'so naturally the others too'. More formal than 〜も or 〜でも in this sense. As a subject: 〜でさえ. Compare N1 〜すら.	舉出極端的例子，暗示「其他的就更不用說了」。比同義的 〜も、〜でも 正式。當主語時用 〜でさえ。比較 N1 的 〜すら。
+sae	ex1	I was so busy I didn't even have time to eat lunch.	忙到連吃午餐的時間都沒有。
+sae	ex2	Even an elementary school student could solve such an easy problem.	這麼簡單的問題，連小學生都會解。
+sae	ex3	She didn't tell the truth even to her best friend.	她連對最好的朋友都沒說實話。
+sae-ba	meaning	if only; as long as; provided that	只要…就…
+sae-ba	notes	Stresses that this one condition is enough by itself, or is the only thing missing.	強調只要這一個條件就夠了，或只缺這一個條件。
+sae-ba	ex1	As long as you have this app, you can study Japanese anywhere.	只要有這個 App，在哪裡都能學日文。
+sae-ba	ex2	If only I had the time, I'd love to travel more.	只要有時間，我真想多去旅行。
+sae-ba	ex3	As long as you take your medicine and stay in bed, you'll be better in no time.	只要吃藥好好躺著休息，很快就會好喔。
+koso	meaning	precisely; it is ... that; (strong emphasis)	正是…、才是…（強烈強調）
+koso	notes	Singles out one thing as the very one that matters. こちらこそ is a set reply: 'the thanks/pleasure is mine'. Related N2 forms: 〜からこそ, 〜てこそ.	特別挑出某一項，表示正是它最重要。こちらこそ 是固定回應：「我才要謝謝你」。相關的 N2 句型：〜からこそ、〜てこそ。
+koso	ex1	'Thanks for everything.' 'No, thank you!'	「一直以來謝謝你。」「不，我才要謝謝你。」
+koso	ex2	This year, for sure, I'm going to quit smoking.	今年一定要戒菸。
+koso	ex3	It's precisely small daily efforts that lead to great success.	正是每天小小的努力，才能帶來大大的成功。
+to-shite	meaning	as; in the role or capacity of	作為…、以…的身分
+to-shite	notes	States a role, status or category. Compare 〜にとって, which states from whose point of view a judgment is made.	說明角色、身分或類別。比較 〜にとって，後者說明是從誰的觀點做判斷。
+to-shite	ex1	My older brother works as an engineer at an American company.	哥哥以工程師的身分在美國公司工作。
+to-shite	ex2	This town is famous as a hot-spring resort.	這個城鎮以溫泉勝地聞名。
+to-shite	ex3	Please act with the responsibility expected of a working adult.	請以社會人士應有的責任感行事。
+ni-totte	meaning	for; to (from the standpoint of)	對…來說
+ni-totte	notes	Followed by an evaluation (大切だ, 難しい, 便利だ). Not for actions or attitudes toward someone; use 〜に対して for those.	後面接評價（大切だ、難しい、便利だ）。不用於對某人的行為或態度；那種情況用 〜に対して。
+ni-totte	ex1	To me, family is more important than anything.	對我來說，家人比什麼都重要。
+ni-totte	ex2	The slopes around here are quite tough for elderly people.	這一帶的坡道對老人家來說相當吃力。
+ni-totte	ex3	Studying abroad seems to have been a good experience for him.	留學對他來說好像是個很好的經驗。
+ni-shite-wa	meaning	for (considering it's); unexpectedly for	以…來說、就…而言（出乎意料）
+ni-shite-wa	notes	The result is different from what you'd expect of X. Doesn't follow adjectives; compare 〜わりに, which can and focuses on degree (price, age, effort).	結果和對 X 的預期不同。不接在形容詞後面；比較 〜わりに，後者可以接形容詞，著重在程度（價格、年齡、努力）。
+ni-shite-wa	ex1	For a first attempt, this cake turned out really well.	以第一次做來說，這個蛋糕做得很好。
+ni-shite-wa	ex2	For an elementary school kid, he knows some pretty difficult words.	以小學生來說，他懂的詞彙相當難。
+ni-shite-wa	ex3	It's pretty hot today for October.	以十月來說，今天還真熱啊。
+ni-shite-mo	meaning	even if; even considering; granted that	即使…也…、就算是…
+ni-shite-mo	notes	Accepts a point, then says it doesn't change the speaker's view. Often accepts a fact; compare 〜としても, which is more purely hypothetical.	先接受一個論點，再表示它不會改變說話者的看法。常接受的是事實；比較 〜としても，後者更純粹是假設。
+ni-shite-mo	ex1	Even if you were busy, you could at least have made one phone call.	就算很忙，至少也能打一通電話吧。
+ni-shite-mo	ex2	Even if it was a joke, that was a terrible thing to say.	就算是開玩笑，那種說法也太過分了。
+ni-shite-mo	ex3	Even if we do move, I think it'll be after next spring.	即使要搬家，我想也是明年春天以後的事了。
+ni-kanshite-ni-kansuru	meaning	regarding; concerning; related to	關於…、有關…
+ni-kanshite-ni-kansuru	notes	More formal than 〜について; common in business, news and writing. Before a noun, use に関する (or に関しての).	比 〜について 正式，常見於商務、新聞和書面。接名詞時用 に関する（或 に関しての）。
+ni-kanshite-ni-kansuru	ex1	Anyone with questions regarding the new service, please come to the reception desk.	對新服務有疑問的人，請到櫃台詢問。
+ni-kanshite-ni-kansuru	ex2	He owns a lot of books on Japanese history.	他有很多關於日本歷史的書。
+ni-kanshite-ni-kansuru	ex3	The cause of the accident is currently under investigation.	關於事故的原因，目前正在調查中。
+ni-kurabete	meaning	compared to; in comparison with	和…相比
+ni-kurabete	notes	Also 〜と比べて, 〜に比べると and 〜に比べれば. Sets two things side by side more explicitly than 〜より.	也說 〜と比べて、〜に比べると、〜に比べれば。比 〜より 更明確地把兩樣東西並列比較。
+ni-kurabete	ex1	This summer is much cooler compared to last year.	今年夏天和去年相比涼爽多了。
+ni-kurabete	ex2	Compared to the city, rent in the countryside is cheap.	和都市相比，鄉下的房租比較便宜。
+ni-kurabete	ex3	Compared to going by train, driving takes about thirty minutes longer.	和搭電車相比，開車去要多花三十分鐘左右。
+ni-kawatte	meaning	instead of; on behalf of; replacing	代替…、代表…、取代…
+ni-kawatte	notes	Someone acts for another person, or something new replaces something old. Written form: 〜に代わり. Compare 〜代わりに (instead of doing; in exchange for).	某人代替別人做事，或新事物取代舊事物。書面：〜に代わり。比較 〜代わりに（不做…而做…；作為交換）。
+ni-kawatte	ex1	The vice president gave the speech on behalf of the president, who is in hospital.	副社長代替住院中的社長致詞。
+ni-kawatte	ex2	More and more people these days read the news on their phones instead of in paper newspapers.	最近不看紙本報紙、改用手機看新聞的人越來越多。
+ni-kawatte	ex3	I attended the neighborhood association meeting in place of my father.	我代替爸爸出席了社區自治會的會議。
+kawari-ni	meaning	instead of; in exchange for; to make up for	代替…、作為…的交換、相對地
+kawari-ni	notes	Three uses: substitution (instead of), exchange (in return for), and compensation (a downside balanced by an upside).	三種用法：代替（不…而…）、交換（作為回報）、補償（有缺點但也有優點）。
+kawari-ni	ex1	Instead of eating out today, I made curry at home.	今天不去外面吃，改在家煮咖哩。
+kawari-ni	ex2	In exchange for teaching my friend English, I'm getting guitar lessons.	我教朋友英文，作為交換，朋友教我吉他。
+kawari-ni	ex3	This apartment is far from the station, but to make up for it, the rent is cheap.	這間公寓離車站很遠，相對地房租很便宜。
+ni-shitagatte	meaning	in accordance with; following; as ... (so ...)	按照…、遵從…；隨著…
+ni-shitagatte	notes	With nouns such as rules or instructions: 'following, obeying'. With Verb-dict: proportional change like 〜につれて, in a more formal tone.	接規定、指示等名詞時是「遵從、按照」。接動詞辭書形時表示連動的變化，和 〜につれて 相同，但語氣較正式。
+ni-shitagatte	ex1	Please evacuate calmly, following the staff's instructions.	請按照工作人員的指示冷靜避難。
+ni-shitagatte	ex2	The higher we climbed, the lower the temperature dropped.	隨著越爬越高，氣溫也跟著下降。
+ni-shitagatte	ex3	As the town grew, traffic problems increased too.	隨著城鎮擴大，交通問題也增加了。
+ni-tsurete	meaning	as (one thing changes, another changes too)	隨著…（一方變化，另一方也跟著變化）
+ni-tsurete	notes	Both halves describe gradual change. The main clause can't be a request or the speaker's intention. Close to 〜に従って and 〜とともに.	前後兩半都表示逐漸的變化。後句不能是請求或說話者的意志。接近 〜に従って 和 〜とともに。
+ni-tsurete	ex1	As I've gotten older, I've started waking up early in the morning.	隨著年紀增長，我變得早上很早就醒來。
+ni-tsurete	ex2	As I got used to life in Japan, I made more and more friends.	隨著習慣在日本的生活，朋友也越來越多。
+ni-tsurete	ex3	As time passed, the accident was gradually forgotten.	隨著時間過去，那起事故漸漸被人遺忘。
+to-tomo-ni	meaning	together with; along with; as; at the same time as	和…一起；隨著…；在…的同時
+to-tomo-ni	notes	Formal version of 〜と一緒に. Also marks events happening at the same moment, or proportional change like 〜につれて.	〜と一緒に 的正式說法。也表示同時發生的事，或和 〜につれて 一樣表示連動的變化。
+to-tomo-ni	ex1	The company president celebrated the completion of the new factory together with the staff.	社長和員工一起慶祝新工廠落成。
+to-tomo-ni	ex2	Along with economic development, people's lives changed greatly too.	隨著經濟發展，人們的生活也大幅改變。
+to-tomo-ni	ex3	The moment the bell rang, the students rushed out of the classroom.	鈴聲一響，學生們就衝出了教室。
+tabi-ni	meaning	every time; whenever	每當…、每次…
+tabi-ni	notes	Each time A happens, B happens too. More emphatic than 〜と or 〜ときはいつも.	每次 A 發生，B 也會發生。比 〜と 或 〜ときはいつも 更強調。
+tabi-ni	ex1	Every time I look at this photo, I remember my university days.	每次看到這張照片，就會想起大學時代。
+tabi-ni	ex2	My older sister brings me a souvenir every time she goes on a business trip.	姊姊每次出差都會買伴手禮給我。
+tabi-ni	ex3	Every time there's heavy rain, this river overflows and the road becomes impassable.	每次下大雨，這條河就會氾濫，道路就無法通行。
+goto-ni	meaning	every; each; at intervals of	每…、每隔…
+goto-ni	notes	Regular repetition, or each unit in turn. With Verb-dict it's close to 〜たびに. Careful: 一日ごとに = every day, but 一日おきに (N4) = every other day.	規律的重複，或依序的每個單位。接動詞辭書形時接近 〜たびに。注意：一日ごとに＝每天，但 一日おきに（N4）＝每隔一天。
+goto-ni	ex1	This bus leaves every fifteen minutes.	這班公車每十五分鐘發一班。
+goto-ni	ex2	The shop's decorations change with each season.	店裡的裝飾每一季都會更換。
+goto-ni	ex3	It's a card that earns you points every time you use it.	這是一張每用一次就能累積點數的卡。
+saichuu-ni	meaning	right in the middle of; while (busy with)	正在…的時候（忙於…之中）
+saichuu-ni	notes	Stresses the height of an activity, usually when something unexpected interrupts it. Stronger than 〜中に or 〜ている間に. Also 〜最中だ.	強調活動正進行到最高潮，通常是被意外的事打斷時。比 〜中に 或 〜ている間に 語氣強。也說 〜最中だ。
+saichuu-ni	ex1	My cell phone went off right in the middle of an important meeting.	正在開重要會議的時候，手機響了。
+saichuu-ni	ex2	The power went out right in the middle of my cooking.	正在做菜的時候停電了。
+saichuu-ni	ex3	An exam is in progress right now, so please be quiet in the hallway.	現在正在考試，走廊上請保持安靜。
+tsuide-ni	meaning	while (at it); on the occasion of; since one is doing it anyway	順便…
+tsuide-ni	notes	The main action happens anyway; the second is added because it's convenient. Compare N1 〜がてら.	主要的動作本來就要做，因為方便而順便加上另一件事。比較 N1 的 〜がてら。
+tsuide-ni	ex1	Since you're going to the post office, could you mail this letter too?	你去郵局的時候，可以順便幫我寄這封信嗎？
+tsuide-ni	ex2	While I was on a business trip to Kyoto, I took the chance to see an old friend.	去京都出差時，順便去見了老朋友。
+tsuide-ni	ex3	I returned some books to the library while I was out shopping.	去買東西時，順便到圖書館還了書。
+okage-de	meaning	thanks to; because of (good result)	多虧…、託…的福（好的結果）
+okage-de	notes	Cause of a good result, with a feeling of gratitude. Sometimes used sarcastically for a bad result (君のおかげで遅刻したよ). Compare 〜せいで (blame).	帶來好結果的原因，帶有感謝的心情。有時也用來諷刺壞結果（君のおかげで遅刻したよ）。比較 〜せいで（怪罪）。
+okage-de	ex1	Thanks to my senior colleague's help, the work was finished early.	多虧前輩幫忙，工作提早完成了。
+okage-de	ex2	Thanks to the medicine, my fever went down.	多虧藥有效，燒退了。
+okage-de	ex3	Because the station is close by, commuting is easy even on rainy days.	多虧車站很近，下雨天通勤也很輕鬆。
+sei-de	meaning	because of; due to (bad result, blame)	都怪…、因為…（壞的結果、怪罪）
+sei-de	notes	Cause of a bad result, placing blame. 〜のせいにする = 'blame something on'. The opposite feeling of 〜おかげで.	帶來壞結果的原因，帶有怪罪的意思。〜のせいにする＝「把…怪到…頭上」。和 〜おかげで 的感覺相反。
+sei-de	ex1	Because the train was delayed, I was late for my interview.	都怪電車誤點，我面試遲到了。
+sei-de	ex2	Because the dog was so noisy in the middle of the night, I could barely sleep.	因為半夜狗一直叫，我幾乎沒睡。
+sei-de	ex3	Because I took a wrong turn, I kept everyone waiting.	都怪我走錯路，讓大家等了。
+ta-totan-ta-totan-ni	meaning	the moment; just as (something unexpected happens)	剛…就…、一…就…（發生意外的事）
+ta-totan-ta-totan-ni	notes	The second event is sudden and outside the speaker's control. Not used for the speaker's own planned actions, requests or intentions.	後面的事是突然發生、說話者無法控制的。不用於說話者自己計畫的行為、請求或意志。
+ta-totan-ta-totan-ni	ex1	The moment I stood up, I felt dizzy.	一站起來就頭暈。
+ta-totan-ta-totan-ni	ex2	Just as I stepped out of the house, it started to rain.	才剛走出家門，就下起雨來。
+ta-totan-ta-totan-ni	ex3	The moment the singer appeared on stage, the audience burst into applause.	那位歌手一出現在舞台上，全場就響起熱烈的掌聲。
+tara-ta	meaning	when I did A, (I found that) B; upon doing, I discovered	一做 A，（就發現）B
+tara-ta	notes	After an action, the speaker notices or discovers something. The second clause is past and outside the speaker's control. 〜と〜た is a more written equivalent.	做了某個動作之後，說話者注意到或發現某件事。後句是過去式，且不受說話者控制。〜と〜た 是較書面的說法。
+tara-ta	ex1	When I opened the window, everything outside was covered in snow.	一打開窗戶，外面是一整片雪白。
+tara-ta	ex2	When I went back to my parents' place for the first time in ages, I found a big apartment building had gone up nearby.	好久沒回老家，發現附近蓋了一棟大廈。
+tara-ta	ex3	When I searched my bag, the key I thought I'd lost turned up.	翻了翻包包，以為弄丟的鑰匙就找到了。
+tatte-datte	meaning	even if; no matter (casual)	即使…也…、不管…（口語）
+tatte-datte	notes	Colloquial form of 〜ても / 〜でも, often with いくら or question words. だって also means 'because' at the start of a sentence, and 'even' after nouns.	〜ても／〜でも 的口語形，常和 いくら 或疑問詞連用。だって 放在句首也表示「因為」，接在名詞後面表示「連…也」。
+tatte-datte	ex1	Even if you hurry now, you won't make it.	現在就算趕過去也來不及了啦。
+tatte-datte	ex2	Even if it's expensive, I want what I want.	就算很貴，想要的東西就是想要。
+tatte-datte	ex3	No matter how convenient it is, it's pointless if you don't know how to use it.	不管再怎麼方便，不會用就沒有意義。
+nai-koto-wa-nai	meaning	it's not that ... not; can if necessary; not impossible	並不是不…、也不是不能…
+nai-koto-wa-nai	notes	A double negative giving a hesitant 'yes'. Also 〜ないこともない. Don't confuse with Verb-dict + ことはない ('there's no need to').	雙重否定，表示猶豫的肯定。也說 〜ないこともない。不要和 動詞辭書形＋ことはない（不需要…）搞混。
+nai-koto-wa-nai	ex1	It's not that I can't eat spicy food, but I don't really like it.	辣的菜也不是不能吃，只是不太喜歡。
+nai-koto-wa-nai	ex2	If we hurry now, I think we can just about make it.	現在趕快的話，我想也不是來不及。
+nai-koto-wa-nai	ex3	This outfit is a bit flashy, but it's not as if it doesn't suit you.	這件衣服雖然有點花俏，但也不是不適合你喔。
+te-shou-ga-nai-te-shikata-ga-nai	meaning	extremely; can't help (feeling); unbearably	…得不得了、非常…、忍不住…
+te-shou-ga-nai-te-shikata-ga-nai	notes	For feelings and sensations the speaker can't control. しょうがない is more casual. Unlike 〜てたまらない, it also works with spontaneous verbs like 気になる or 涙が出る.	用於說話者無法控制的感受和感覺。しょうがない 較口語。和 〜てたまらない 不同，也可以接 気になる、涙が出る 等自發性的動詞。
+te-shou-ga-nai-te-shikata-ga-nai	ex1	I barely slept last night, so I'm terribly sleepy.	昨天沒怎麼睡，現在睏得不得了。
+te-shou-ga-nai-te-shikata-ga-nai	ex2	I'm so excited about next week's trip I can hardly wait.	好期待下週的旅行，等不及了。
+te-shou-ga-nai-te-shikata-ga-nai	ex3	When I'd just started living alone, I couldn't stop worrying about my family.	剛開始一個人住的時候，忍不住一直掛念家人。
+te-tamaranai	meaning	unbearably; dying to; extremely (feeling)	…得受不了、非常想…、極為…（感受）
+te-tamaranai	notes	Strong, direct feelings or bodily sensations; very common with desire (〜たくてたまらない). Not used for objective facts. Compare 〜てしかたがない.	強烈、直接的感受或身體感覺；常用於表示渴望（〜たくてたまらない）。不用於客觀事實。比較 〜てしかたがない。
+te-tamaranai	ex1	This room has no air conditioning; it's unbearably hot.	這個房間沒有冷氣，熱得受不了。
+te-tamaranai	ex2	I'm going to see my family back home for the first time in three years, and I'm overjoyed.	隔了三年終於能見到國內的家人，高興得不得了。
+te-tamaranai	ex3	I was terribly frustrated that we lost the match.	比賽輸了，懊悔得不得了。
+te-hajimete	meaning	only after; not until	…之後才…、直到…才…
+te-hajimete	notes	Something is realized or becomes possible only after an experience; often followed by 分かる, 気づく or 知る. Also written 〜て初めて.	經歷某事之後才明白或才變得可能；後面常接 分かる、気づく 或 知る。也寫成 〜て初めて。
+te-hajimete	ex1	It was only after I got sick that I appreciated how precious good health is.	生病之後才知道健康的可貴。
+te-hajimete	ex2	Only after living alone did I understand how hard my parents had worked.	一個人生活之後，才明白父母的辛苦。
+te-hajimete	ex3	It wasn't until I actually tried it that I realized how handy this machine is.	實際用過之後，才發現這台機器有多方便。
+te-bakari-iru	meaning	do nothing but; keep on doing (critical)	光是…、老是…（帶批評）
+te-bakari-iru	notes	A repeated or constant action, usually with criticism or dissatisfaction. Compare N4 Noun + ばかり (甘い物ばかり食べる).	重複或一直持續的動作，通常帶有批評或不滿。比較 N4 的 名詞＋ばかり（甘い物ばかり食べる）。
+te-bakari-iru	ex1	On his days off, my younger brother does nothing but play games.	弟弟放假的時候老是在打電動。
+te-bakari-iru	ex2	Stop crying and tell me what happened.	別光是哭，說說看發生了什麼事。
+te-bakari-iru	ex3	I did nothing but sleep during the break, and it actually made me more tired.	放假期間一直在睡，反而更累了。
+ba-ii	meaning	should; all you need to do is; I hope (with のに/けど: I wish)	…就好、只要…就行；（接 のに／けど）要是…就好了
+ba-ii	notes	Asks for or gives advice (〜ばいいですか = 'what should I do?'). 〜ばいいのに = 'I wish'. 〜たらいい is a near-synonym; 〜ほうがいい sounds more insistent.	詢問或給建議（〜ばいいですか＝「該怎麼做？」）。〜ばいいのに＝「要是…就好了」。〜たらいい 意思相近；〜ほうがいい 語氣較強烈。
+ba-ii	ex1	'Where should I hand in this form?' 'Please take it to the reception desk on the second floor.'	「這份文件要交到哪裡？」「請交到二樓的櫃台。」
+ba-ii	ex2	If there's anything you don't understand, just ask me. Don't be shy.	有不懂的地方，不用客氣，問我就好。
+ba-ii	ex3	I hope it doesn't rain tomorrow.	希望明天不要下雨。
+baai-wa	meaning	in the case of; if; in the event that	在…的情況下、如果…
+baai-wa	notes	Typical of instructions, rules and announcements about possible situations. Unlike 〜たら, it is not used to narrate a one-off past event.	常見於針對可能情況的說明、規定和公告。和 〜たら 不同，不用來敘述過去只發生一次的事。
+baai-wa	ex1	In case of rain, the game will be canceled.	下雨的情況下，比賽將會取消。
+baai-wa	ex2	If you lose your card, contact the bank immediately.	如果卡片遺失，請立刻聯絡銀行。
+baai-wa	ex3	If you are going to be late for your appointment, please let us know by phone.	如果會晚於預約時間，請來電告知。
+to-sureba-to-shitara	meaning	if; supposing that; assuming	如果…、假如…、假設…
+to-sureba-to-shitara	notes	Sets up a hypothesis and considers what follows. Often with もし or 仮に. としたら is more conversational; とすれば sounds more like logical reasoning.	提出假設並思考接下來的結果。常和 もし 或 仮に 連用。としたら 較口語；とすれば 聽起來更像邏輯推論。
+to-sureba-to-shitara	ex1	If you won 100 million yen in the lottery, what would you spend it on?	如果中了一億日圓的彩券，你會怎麼用？
+to-sureba-to-shitara	ex2	If we set off now, we'll get there at around nine at night.	假如現在出發的話，到那邊大概是晚上九點左右。
+to-sureba-to-shitara	ex3	If what he says is true, we're in serious trouble.	假如他說的是真的，那事情就嚴重了。
+to-shite-mo	meaning	even if; even supposing	即使…也…、就算…
+to-shite-mo	notes	Hypothetical concession: even assuming A, B still holds. More hypothetical than 〜ても; compare 〜にしても, which often accepts a fact.	假設性的讓步：就算 A 成立，B 仍然成立。比 〜ても 更偏向假設；比較 〜にしても，後者常接受事實。
+to-shite-mo	ex1	Even if my parents are against it, I intend to study abroad.	就算父母反對，我也打算去留學。
+to-shite-mo	ex2	Even if we took a taxi now, we probably wouldn't make the nine o'clock flight.	就算現在搭計程車，大概也趕不上九點的飛機吧。
+to-shite-mo	ex3	Even if that's true, you shouldn't tell anyone else.	就算那是真的，也不應該告訴別人。
+toka-hearsay	pattern	〜とか（hearsay）	〜とか（傳聞）
+toka-hearsay	meaning	I heard something like; apparently	聽說好像…
+toka-hearsay	notes	Vague hearsay; softer and less certain than 〜そうだ. Often 〜とかいう話だ, 〜とか聞いた, or 〜とかで (giving a reported reason). Different from listing 〜とか〜とか.	模糊的傳聞，比 〜そうだ 委婉、不確定。常說成 〜とかいう話だ、〜とか聞いた，或 〜とかで（轉述的理由）。和列舉的 〜とか〜とか 不同。
+toka-hearsay	ex1	I hear the bookstore by the station is closing at the end of this month. It'll be sad to see it go.	聽說車站前的書店這個月底要收了。會覺得很寂寞呢。
+toka-hearsay	ex2	Word is that this winter is going to be colder than usual.	聽說今年冬天會比往年冷喔。
+toka-hearsay	ex3	The department manager is off today; something about having a fever.	部長今天好像說是發燒什麼的，請假了。
+tte	meaning	(casual quotation) says that; I heard; as for; what is	（口語引用）說是…；聽說…；說到…；…是什麼
+tte	notes	Casual stand-in for と (quoting), そうだ (hearsay, often 〜んだって) and は (topic, especially 'what is X?'). Common in speech; avoided in formal writing.	口語中代替 と（引用）、そうだ（傳聞，常說 〜んだって）和 は（主題，特別是「X 是什麼？」）。口語常用，正式書面不用。
+tte	ex1	She says she can't come today.	她說她今天不能來。
+tte	ex2	Apparently a new café opened by the station. Want to go check it out?	聽說車站前開了一家新的咖啡店，要不要去看看？
+tte	ex3	What's a furoshiki?	「風呂敷」是什麼？
+to-iu-koto-da	meaning	I heard that; it means that; in other words	聽說…；也就是說…
+to-iu-koto-da	notes	Two uses: reporting information (more formal than 〜そうだ) and drawing a conclusion ('so that means ...'). The conclusion use often ends in ということですね.	兩種用法：轉述消息（比 〜そうだ 正式）和推出結論（「所以就是說…」）。推出結論時常以 ということですね 結尾。
+to-iu-koto-da	ex1	According to the station attendant, trains will be stopped for about an hour because of an accident.	根據站務員的說法，因為事故，電車會停駛一個小時左右。
+to-iu-koto-da	ex2	'Applications close tomorrow.' 'So that means I have to get my documents ready today, right?'	「申請到明天截止。」「那也就是說，今天之內得把文件準備好吧？」
+to-iu-koto-da	ex3	Everyone agreeing means we can go ahead with this plan.	全員贊成，也就是說可以照這個計畫進行。
+to-iu-no-wa	meaning	what is meant by ... is; ... means; the reason is	所謂…就是…；…這件事；之所以…是因為
+to-iu-no-wa	notes	Introduces a word to define or a situation to comment on. Casual: 〜って. At the start of a sentence, というのは introduces a reason ending in 〜からだ. Written: 〜とは.	提出要下定義的詞或要評論的情況。口語：〜って。放在句首時，というのは 引出原因，句尾接 〜からだ。書面：〜とは。
+to-iu-no-wa	ex1	'Warikan' means everyone paying the same share of a meal or other bill.	所謂「各付各的」，就是吃飯等的費用大家平均分攤。
+to-iu-no-wa	ex2	Living abroad on your own is harder than you'd think.	一個人住在國外，比想像中辛苦。
+to-iu-no-wa	ex3	I can't go on next week's trip after all. That's because a business trip suddenly came up.	下週的旅行我不能去了。因為突然要出差。
+to-iu-yori	meaning	rather than; not so much A as B	與其說…不如說…
+to-iu-yori	notes	Corrects or refines a description: the second one fits better. Often followed by むしろ.	修正或補充描述：後面的說法更貼切。後面常接 むしろ。
+to-iu-yori	ex1	Today it's not so much cool as almost cold.	今天與其說涼快，不如說是有點冷。
+to-iu-yori	ex2	She's less a friend than something like family to me.	對我來說，她與其說是朋友，不如說像家人一樣。
+to-iu-yori	ex3	That's not so much an opinion as just a complaint.	那與其說是意見，不如說只是抱怨。
+wari-ni-wari-ni-wa	meaning	considering; for (unexpectedly)	雖然…但卻…、以…來說（出乎意料）
+wari-ni-wari-ni-wa	notes	The result doesn't match the degree you'd expect from A (price, age, effort). Can follow adjectives, unlike 〜にしては.	結果和從 A（價格、年齡、努力）預期的程度不符。和 〜にしては 不同，可以接形容詞。
+wari-ni-wari-ni-wa	ex1	For the price, this restaurant gives you big, tasty portions.	以這個價錢來說，這家店份量多又好吃。
+wari-ni-wari-ni-wa	ex2	Considering how much he eats, my older brother never gains weight.	哥哥那麼會吃，卻完全不會胖。
+wari-ni-wari-ni-wa	ex3	Considering how close it is to the station, the hotel was quiet and I slept well.	這家飯店離車站很近，卻很安靜，睡得很好。
+kuse-ni	meaning	even though; despite (critical, reproachful)	明明…卻…（帶批評、責備）
+kuse-ni	notes	Like 〜のに, but with contempt or reproach toward the subject. Both clauses share the same subject; rarely used about oneself. Casual.	和 〜のに 相似，但帶有對主語的輕蔑或責備。前後主語相同；很少用來說自己。屬於口語。
+kuse-ni	ex1	He never does anything himself, yet he's always complaining about other people's work.	自己什麼都不做，卻老是對別人的工作說三道四。
+kuse-ni	ex2	You knew all along, so why didn't you tell me?	你明明知道，為什麼不告訴我？
+kuse-ni	ex3	My younger brother is so big, and yet he's scared of tiny bugs.	弟弟明明個子那麼大，卻怕小蟲子。
+kara-ni-kakete	meaning	from ... through; over (a period or area)	從…到…（一段時間或範圍）
+kara-ni-kakete	notes	A rough span of time or space whose edges aren't exact; common in weather reports. Compare 〜から〜まで, which marks clear start and end points.	起訖不精確的大致時間或空間範圍；氣象預報中很常見。比較 〜から〜まで，後者標示明確的起點和終點。
+kara-ni-kakete	ex1	Heavy rain is expected from tonight through tomorrow morning.	從今晚到明天早上，大概會下大雨。
+kara-ni-kakete	ex2	Strong shaking was recorded over a wide area from Kanto to Tohoku.	從關東到東北的廣大地區都觀測到強烈搖晃。
+kara-ni-kakete	ex3	This flower blooms beautifully from March through April.	這種花從三月到四月開得很漂亮。
+buri	meaning	for the first time in (a period); manner, way of doing	隔了…（才又）；…的樣子、做法
+buri	notes	Time span + ぶり: the first time in that long (〜ぶりに / 〜ぶりの). Noun or Verb-stem + ぶり: the way someone does something (仕事ぶり, 話しぶり).	時間長度＋ぶり：隔了這麼久才第一次（〜ぶりに／〜ぶりの）。名詞或動詞ます形（去ます）＋ぶり：某人做事的樣子（仕事ぶり、話しぶり）。
+buri	ex1	I saw my high school friends for the first time in five years, and we couldn't stop talking.	隔了五年才見到高中同學，聊個不停。
+buri	ex2	It's been a long time. How have you been?	好久不見，你好嗎？
+buri	ex3	The manager seemed relieved after seeing how the new employee works.	部長看了新進員工的工作表現，好像放心了。
+kke	meaning	was it?; did I?; (trying to recall)	是…來著？（想不起來時）
+kke	notes	Checks something you've forgotten, or recalls the past fondly (〜たっけ). Polite forms: 〜でしたっけ, 〜ましたっけ.	確認自己忘記的事，或懷念地回想過去（〜たっけ）。禮貌形：〜でしたっけ、〜ましたっけ。
+kke	ex1	Wait, what time does the meeting start again?	咦，會議是幾點開始來著？
+kke	ex2	I'm sorry, what did you say your name was?	不好意思，請問您剛才說您貴姓來著？
+kke	ex3	I used to play in this park a lot as a kid, didn't I.	小時候常在這個公園玩呢。
+masu-you-ni	meaning	I hope; may (wish, prayer)	希望…、祈求…（願望、祈禱）
+masu-you-ni	notes	Used for wishes and prayers, e.g. at a shrine or on tanabata strips, and at the end of letters wishing someone well.	用於願望和祈禱，例如在神社或七夕的紙條上，以及信件結尾祝福對方。
+masu-you-ni	ex1	I hope I pass the exam.	希望考試能及格。
+masu-you-ni	ex2	Please don't let it rain on tomorrow's school outing.	希望明天的遠足不要下雨。
+masu-you-ni	ex3	May everyone in my family stay healthy.	願家人都能健健康康。
+furi-o-suru	meaning	pretend to; act as if	假裝…
+furi-o-suru	notes	Deliberately giving a false impression. Verb-ta is common: 寝たふり, 死んだふり.	刻意製造錯誤的印象。常用動詞た形：寝たふり、死んだふり。
+furi-o-suru	ex1	My mother called me, but I pretended not to hear and kept playing my game.	媽媽叫我，我假裝沒聽到，繼續打電動。
+furi-o-suru	ex2	He actually knows, but he's pretending not to.	他其實知道，卻假裝不知道。
+furi-o-suru	ex3	Some people on the train pretend to be asleep so they don't have to give up their seats.	電車上有些人裝睡不讓座。
+muki-muke	meaning	suitable for / aimed at; intended for	適合…；以…為對象、專為…
+muki-muke	notes	向き: happens to suit X well. 向け: made on purpose for X. 向き also means 'facing' (南向きの部屋).	向き：剛好很適合 X。向け：專門為 X 做的。向き 也有「朝向」的意思（南向きの部屋）。
+muki-muke	ex1	This dish is easy to make, so it's well suited to beginners.	這道菜做法簡單，很適合初學者。
+muki-muke	ex2	This magazine is made for young women.	這本雜誌是以年輕女性為對象製作的。
+muki-muke	ex3	It's a program aimed at children, but adults can enjoy it too.	雖然是兒童節目，大人看也很有趣。
+gachi	meaning	tend to; be prone to; often	容易…、常常…、往往…
+gachi	notes	A frequent tendency toward something undesirable. Compare 〜やすい (easily happens, can be neutral) and 〜気味 (a slight sign of a condition now).	經常出現不好的傾向。比較 〜やすい（容易發生，可以是中性的）和 〜気味（現在有一點某種狀況）。
+gachi	ex1	When winter comes, I tend to stay cooped up at home.	一到冬天，就容易窩在家裡。
+gachi	ex2	My daughter was often sick when she was little, but now she's very healthy.	女兒小時候常常生病，但現在非常健康。
+gachi	ex3	When you live alone, you tend not to get enough vegetables.	一個人住的話，蔬菜往往吃不夠。
+gimi	meaning	a touch of; slightly; somewhat (in that condition)	有點…、稍微…（處於某種狀態）
+gimi	notes	A slight sign of a (usually negative) condition at present. Compare 〜がち, which means something happens often.	現在有一點某種（通常是負面的）狀況的跡象。比較 〜がち，後者表示經常發生。
+gimi	ex1	I have a bit of a cold, so I'll head home early today.	我有點感冒，今天要早點回去。
+gimi	ex2	Work has been busy lately, and I'm feeling a little worn out.	最近工作很忙，覺得有點累。
+gimi	ex3	They're short-handed, so the construction is running a little behind schedule.	人手不足，工程比預定進度稍微落後。
+darake	meaning	full of; covered with; riddled with	滿是…、全是…
+darake	notes	An unpleasantly large amount of something covering or filling a place; usually negative. Compare N1 〜まみれ (covered in something sticky or dirty).	令人不快的大量某物覆蓋或充滿某處；通常是負面的。比較 N1 的 〜まみれ（沾滿黏膩或骯髒的東西）。
+darake	ex1	The children came home covered in mud.	孩子們全身是泥巴地回來了。
+darake	ex2	The report I wrote in a hurry was full of mistakes.	匆忙寫的報告錯誤百出。
+darake	ex3	I've just moved, so my place is still full of cardboard boxes.	剛搬家，房間裡還堆滿紙箱。
+kiru-kirenai	meaning	do completely; finish / can't finish; too many to	做完、徹底…；…不完、無法全部…
+kiru-kirenai	notes	Doing something through to the very end. Also describes a total state: 疲れ切る ('be utterly exhausted'). Often written in kana: 〜きる / 〜きれない.	把某事做到最後。也表示完全的狀態：疲れ切る（筋疲力盡）。常寫成假名：〜きる／〜きれない。
+kiru-kirenai	ex1	It took three hours, but I read the long novel right to the end.	花了三個小時，把長篇小說讀到最後。
+kiru-kirenai	ex2	We ordered too much and couldn't finish all the food.	點太多了，菜吃不完。
+kiru-kirenai	ex3	From the mountaintop we could see more stars than we could count.	在山頂上看到數不清的星星。
+kakeru	meaning	half-done; start to; be about to	做到一半；開始…；快要…
+kakeru	notes	An action has started but isn't finished, or something is on the verge of happening (死にかける). Verb-stem + かけの + noun describes the half-finished thing.	動作已經開始但還沒完成，或某事即將發生（死にかける）。動詞ます形（去ます）＋かけの＋名詞，表示做到一半的東西。
+kakeru	ex1	There's a half-read book on the desk.	桌上放著一本看到一半的書。
+kakeru	ex2	She started to say something, but then fell silent.	她話說到一半，就沉默了。
+kakeru	ex3	This flower was starting to wilt, but it perked up after I watered it.	這朵花本來快枯了，澆了水之後又恢復了精神。
+au	meaning	do to each other; do together	互相…、一起…
+au	notes	Reciprocal or shared action. Many compounds are set words: 話し合う, 知り合う, 付き合う, 助け合う.	互相或共同的動作。很多複合詞已是固定單字：話し合う、知り合う、付き合う、助け合う。
+au	ex1	Let's help each other out when things get tough.	有困難的時候，大家互相幫忙吧。
+au	ex2	We talked over the travel plans as a family.	我們全家一起討論了旅行計畫。
+au	ex3	When their victory was confirmed, the players hugged each other in joy.	確定奪冠時，選手們互相擁抱慶祝。
+naosu	meaning	redo; do over again (to fix or improve)	重新…、再…一次（為了修正或改善）
+naosu	notes	Doing something again in order to correct or improve it. Plain repetition (もう一度〜する) doesn't carry that sense of fixing.	為了修正或改善而再做一次。單純的重複（もう一度〜する）沒有修正的意思。
+naosu	ex1	I got the name wrong, so I rewrote the document.	名字寫錯了，所以我重寫了文件。
+naosu	ex2	Sorry, the signal's bad, so I'll call you back later.	不好意思，訊號不好，我等一下再打給你。
+naosu	ex3	It's a dream I once gave up on, but I've decided to reconsider it.	那是我曾經放棄的夢想，但我決定再重新考慮一次。
+zurai	meaning	hard to; difficult or uncomfortable to	不好…、難以…（不舒服、不自在）
+zurai	notes	Stresses the doer's physical or psychological discomfort. 〜にくい (N4) is more objective, describing a thing's nature. Formal N2: 〜がたい.	強調做的人身體或心理上的不適。〜にくい（N4）較客觀，描述事物的性質。正式的 N2 說法：〜がたい。
+zurai	ex1	These shoes are a bit small, so they're hard to walk in.	這雙鞋有點小，不好走。
+zurai	ex2	It's a bit awkward to ask a senior colleague to lend me money.	要開口向前輩借錢，有點難以啟齒。
+zurai	ex3	The text is too small to read comfortably. Could you make it a bit bigger?	字太小不好讀，可以幫我放大一點嗎？
+beki-da-beki-de-wa-nai	meaning	should; ought to / should not	應該…；不應該…
+beki-da-beki-de-wa-nai	notes	A strong opinion about what is right or one's duty; too blunt to use toward superiors. する → すべき or するべき. Compare 〜ほうがいい (advice) and 〜ものだ (social norm).	對正確的事或義務的強烈主張；對長輩、上司說太直接。する→すべき 或 するべき。比較 〜ほうがいい（建議）和 〜ものだ（社會規範）。
+beki-da-beki-de-wa-nai	ex1	If you think you were in the wrong, you should apologize right away.	如果覺得是自己錯了，就應該馬上道歉。
+beki-da-beki-de-wa-nai	ex2	For the sake of the environment, we should use energy more carefully.	為了環境，我們應該更珍惜地使用能源。
+beki-da-beki-de-wa-nai	ex3	You shouldn't talk loudly inside a hospital.	在醫院裡不應該大聲說話。
+hodo-wa-nai	meaning	nothing is as ... as; there's no ... like	沒有比…更…的
+hodo-wa-nai	notes	Says X is the most ... of all, usually from personal experience or feeling. Also 〜くらい〜はない.	表示 X 是所有之中最…的，通常出自個人經驗或感受。也說 〜くらい〜はない。
+hodo-wa-nai	ex1	Nothing tastes as good as an ice-cold beer after work.	沒有比下班後喝的冰啤酒更好喝的東西了。
+hodo-wa-nai	ex2	There's no ramen shop in this town as cheap and tasty as that one.	這個城鎮裡，沒有比那家更便宜又好吃的拉麵店了。
+hodo-wa-nai	ex3	When I got sick, I realized that nothing is as important as good health.	生病後我才發覺，沒有比健康更重要的東西。
+shika-nai-no-choice	meaning	have no choice but to; can only	只好…、只能…
+shika-nai-no-choice	notes	No other option exists, so the speaker accepts this one. Differs from Noun + しか〜ない ('only'). Formal N2 equivalent: 〜ほかない.	沒有其他選擇，只好接受這一個。和 名詞＋しか〜ない（只有…）不同。正式的 N2 說法：〜ほかない。
+shika-nai-no-choice	ex1	I missed the last train, so I have no choice but to take a taxi home.	沒趕上末班車，只好搭計程車回家。
+shika-nai-no-choice	ex2	If nobody will help me, I'll just have to do it myself.	如果沒人要幫我，我只好自己做。
+shika-nai-no-choice	ex3	Now that we've come this far, all we can do is give it our all to the end.	都已經走到這一步了，只能努力到最後了。
+made-even	pattern	〜まで（even）	〜まで（甚至）
+made-even	meaning	even (an extreme case)	連…都…、甚至…（極端的例子）
+made-even	notes	Adds an extreme item on top of others, often with surprise or dismay. Compare 〜さえ, which picks out one extreme example on its own.	在其他事物之上再加上一個極端的項目，常帶有驚訝或沮喪。比較 〜さえ，後者單獨挑出一個極端的例子。
+made-even	ex1	These days even elementary school kids have smartphones.	最近連小學生都有手機。
+made-even	ex2	I was really shocked that even my best friend lied to me.	連最好的朋友都騙我，讓我非常震驚。
+made-even	ex3	It's not just the rain; now even the wind is getting stronger.	不只下雨，連風都變強了。
+tokoro-datta	meaning	almost; nearly (but didn't)	差一點就…（但沒有發生）
+tokoro-datta	notes	Something (usually bad) came very close to happening but didn't. Often with もう少しで, 危うく or a 〜たら clause. Compare 〜そうになった.	某件（通常是不好的）事差一點就發生但沒有發生。常和 もう少しで、危うく 或 〜たら 子句連用。比較 〜そうになった。
+tokoro-datta	ex1	I was lost in thought and nearly got hit by a car.	我想事情想得出神，差一點被車撞到。
+tokoro-datta	ex2	My alarm didn't go off, and I very nearly missed my flight.	鬧鐘沒響，差一點就趕不上飛機。
+tokoro-datta	ex3	If you hadn't reminded me, I would have forgotten to hand in the important documents.	要是你沒提醒我，我差一點就忘了交重要的文件。
+kara-to-itte	meaning	just because (... doesn't mean); simply because	雖說…但也不能因此…、不能只因為…就…
+kara-to-itte	notes	Denies that a reason automatically leads to a conclusion. Usually followed by a negative such as 〜わけではない or 〜とは限らない. Casual: 〜からって.	否定某個理由必然導出某個結論。後面通常接否定，如 〜わけではない 或 〜とは限らない。口語：〜からって。
+kara-to-itte	ex1	Just because someone is Japanese doesn't mean they can use keigo correctly.	不是說是日本人，就每個人都能正確使用敬語。
+kara-to-itte	ex2	Skipping breakfast just because you're busy isn't good for you.	只因為忙就不吃早餐，對身體不好。
+kara-to-itte	ex3	There's no need to give up just because you lost once.	不需要只因為輸了一次就放棄。
+toori-ni-doori-ni	meaning	as; in the way that; exactly as	照著…、按照…
+toori-ni-doori-ni	notes	Doing something exactly like a model, instruction or prediction. Directly after a noun it becomes どおり (予定どおり, 思いどおり). に is often dropped. そのとおりだ = 'exactly'.	完全照著範本、指示或預測做。直接接在名詞後面時變成 どおり（予定どおり、思いどおり）。に 常省略。そのとおりだ＝「正是如此」。
+toori-ni-doori-ni	ex1	I put it together exactly as the manual says, but it doesn't work properly.	明明照著說明書寫的組裝了，卻沒辦法正常運作。
+toori-ni-doori-ni	ex2	Just as the teacher said, questions similar to last year's came up on the exam.	就像老師說的，考試出了和去年類似的題目。
+toori-ni-doori-ni	ex3	The construction is going according to schedule.	工程按照預定進行中。
+nanka-nante	meaning	things like; the likes of (dismissive or humble); how ...! (surprise)	…之類的、像…這種（輕視或謙虛）；竟然…（驚訝）
+nanka-nante	notes	Casual version of など with a dismissive, humble or surprised tone. なんか also softens suggestions (お茶なんかどう？). Sentence + なんて shows surprise or disbelief.	など 的口語說法，帶有輕視、謙虛或驚訝的語氣。なんか 也可以讓提議變得委婉（お茶なんかどう？）。句子＋なんて 表示驚訝或難以置信。
+nanka-nante	ex1	Someone like me is still just a beginner.	像我這種人還只是個初學者。
+nanka-nante	ex2	Ghosts? There's no way they exist.	鬼什麼的，不可能存在啦。
+nanka-nante	ex3	Those two are getting married? I was so surprised!	那兩個人竟然要結婚，我嚇了一跳。
