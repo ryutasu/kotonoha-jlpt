@@ -19,6 +19,8 @@ object TestPacks {
         grammar: Boolean = false,
         questions: Boolean = false,
         kanjiZh: Boolean = false,
+        /** synonym_note at this schema_minor: 0 none, 1 without explanation_ja, 2 with it. */
+        synonymMinor: Int = 0,
     ): File {
         val f = File(context.cacheDir, "$id-${System.nanoTime()}.kpack")
         SQLiteDatabase.openOrCreateDatabase(f, null).use { db ->
@@ -104,6 +106,15 @@ object TestPacks {
                     arrayOf<Any?>("q-l1", "listening", "課題理解", "音声 01-02", "l1", "男はどうしますか。", "[\"行く\",\"待つ\",\"帰る\"]", 1),
                     arrayOf<Any?>("q-m1", "vocab", "漢字読み", "模擬試験第1回 問1", null, "問", "[\"あ\",\"い\",\"う\"]", 2),
                 ).forEach { db.execSQL("INSERT INTO question VALUES (?, 's', 2, ?, ?, ?, ?, 1, ?, ?, ?, NULL, NULL, '解説')", it) }
+            }
+            if (synonymMinor > 0) {
+                val ja = if (synonymMinor >= 2) ", explanation_ja TEXT" else ""
+                db.execSQL("CREATE TABLE synonym_note (note_key TEXT PRIMARY KEY, source_id TEXT, level INTEGER, title TEXT, members TEXT, explanation_zh TEXT, examples TEXT$ja)")
+                db.execSQL(
+                    "INSERT INTO synonym_note (note_key, source_id, title, members, explanation_zh, examples) VALUES " +
+                        "('n1', 's', '本／書物', '[\"本|\",\"書物|しょもつ\"]', '中文說明', '[{\"ja\":\"本を読む。\",\"ruby\":\"{本|ほん}を{読|よ}む。\",\"zh\":null}]')",
+                )
+                if (synonymMinor >= 2) db.execSQL("INSERT INTO synonym_note (note_key, source_id, title, members, explanation_ja) VALUES ('n2', 's', '犬／狗', '[\"犬|いぬ\"]', '日本語の説明')")
             }
             if (media.isNotEmpty()) {
                 db.execSQL("CREATE TABLE media (media_key TEXT PRIMARY KEY, source_id TEXT NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL)")

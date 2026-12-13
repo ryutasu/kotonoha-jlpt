@@ -1,5 +1,8 @@
 package io.github.ryutasu.kotonoha.ui.review
 
+import io.github.ryutasu.kotonoha.core.synonym.SynonymEntry
+import io.github.ryutasu.kotonoha.data.SynonymRepository
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,6 +27,7 @@ sealed interface ReviewUi {
         val revealed: Boolean,
         val intervals: Map<Rating, String>,
         val done: Int,
+        val synonyms: List<SynonymEntry> = emptyList(),
     ) : ReviewUi
     data class Finished(val done: Int) : ReviewUi
 }
@@ -33,6 +37,7 @@ class ReviewViewModel @Inject constructor(
     private val repo: StudyRepository,
     private val settings: SettingsRepository,
     private val pronouncer: Pronouncer,
+    private val synonyms: SynonymRepository,
 ) : ViewModel() {
     private val _ui = MutableStateFlow<ReviewUi>(ReviewUi.Loading)
     val ui: StateFlow<ReviewUi> = _ui
@@ -91,6 +96,7 @@ class ReviewViewModel @Inject constructor(
                     revealed = false,
                     intervals = preview.mapValues { (_, c) -> formatInterval(c.dueMillis - now) },
                     done = done,
+                    synonyms = synonyms.forWord(card.mergeKey),
                 )
                 break
             }

@@ -63,7 +63,12 @@ import io.github.ryutasu.kotonoha.ui.theme.Kc
 import io.github.ryutasu.kotonoha.ui.theme.SerifJp
 
 @Composable
-fun ReviewScreen(onClose: () -> Unit, onOpenKanji: (String) -> Unit, vm: ReviewViewModel = hiltViewModel()) {
+fun ReviewScreen(
+    onClose: () -> Unit,
+    onOpenKanji: (String) -> Unit,
+    onOpenSynonym: (packId: String, key: String) -> Unit,
+    vm: ReviewViewModel = hiltViewModel(),
+) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val tts by vm.ttsStatus.collectAsStateWithLifecycle()
     val canSpeak by vm.canSpeak.collectAsStateWithLifecycle()
@@ -79,7 +84,7 @@ fun ReviewScreen(onClose: () -> Unit, onOpenKanji: (String) -> Unit, vm: ReviewV
             ReviewUi.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Kc.Leaf) }
             is ReviewUi.Finished -> Finished(s.done, onClose)
             is ReviewUi.Showing -> {
-                CardFace(s, tts, canSpeak, onSpeak = vm::speak, onSpeakExample = vm::speakExample, onOpenKanji = onOpenKanji, onReveal = vm::reveal, modifier = Modifier.weight(1f))
+                CardFace(s, tts, canSpeak, onSpeak = vm::speak, onSpeakExample = vm::speakExample, onOpenKanji = onOpenKanji, onOpenSynonym = onOpenSynonym, onReveal = vm::reveal, modifier = Modifier.weight(1f))
                 Spacer(Modifier.height(16.dp))
                 if (s.revealed) RatingButtons(s.intervals, onAnswer = vm::answer)
                 else Button(
@@ -101,6 +106,7 @@ private fun CardFace(
     onSpeak: () -> Unit,
     onSpeakExample: (String, VocabExample) -> Unit,
     onOpenKanji: (String) -> Unit,
+    onOpenSynonym: (String, String) -> Unit,
     onReveal: () -> Unit,
     modifier: Modifier,
 ) {
@@ -136,6 +142,14 @@ private fun CardFace(
             )
             if (s.revealed) SpeakButton(tts, canSpeak, onSpeak)
             if (s.revealed) KanjiLinks(card.headword, onOpenKanji)
+            if (s.revealed) s.synonyms.forEach { e ->
+                Text(
+                    "近義詞辨析：${e.note.title} ›", fontSize = 14.sp, color = Kc.LeafDark, textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 10.dp).clip(RoundedCornerShape(10.dp)).background(Kc.LeafTint)
+                        .clickable(role = Role.Button, onClickLabel = "查看近義詞辨析") { onOpenSynonym(e.note.packId, e.note.key) }
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                )
+            }
         }
         AnimatedVisibility(s.revealed, enter = fadeIn()) { Answer(card, if (canSpeak) onSpeakExample else null) }
         if (!s.revealed) {
