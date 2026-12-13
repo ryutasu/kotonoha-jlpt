@@ -45,7 +45,7 @@ with pack.create("my.kpack", pack_id="personal-books", pack_version="1.0.0", kin
 ## 音檔包
 
 1. Actions → `audio-build` → Run workflow：10 個 job 分別合成單字與各級例句（VOICEVOX:四国めたん），逾時中斷的 job 重跑時從快取續跑；`assemble` 產出 artifact `audio-packs` 與每包報告。
-2. 報告中「缺 0 段」且驗證通過後，Actions → `audio-publish` → 填入該次 `audio-build` 的執行 ID → Run workflow，建立 Release `audio-v<[audio].version>`。
+2. 報告中「缺 0 段」且驗證通過後，Actions → `audio-publish` → 填入該次 `audio-build` 的執行 ID → Run workflow，建立 Release `audio-v<[audio].version>`，並更新滾動標籤 `audio-latest`（APP 內下載用）。版本已發佈時只更新 `audio-latest`。
 
 ## 繁中用語修正
 
