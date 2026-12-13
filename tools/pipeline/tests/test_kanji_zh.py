@@ -34,6 +34,16 @@ class KanjiZhTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "鬱"):
                 kanjidic2.apply_zh(rows(), p)
 
+    def test_duplicate_row_or_bad_sense_count_fails(self):
+        for body in ("字\tcharacter; letter\t字\n字\tcharacter; letter\t文字\n",
+                     "字\tcharacter; letter\t字；文字；字母；書；字體\n",
+                     "字\tcharacter; letter\t字；\n"):
+            with self.subTest(body=body), tempfile.TemporaryDirectory() as d:
+                p = Path(d) / "t.tsv"
+                p.write_text(body, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "字"):
+                    kanjidic2.apply_zh(rows(), p)
+
     def test_build_writes_meanings_zh_and_credits_the_translation(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d)

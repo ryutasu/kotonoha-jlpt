@@ -80,7 +80,12 @@ def apply_zh(rows: list[dict], path: Path) -> list[dict]:
         upstream = "; ".join(json.loads(row["meanings_en"]))
         if upstream != en:
             raise ValueError(f"{path}: {literal} 的英文字義已改為「{upstream}」，請重新翻譯")
-        row["meanings_zh"] = json.dumps(zh.split("；"), ensure_ascii=False)
+        if row["meanings_zh"] is not None:
+            raise ValueError(f"{path}: {literal} 重複出現")
+        senses = zh.split("；")
+        if not 1 <= len(senses) <= 4 or not all(senses):
+            raise ValueError(f"{path}: {literal} 的繁中字義要 1–4 個、不可留空")
+        row["meanings_zh"] = json.dumps(senses, ensure_ascii=False)
     return rows
 
 
