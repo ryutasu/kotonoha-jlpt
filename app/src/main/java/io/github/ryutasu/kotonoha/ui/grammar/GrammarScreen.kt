@@ -71,7 +71,7 @@ sealed interface GrammarUi {
         val card: GrammarCard,
         val isNew: Boolean,
         val quiz: Cloze?,
-        /** New patterns are read first; reviews start with the question and show the card after it. */
+        /** New patterns are only read (no question); reviews start with the question, or the bare pattern, and show the card after it. */
         val showCard: Boolean,
         val picked: Int? = null,
         val intervals: Map<Rating, String>,
@@ -123,14 +123,15 @@ class GrammarStudyViewModel @Inject constructor(private val repo: StudyRepositor
                 if (next == null) { _ui.value = GrammarUi.Finished(done); break }
                 val card = repo.grammarCard(next.key)
                 if (card == null) { skipped += next.key; continue }
-                val pool = card.level?.let { store.grammarOptions(it) }.orEmpty()
+                // A new pattern's card shows the very example the question would blank, so it gets no question.
+                val pool = if (next.isNew) emptyList() else card.level?.let { store.grammarOptions(it) }.orEmpty()
                 val now = System.currentTimeMillis()
                 val preview = repo.scheduler.preview(repo.fsrsCard(next.key, GRAMMAR), now)
                 shownAt = now
                 _ui.value = GrammarUi.Showing(
                     card = card,
                     isNew = next.isNew,
-                    quiz = ClozeMaker.make(card, pool, Random(now)),
+                    quiz = if (next.isNew) null else ClozeMaker.make(card, pool, Random(now)),
                     showCard = next.isNew,
                     intervals = preview.mapValues { (_, c) -> ReviewViewModel.formatInterval(c.dueMillis - now) },
                     done = done,

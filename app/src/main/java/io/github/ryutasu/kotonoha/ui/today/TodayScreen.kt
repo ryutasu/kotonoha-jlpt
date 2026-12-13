@@ -86,7 +86,9 @@ fun TodayScreen(
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
             Text("今日任務", style = androidx.compose.material3.MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-            val minutes = ((summary.dueToday * 8 + summary.newToday * 20) / 60.0).roundToInt()
+            // Rough seconds per item: a word review 8, a new word 20, a grammar review 20, a new pattern 60 (reading its card).
+            val seconds = summary.dueToday * 8 + summary.newToday * 20 + summary.grammarDue * 20 + summary.grammarNew * 60
+            val minutes = (seconds / 60.0).roundToInt()
             Text("約 $minutes 分鐘", fontSize = 13.sp, color = Kc.Muted)
         }
         TaskList(summary, onStartReview, onStartGrammar)

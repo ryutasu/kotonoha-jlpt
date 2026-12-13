@@ -71,17 +71,33 @@ class SmokeTest {
                     "meaning_ja TEXT, forms TEXT, chapter TEXT)",
             )
             db.execSQL("CREATE TABLE grammar_example (grammar_key TEXT, ord INTEGER, ja TEXT, ruby TEXT, zh TEXT, source_id TEXT, audio_media_key TEXT)")
+            // Two OpenJLPT entries exactly as the public pipeline writes them (no <b> in examples, sense suffix on に),
+            // so new patterns are read and reviews go straight to remember/forget without a question.
             db.execSQL(
-                "INSERT INTO grammar VALUES ('g1', 'にもかかわらず', 's', 5, '〜にもかかわらず', '儘管⋯⋯卻⋯⋯；不顧⋯⋯', " +
-                    "'名詞／普通形 ＋ にもかかわらず', '語氣客觀，常見於書面與新聞；「のに」帶不滿或遺憾。', NULL, 1, NULL, '[\"にもかかわらず\"]', NULL)",
+                "INSERT INTO source VALUES ('openjlpt-grammar', 'OpenJLPT 文法（繁體中文翻譯）', 'OpenJLPT contributors', " +
+                    "'https://github.com/evanclan/OpenJLPT', NULL, 'CC-BY-SA-4.0', NULL, '文法條目、解說與例句來自 OpenJLPT', 1)",
             )
+            db.execSQL(
+                "INSERT INTO grammar VALUES ('ni-time', 'に#ni-time', 'openjlpt-grammar', 5, '〜に（時間）', '在（某個時間點）', '名詞＋に', " +
+                    "'用於鐘點、日期、星期和月份。今日、明日、毎日、来週 等相對時間詞不加 に。', NULL, 0, NULL, NULL, NULL)",
+            )
+            db.execSQL(
+                "INSERT INTO grammar VALUES ('de-wa-arimasen-ja-nai', 'ではありません', 'openjlpt-grammar', 5, '〜ではありません / 〜じゃない', " +
+                    "'不是', '名詞＋ではありません／名詞＋じゃない', NULL, NULL, 1, NULL, '[\"じゃない\"]', NULL)",
+            )
+            listOf(
+                arrayOf<Any>("ni-time", 1, "毎朝7時に起きます。", "{毎朝|まいあさ}7{時|じ}に{起|お}きます。", "我每天早上七點起床。"),
+                arrayOf<Any>("ni-time", 2, "日曜日に友達と会います。", "{日曜日|にちようび}に{友達|ともだち}と{会|あ}います。", "我星期天要和朋友見面。"),
+                arrayOf<Any>("de-wa-arimasen-ja-nai", 1, "私は先生ではありません。学生です。", "{私|わたし}は{先生|せんせい}ではありません。{学生|がくせい}です。", "我不是老師，是學生。"),
+                arrayOf<Any>("de-wa-arimasen-ja-nai", 2, "今日は休みじゃない。", "{今日|きょう}は{休|やす}みじゃない。", "今天不是休假日。"),
+            ).forEach { db.execSQL("INSERT INTO grammar_example VALUES (?, ?, ?, ?, ?, 'openjlpt-grammar', NULL)", it) }
             db.execSQL("INSERT INTO grammar VALUES ('g2', 'ばかりか', 's', 5, '〜ばかりか', '不僅⋯⋯而且', NULL, NULL, NULL, 2, NULL, NULL, NULL)")
-            db.execSQL("INSERT INTO grammar VALUES ('g3', 'に限って', 's', 5, '〜に{限|かぎ}って', '偏偏', NULL, NULL, NULL, 3, NULL, NULL, NULL)")
-            db.execSQL("INSERT INTO grammar VALUES ('g4', 'をはじめ', 's', 5, '〜をはじめ', '以⋯⋯為首', NULL, NULL, NULL, 4, NULL, NULL, NULL)")
+            // Furigana wider than its kanji (行/おこな) must not open a gap inside the word.
             db.execSQL(
-                "INSERT INTO grammar_example VALUES ('g1', 1, '雨にもかかわらず、試合は行われた。', " +
-                    "'{雨|あめ}<b>にもかかわらず</b>、{試合|しあい}は{行|おこな}われた。', '儘管下雨，比賽仍照常舉行。', 's', NULL)",
+                "INSERT INTO grammar_example VALUES ('g2', 1, '試合が行われたばかりか、観客も多かった。', " +
+                    "'{試合|しあい}が{行|おこな}われた<b>ばかりか</b>、{観客|かんきゃく}も{多|おお}かった。', '比賽不僅照常舉行，觀眾也很多。', 's', NULL)",
             )
+            db.execSQL("INSERT INTO grammar VALUES ('g3', 'に限って', 's', 5, '〜に{限|かぎ}って', '偏偏', NULL, NULL, NULL, 3, NULL, NULL, NULL)")
             db.execSQL("CREATE TABLE kanji_strokes (literal TEXT PRIMARY KEY, source_id TEXT, viewbox TEXT, strokes TEXT)")
             db.execSQL(
                 "INSERT INTO kanji_strokes VALUES ('天', 's', '0 0 109 109', '[{\"d\":\"M25,30L84,30\"},{\"d\":\"M15,55L94,55\"}," +
@@ -161,19 +177,28 @@ class SmokeTest {
             compose.waitUntilAtLeastOneExists(hasText("今日任務"), 5_000)
 
             compose.onAllNodesWithText("開始").onLast().performScrollTo().performClick()
-            compose.waitUntilAtLeastOneExists(hasText("練習　選出最適合的選項"), 5_000)
-            shot("4c-grammar-card")
-            compose.onNodeWithText("1　", substring = true).performScrollTo().performClick()
-            compose.waitUntilAtLeastOneExists(hasText("忘記"), 5_000)
-            shot("4d-grammar-answered")
+            compose.waitUntilAtLeastOneExists(hasText("在（某個時間點）"), 5_000)
+            shot("4c-grammar-new")
+            compose.onNodeWithText("忘記").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("已完成 1 條"), 5_000)
+            compose.waitUntilAtLeastOneExists(hasText("不是"), 5_000)
+            compose.onNodeWithText("記得").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("已完成 2 條"), 5_000)
+            // The forgotten pattern comes back within the session as a review; public examples have no blank, so no question.
+            compose.waitUntilAtLeastOneExists(hasText("顯示說明"), 5_000)
+            shot("4e-grammar-review")
+            compose.onNodeWithText("顯示說明").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("記得"), 5_000)
+            compose.onNodeWithText("記得").performClick()
             compose.onNodeWithContentDescription("結束文法學習").performClick()
             compose.waitUntilAtLeastOneExists(hasText("今日任務"), 5_000)
 
             compose.onNodeWithText("文法一覽").performScrollTo().performClick()
             compose.waitUntilAtLeastOneExists(hasText("N5 · 4 條"), 5_000)
-            shot("4e-grammar-list")
+            shot("4f-grammar-list")
             compose.onNodeWithContentDescription("〜ばかりか", useUnmergedTree = true).performClick()
             compose.waitUntilAtLeastOneExists(hasText("不僅⋯⋯而且"), 5_000)
+            shot("4g-grammar-detail")
             compose.onNodeWithContentDescription("返回").performClick()
             compose.onNodeWithContentDescription("返回").performClick()
             compose.waitUntilAtLeastOneExists(hasText("今日任務"), 5_000)
