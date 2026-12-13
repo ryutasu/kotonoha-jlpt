@@ -24,7 +24,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,6 +65,7 @@ import io.github.ryutasu.kotonoha.data.KanjiWord
 import io.github.ryutasu.kotonoha.data.PackStore
 import io.github.ryutasu.kotonoha.data.SettingsRepository
 import io.github.ryutasu.kotonoha.ui.components.Icons
+import io.github.ryutasu.kotonoha.ui.components.TopBar
 import io.github.ryutasu.kotonoha.ui.components.RubyText
 import io.github.ryutasu.kotonoha.ui.theme.Kc
 import io.github.ryutasu.kotonoha.ui.theme.SerifJp
@@ -300,15 +300,6 @@ private fun Card(content: @Composable ColumnScope.() -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
         content = content,
     )
-}
-
-@Composable
-private fun TopBar(title: String, onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) { Icon(Icons.Back, contentDescription = "返回", tint = Kc.Ink) }
-        Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        trailing()
-    }
 }
 
 @Composable

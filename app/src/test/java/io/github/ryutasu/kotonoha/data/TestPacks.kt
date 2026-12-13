@@ -17,6 +17,7 @@ object TestPacks {
         media: Map<String, ByteArray> = emptyMap(),
         kanji: Boolean = false,
         grammar: Boolean = false,
+        questions: Boolean = false,
     ): File {
         val f = File(context.cacheDir, "$id-${System.nanoTime()}.kpack")
         SQLiteDatabase.openOrCreateDatabase(f, null).use { db ->
@@ -81,6 +82,22 @@ object TestPacks {
                     )
                 }
                 db.execSQL("INSERT INTO grammar_example VALUES ('$id-g0', 1, '雨にもかかわらず行われた。', '{雨|あめ}<b>にもかかわらず</b>{行|おこな}われた。', '儘管下雨仍舉行。', 's', NULL)")
+            }
+            if (questions) {
+                db.execSQL("CREATE TABLE passage (passage_key TEXT PRIMARY KEY, source_id TEXT, level INTEGER, title TEXT, ruby TEXT, zh TEXT, audio_media_key TEXT)")
+                db.execSQL(
+                    "CREATE TABLE question (question_key TEXT PRIMARY KEY, source_id TEXT, level INTEGER, section TEXT, subtype TEXT, exam_ref TEXT, " +
+                        "passage_key TEXT, ord INTEGER, stem TEXT, choices TEXT, answer INTEGER, explanation_zh TEXT, audio_media_key TEXT, explanation_ja TEXT)",
+                )
+                db.execSQL("INSERT INTO passage VALUES ('r1', 's', 2, NULL, '{今日|きょう}は<u>雨</u>だった。\n明日は晴れる。', '今天下雨。', NULL)")
+                db.execSQL("INSERT INTO passage VALUES ('l1', 's', 2, '01-02', '男と女が話しています。\n男：行きます。\n女：待って。', NULL, NULL)")
+                listOf(
+                    arrayOf<Any?>("q-v1", "vocab", "漢字読み", "p.1", null, "<u>{雨|あめ}</u>の読み方", "[\"あめ\",\"かさ\",\"くも\"]", 0),
+                    arrayOf<Any?>("q-r1", "reading", null, "p.2", "r1", "天気は？", "[\"雨\",\"晴れ\",\"雪\"]", 0),
+                    arrayOf<Any?>("q-r2", "reading", null, "p.2", "r1", "明日は？", "[\"雨\",\"晴れ\",\"雪\"]", 1),
+                    arrayOf<Any?>("q-l1", "listening", "課題理解", "音声 01-02", "l1", "男はどうしますか。", "[\"行く\",\"待つ\",\"帰る\"]", 1),
+                    arrayOf<Any?>("q-m1", "vocab", "漢字読み", "模擬試験第1回 問1", null, "問", "[\"あ\",\"い\",\"う\"]", 2),
+                ).forEach { db.execSQL("INSERT INTO question VALUES (?, 's', 2, ?, ?, ?, ?, 1, ?, ?, ?, NULL, NULL, '解説')", it) }
             }
             if (media.isNotEmpty()) {
                 db.execSQL("CREATE TABLE media (media_key TEXT PRIMARY KEY, source_id TEXT NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL)")

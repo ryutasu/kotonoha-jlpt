@@ -104,6 +104,45 @@ class SmokeTest {
                     "{\"d\":\"M54,12C54,60 40,88 15,100\"},{\"d\":\"M57,60C66,80 80,94 96,100\"}]')",
             )
         }
+        // A personal pack with made-up practice questions (no book content): reading, listening and vocabulary.
+        SQLiteDatabase.openOrCreateDatabase(File(packs, "personal-practice.kpack"), null).use { db ->
+            db.version = 1
+            db.execSQL("CREATE TABLE pack_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            mapOf(
+                "format" to "kotonoha-pack", "schema_version" to "1", "schema_minor" to "1", "pack_id" to "personal-practice",
+                "pack_version" to "1.0.0", "kind" to "personal", "title" to "我的練習題", "created_at" to "2026-12-13T00:00:00Z", "generator" to "smoke-test",
+            ).forEach { (k, v) -> db.execSQL("INSERT INTO pack_meta VALUES (?, ?)", arrayOf(k, v)) }
+            db.execSQL(
+                "CREATE TABLE source (source_id TEXT PRIMARY KEY, title TEXT, author TEXT, url TEXT, version TEXT, license TEXT, " +
+                    "license_url TEXT, attribution TEXT, redistributable INTEGER)",
+            )
+            db.execSQL("INSERT INTO source VALUES ('b', '練習題（測試）', '測試', NULL, NULL, 'personal', NULL, '冒煙測試用題目', 0)")
+            db.execSQL(
+                "CREATE TABLE vocab (vocab_key TEXT PRIMARY KEY, merge_key TEXT NOT NULL, source_id TEXT NOT NULL, level INTEGER, " +
+                    "freq_band TEXT, sort_key REAL, headword TEXT, reading TEXT, origin TEXT, pitch TEXT, pos TEXT, meaning_zh TEXT, " +
+                    "note_ja TEXT, tags TEXT, audio_media_key TEXT)",
+            )
+            db.execSQL("CREATE TABLE passage (passage_key TEXT PRIMARY KEY, source_id TEXT, level INTEGER, title TEXT, ruby TEXT, zh TEXT, audio_media_key TEXT)")
+            db.execSQL(
+                "CREATE TABLE question (question_key TEXT PRIMARY KEY, source_id TEXT, level INTEGER, section TEXT, subtype TEXT, exam_ref TEXT, " +
+                    "passage_key TEXT, ord INTEGER, stem TEXT, choices TEXT, answer INTEGER, explanation_zh TEXT, audio_media_key TEXT, explanation_ja TEXT)",
+            )
+            db.execSQL(
+                "INSERT INTO passage VALUES ('r1', 'b', 5, NULL, '{駅|えき}の{前|まえ}に<u>{新|あたら}しい{店|みせ}</u>ができた。" +
+                    "{毎朝|まいあさ}パンを{買|か}いに{行|い}く。\n{日曜日|にちようび}は{休|やす}みだ。', '車站前開了一家新店。', NULL)",
+            )
+            db.execSQL("INSERT INTO passage VALUES ('l1', 'b', 5, '01-02', '男の人と女の人が話しています。\n男：じゃ、{先|さき}に{行|い}くね。\n女：うん、あとで。', NULL, NULL)")
+            listOf(
+                arrayOf<Any>("v1", "vocab", "漢字読み", "p.3", "", "<u>{店|みせ}</u>に{行|い}く", "[\"みせ\",\"てん\",\"たな\"]", 0, "「店」單獨使用時讀作みせ。"),
+                arrayOf<Any>("r1", "reading", "", "p.10", "r1", "<u>新しい店</u>とは何の店か。", "[\"パン屋\",\"本屋\",\"花屋\"]", 0, "毎朝パンを買いに行く，所以是麵包店。"),
+                arrayOf<Any>("r2", "reading", "", "p.10", "r1", "店が休みなのはいつか。", "[\"月曜日\",\"土曜日\",\"日曜日\"]", 2, ""),
+                arrayOf<Any>("l1", "listening", "課題理解", "音声 01-02", "l1", "男の人はこのあとどうしますか。", "[\"先に行く\",\"待つ\",\"帰る\"]", 0, ""),
+            ).forEach {
+                db.execSQL(
+                    "INSERT INTO question VALUES (?, 'b', 5, ?, NULLIF(?, ''), ?, NULLIF(?, ''), 1, ?, ?, ?, NULLIF(?, ''), NULL, NULL)", it,
+                )
+            }
+        }
         // An audio pack whose clip is not playable: the speaker button must fall back to TTS without crashing.
         SQLiteDatabase.openOrCreateDatabase(File(packs, "kotonoha-audio-words.kpack"), null).use { db ->
             db.version = 1
@@ -200,6 +239,29 @@ class SmokeTest {
             compose.waitUntilAtLeastOneExists(hasText("不僅⋯⋯而且"), 5_000)
             shot("4g-grammar-detail")
             compose.onNodeWithContentDescription("返回").performClick()
+            compose.onNodeWithContentDescription("返回").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("今日任務"), 5_000)
+
+            compose.onNodeWithText("題目練習").performScrollTo().performClick()
+            compose.waitUntilAtLeastOneExists(hasText("讀解"), 5_000)
+            shot("4h-practice-list")
+            compose.onAllNodesWithText("讀解").onLast().performClick()
+            compose.waitUntilAtLeastOneExists(hasText("第 1／2 題"), 5_000)
+            shot("4i-practice-reading")
+            compose.onNodeWithText("2　本屋").performScrollTo().performClick()
+            compose.waitUntilAtLeastOneExists(hasText("下一題"), 5_000)
+            shot("4j-practice-answered")
+            compose.onNodeWithText("下一題").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("第 2／2 題"), 5_000)
+            compose.onNodeWithText("3　日曜日").performScrollTo().performClick()
+            compose.onNodeWithText("看結果").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("這次答對 1／2 題。"), 5_000)
+            compose.onNodeWithText("回到練習清單").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("只看答錯 1 題"), 5_000)
+            compose.onNodeWithText("課題理解").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("音軌 01-02"), 5_000)
+            shot("4k-practice-listening")
+            compose.onNodeWithContentDescription("結束練習").performClick()
             compose.onNodeWithContentDescription("返回").performClick()
             compose.waitUntilAtLeastOneExists(hasText("今日任務"), 5_000)
 

@@ -27,6 +27,8 @@ import io.github.ryutasu.kotonoha.ui.kanji.KanjiListScreen
 import io.github.ryutasu.kotonoha.ui.kanji.KanjiScreen
 import io.github.ryutasu.kotonoha.ui.components.Icons
 import io.github.ryutasu.kotonoha.ui.library.LibraryScreen
+import io.github.ryutasu.kotonoha.ui.practice.PracticeListScreen
+import io.github.ryutasu.kotonoha.ui.practice.PracticeSessionScreen
 import io.github.ryutasu.kotonoha.ui.review.ReviewScreen
 import io.github.ryutasu.kotonoha.ui.settings.SettingsScreen
 import io.github.ryutasu.kotonoha.ui.theme.Kc
@@ -86,6 +88,7 @@ fun KotonohaNavHost() {
                     onOpenKanjiList = { nav.navigate("kanji-list") },
                     onStartGrammar = { nav.navigate("grammar") },
                     onOpenGrammarList = { nav.navigate("grammar-list") },
+                    onOpenPractice = { nav.navigate("practice") },
                 )
             }
             composable("review") { ReviewScreen(onClose = { nav.popBackStack() }, onOpenKanji = { nav.navigate("kanji/${Uri.encode(it)}") }) }
@@ -100,6 +103,13 @@ fun KotonohaNavHost() {
             }
             composable("grammar/{key}") { GrammarDetailScreen(onBack = { nav.popBackStack() }) }
             composable("kanji/{literal}") { KanjiScreen(onBack = { nav.popBackStack() }) }
+            composable("practice") {
+                PracticeListScreen(
+                    onBack = { nav.popBackStack() },
+                    onStart = { group, wrongOnly -> nav.navigate("practice/${if (wrongOnly) "wrong" else "all"}/${Uri.encode(group)}") },
+                )
+            }
+            composable("practice/{mode}/{group}") { PracticeSessionScreen(onClose = { nav.popBackStack() }) }
             composable("about") { AboutScreen(onBack = { nav.popBackStack() }) }
         }
     }

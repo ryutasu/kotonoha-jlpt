@@ -13,10 +13,12 @@ data class Backup(
     val cards: List<CardRecord> = emptyList(),
     val logs: List<LogRecord> = emptyList(),
     val settings: Map<String, String> = emptyMap(),
+    /** Question answers (version 2); version 1 backups have none. */
+    val attempts: List<AttemptRecord> = emptyList(),
 ) {
     companion object {
         const val FORMAT = "kotonoha-backup"
-        const val VERSION = 1
+        const val VERSION = 2
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
         fun encode(backup: Backup): String = json.encodeToString(serializer(), backup)
@@ -54,5 +56,15 @@ data class LogRecord(
     val key: String,
     val rating: Int,
     val reviewedMillis: Long,
+    val durationMillis: Long?,
+)
+
+@Serializable
+data class AttemptRecord(
+    val packId: String,
+    val questionKey: String,
+    val picked: Int,
+    val correct: Boolean,
+    val answeredMillis: Long,
     val durationMillis: Long?,
 )

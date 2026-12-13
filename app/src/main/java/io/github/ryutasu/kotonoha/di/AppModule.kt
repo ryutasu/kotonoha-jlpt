@@ -17,7 +17,9 @@ object AppModule {
     @Provides
     @Singleton
     fun progressDatabase(@ApplicationContext context: Context): ProgressDatabase =
-        Room.databaseBuilder(context, ProgressDatabase::class.java, "progress.db").build()
+        Room.databaseBuilder(context, ProgressDatabase::class.java, "progress.db")
+            .addMigrations(*ProgressDatabase.MIGRATIONS)
+            .build()
 
     @Provides
     fun progressDao(db: ProgressDatabase): ProgressDao = db.dao()

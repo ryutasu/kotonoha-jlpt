@@ -44,6 +44,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.ryutasu.kotonoha.data.PracticeRepository
 import io.github.ryutasu.kotonoha.data.StudyRepository
 import io.github.ryutasu.kotonoha.data.TodaySummary
 import io.github.ryutasu.kotonoha.ui.components.Icons
@@ -51,6 +52,7 @@ import io.github.ryutasu.kotonoha.ui.theme.Kc
 import io.github.ryutasu.kotonoha.ui.theme.SerifJp
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
@@ -59,8 +61,9 @@ import javax.inject.Inject
 import kotlin.math.roundToInt
 
 @HiltViewModel
-class TodayViewModel @Inject constructor(repo: StudyRepository) : ViewModel() {
+class TodayViewModel @Inject constructor(repo: StudyRepository, practice: PracticeRepository) : ViewModel() {
     val summary: StateFlow<TodaySummary?> = repo.today().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val hasPractice: StateFlow<Boolean> = practice.groups.map { it.isNotEmpty() }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 }
 
 @Composable
@@ -70,9 +73,11 @@ fun TodayScreen(
     onOpenKanjiList: () -> Unit,
     onStartGrammar: () -> Unit,
     onOpenGrammarList: () -> Unit,
+    onOpenPractice: () -> Unit,
     vm: TodayViewModel = hiltViewModel(),
 ) {
     val s by vm.summary.collectAsStateWithLifecycle()
+    val hasPractice by vm.hasPractice.collectAsStateWithLifecycle()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -95,6 +100,7 @@ fun TodayScreen(
         Stats(summary)
         LinkRow("漢", "漢字一覽", "學習級數的漢字：讀音、筆順與例詞", onOpenKanjiList)
         LinkRow("文", "文法一覽", "學習級數的句型：意思、接續與例句", onOpenGrammarList)
+        if (hasPractice) LinkRow("題", "題目練習", "文字語彙、文法、讀解、聽解的練習題", onOpenPractice)
     }
 }
 

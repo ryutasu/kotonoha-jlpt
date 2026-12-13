@@ -1,5 +1,6 @@
 package io.github.ryutasu.kotonoha.data
 
+import io.github.ryutasu.kotonoha.core.backup.AttemptRecord
 import io.github.ryutasu.kotonoha.core.backup.Backup
 import io.github.ryutasu.kotonoha.core.backup.CardRecord
 import io.github.ryutasu.kotonoha.core.backup.LogRecord
@@ -149,6 +150,7 @@ class StudyRepository @Inject constructor(
             },
             logs = dao.allLogs().map { LogRecord(it.itemType, it.key, it.rating, it.reviewedMillis, it.durationMillis) },
             settings = settingsRepo.asMap(settingsRepo.current()),
+            attempts = dao.allAttempts().map { AttemptRecord(it.packId, it.questionKey, it.picked, it.correct, it.answeredMillis, it.durationMillis) },
         ),
     )
 
@@ -160,6 +162,9 @@ class StudyRepository @Inject constructor(
                 CardEntity(it.itemType, it.key, it.state, it.step, it.stability, it.difficulty, it.dueMillis, it.lastReviewMillis, it.introducedMillis)
             },
             b.logs.map { ReviewLogEntity(itemType = it.itemType, key = it.key, rating = it.rating, reviewedMillis = it.reviewedMillis, durationMillis = it.durationMillis) },
+            b.attempts.map {
+                AttemptEntity(packId = it.packId, questionKey = it.questionKey, picked = it.picked, correct = it.correct, answeredMillis = it.answeredMillis, durationMillis = it.durationMillis)
+            },
         )
         val restored = settingsRepo.fromMap(b.settings)
         settingsRepo.update { restored }

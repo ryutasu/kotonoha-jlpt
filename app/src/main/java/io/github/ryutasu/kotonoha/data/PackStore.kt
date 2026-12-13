@@ -11,6 +11,8 @@ import io.github.ryutasu.kotonoha.core.kanji.Kanji
 import io.github.ryutasu.kotonoha.core.pack.PackCheck
 import io.github.ryutasu.kotonoha.core.pack.PackKind
 import io.github.ryutasu.kotonoha.core.pack.PackMeta
+import io.github.ryutasu.kotonoha.core.practice.Passage
+import io.github.ryutasu.kotonoha.core.practice.Question
 import io.github.ryutasu.kotonoha.core.vocab.VocabExample
 import io.github.ryutasu.kotonoha.core.vocab.VocabRow
 import kotlinx.coroutines.Dispatchers
@@ -461,6 +463,45 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
                 conn.rawQuery("SELECT merge_key, pattern, $forms, connection FROM $alias.grammar WHERE level = ?", arrayOf(level.toString())).use { c ->
                     buildList { while (c.moveToNext()) add(GrammarOption(c.getString(0), c.getString(1), parseTags(c.getString(2)), c.getString(3))) }
                 }
+            }
+        }
+    }
+
+    /** Every question of every pack, in each pack's own (book) order. */
+    suspend fun questions(): List<Question> = withContext(Dispatchers.IO) {
+        query { conn, packs ->
+            packs.filter { (alias, _) -> hasTable(conn, alias, "question") }.flatMap { (alias, pack) ->
+                val ja = if (hasColumn(conn, alias, "question", "explanation_ja")) "explanation_ja" else "NULL"
+                conn.rawQuery(
+                    "SELECT question_key, level, section, subtype, exam_ref, passage_key, stem, choices, answer, explanation_zh, $ja, audio_media_key " +
+                        "FROM $alias.question ORDER BY rowid",
+                    null,
+                ).use { c ->
+                    buildList {
+                        while (c.moveToNext()) {
+                            add(
+                                Question(
+                                    packId = pack.meta.packId, packTitle = pack.meta.title, key = c.getString(0),
+                                    level = if (c.isNull(1)) null else c.getInt(1), section = c.getString(2), subtype = c.getString(3),
+                                    examRef = c.getString(4), passageKey = c.getString(5), stem = c.getString(6) ?: "",
+                                    choices = parseTags(c.getString(7)), answer = c.getInt(8), explanationZh = c.getString(9),
+                                    explanationJa = c.getString(10), audioMediaKey = c.getString(11),
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** The reading text or listening script [key] of pack [packId]. */
+    suspend fun passage(packId: String, key: String): Passage? = withContext(Dispatchers.IO) {
+        query { conn, packs ->
+            val alias = packs.firstOrNull { it.second.meta.packId == packId }?.first ?: return@query null
+            if (!hasTable(conn, alias, "passage")) return@query null
+            conn.rawQuery("SELECT title, ruby, zh, audio_media_key FROM $alias.passage WHERE passage_key = ?", arrayOf(key)).use { c ->
+                if (c.moveToFirst()) Passage(key, c.getString(0), c.getString(1) ?: "", c.getString(2), c.getString(3)) else null
             }
         }
     }
