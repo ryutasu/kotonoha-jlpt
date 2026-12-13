@@ -87,10 +87,12 @@ def add_ichisatsu(db, data, sid, level):
     grammar, examples = [], []
     for g in data["grammar"]:
         key = f"{sid}:g:{g['no']}"
-        grammar.append(dict(grammar_key=key, merge_key=nfkc(g["pattern"]), source_id=sid, level=level,
+        mk, other = markup.grammar_merge_key(ichisatsu.expand_variants(g["pattern"]))
+        grammar.append(dict(grammar_key=key, merge_key=mk, source_id=sid, level=level,
                             pattern=g["pattern"], meaning_zh=None, connection=g["connection"] or None,
                             note="\n".join(g["notes"]) or None, sort_key=g["no"], meaning_ja=g["meaning"],
-                            forms=json.dumps(g["forms"], ensure_ascii=False), chapter=g["chapter"]))
+                            forms=json.dumps(list(dict.fromkeys(g["forms"] + other)), ensure_ascii=False),
+                            chapter=g["chapter"]))
         examples += [dict(grammar_key=key, ord=o, ja=strip_marks(ex), ruby=b(ex), source_id=sid)
                      for o, ex in enumerate(g["examples"], 1)]
     kpack.insert(db, "grammar", grammar)

@@ -559,3 +559,18 @@ def parse_book(pages, ruby_pages=None, column_pages=None):
     out["passages"] = vp + gp + rp + mp
     out["unanswered_reading"] = [(q["page"], q["stem"][:30]) for q in unanswered]
     return out
+
+
+def expand_variants(pattern):
+    """Spell out this book's shorthand as '/'-separated forms for markup.grammar_merge_key (§4.8.1).
+
+    '〜ないでは（ずには）おかない' -> '〜ないではおかない / 〜ずにはおかない': a parenthesis that does not start
+    with 〜 replaces everything between the leading 〜 and itself. 'お / ご〜願う' -> 'お〜願う / ご〜願う'.
+    """
+    m = re.match(r"^([〜～]?)([^（(〜～]+)[（(]([^〜～）)]+)[）)](.*)$", pattern)
+    if m:
+        pattern = f"{m[1]}{m[2]}{m[4]} / {m[1]}{m[3]}{m[4]}"
+    m = re.match(r"^(\S{1,2})\s*/\s*(\S{1,2})([〜～].+)$", pattern)
+    if m:
+        pattern = f"{m[1]}{m[3]} / {m[2]}{m[3]}"
+    return pattern

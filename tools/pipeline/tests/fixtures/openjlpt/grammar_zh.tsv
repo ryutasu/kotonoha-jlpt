@@ -1,0 +1,12 @@
+# id	field	en（上游原文，改了就要重翻）	zh
+ni-time	pattern	〜に（time）	〜に（時間）
+ni-time	meaning	at; on; in (a specific point in time)	在（某個時間點）
+ni-time	notes	Used with clock times, dates, days of the week and months. Relative words such as 今日, 明日, 毎日 and 来週 take no に.	用於鐘點、日期、星期和月份。今日、明日、毎日、来週 等相對時間詞不加 に。
+ni-time	ex1	I get up at seven every morning.	我每天早上七點起床。
+ni-time	ex2	I'm meeting a friend on Sunday.	我星期天要和朋友見面。
+ni-time	ex3	I'm going back to my country in August.	我八月要回國。
+de-wa-arimasen-ja-nai	meaning	is not; am not; are not	不是
+de-wa-arimasen-ja-nai	notes	じゃありません and じゃないです are more conversational polite forms. Past: ではありませんでした / じゃなかった. い-adjectives use 〜くない instead.	じゃありません 和 じゃないです 是較口語的禮貌形。過去式：ではありませんでした／じゃなかった。い形容詞改用 〜くない。
+de-wa-arimasen-ja-nai	ex1	I'm not a teacher. I'm a student.	我不是老師，是學生。
+de-wa-arimasen-ja-nai	ex2	Today isn't a day off.	今天不是休假日。
+de-wa-arimasen-ja-nai	ex3	This town isn't very lively.	這個城鎮不太熱鬧。

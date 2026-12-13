@@ -47,3 +47,14 @@ def problems(text: str) -> list[str]:
     if depth != 0:
         out.append("unbalanced <b>")
     return out
+
+
+def grammar_merge_key(pattern: str) -> tuple[str, list[str]]:
+    """Grammar pattern -> (merge_key, other forms), docs/content-pack.md §4.8.1. Parsers expand alternatives first."""
+    s = re.sub(r"\([^()]*\)", "", unicodedata.normalize("NFKC", pattern))  # NFKC turns （）／～ into ()/~
+    forms = []
+    for part in s.split("/"):
+        part = re.sub(r"\s+", "", part).replace("~", "〜").strip("〜")
+        if part and part not in forms:
+            forms.append(part)
+    return forms[0], forms[1:]

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ni-time",
+  "pattern": "〜に（time）",
+  "romaji": "ni (time)",
+  "level": "N5",
+  "meaning": "at; on; in (a specific point in time)",
+  "formation": "Noun + に",
+  "examples": [
+   {
+    "ja": "毎朝7時に起きます。",
+    "furigana": "{毎朝|まいあさ}7{時|じ}に{起|お}きます。",
+    "en": "I get up at seven every morning."
+   },
+   {
+    "ja": "日曜日に友達と会います。",
+    "furigana": "{日曜日|にちようび}に{友達|ともだち}と{会|あ}います。",
+    "en": "I'm meeting a friend on Sunday."
+   },
+   {
+    "ja": "8月に国へ帰ります。",
+    "furigana": "8{月|がつ}に{国|くに}へ{帰|かえ}ります。",
+    "en": "I'm going back to my country in August."
+   }
+  ],
+  "tags": [
+   "particle",
+   "time"
+  ],
+  "notes": "Used with clock times, dates, days of the week and months. Relative words such as 今日, 明日, 毎日 and 来週 take no に."
+ },
+ {
+  "id": "de-wa-arimasen-ja-nai",
+  "pattern": "〜ではありません / 〜じゃない",
+  "romaji": "de wa arimasen / ja nai",
+  "level": "N5",
+  "meaning": "is not; am not; are not",
+  "formation": "Noun + ではありません / na-Adj + ではありません / Noun + じゃない / na-Adj + じゃない",
+  "examples": [
+   {
+    "ja": "私は先生ではありません。学生です。",
+    "furigana": "{私|わたし}は{先生|せんせい}ではありません。{学生|がくせい}です。",
+    "en": "I'm not a teacher. I'm a student."
+   },
+   {
+    "ja": "今日は休みじゃない。",
+    "furigana": "{今日|きょう}は{休|やす}みじゃない。",
+    "en": "Today isn't a day off."
+   },
+   {
+    "ja": "この町はあまりにぎやかではありません。",
+    "furigana": "この{町|まち}はあまりにぎやかではありません。",
+    "en": "This town isn't very lively."
+   }
+  ],
+  "tags": [
+   "copula",
+   "negation"
+  ],
+  "notes": "じゃありません and じゃないです are more conversational polite forms. Past: ではありませんでした / じゃなかった. い-adjectives use 〜くない instead."
+ }
+]
