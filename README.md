@@ -41,5 +41,6 @@ APP 的學習資料放在「內容包」（副檔名 `.kpack`）裡，和 APP �
 | 單字、繁中釋義、例句 | egg rolls《JLPT N1–N5 一万词》<https://github.com/5mdld/anki-jlpt-decks> | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)（禁止商業使用） |
 | 漢字字典 | KANJIDIC2，Electronic Dictionary Research and Development Group | [CC BY-SA 4.0](https://www.edrdg.org/edrdg/licence.html) |
 | 筆順 | KanjiVG，Ulrich Apel | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| 文法句型、解說、例句 | OpenJLPT <https://github.com/evanclan/OpenJLPT>；繁體中文由言の葉翻譯（改作） | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
 每個版本都附 `LICENSES.md`，列出完整署名。市售書籍、JLPT 歷年試題與第三方音檔不收錄在本倉庫或公開內容包中。

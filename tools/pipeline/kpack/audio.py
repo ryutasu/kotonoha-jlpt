@@ -3,6 +3,7 @@ import dataclasses
 import hashlib
 import json
 import random
+import re
 import sqlite3
 import subprocess
 import time
@@ -245,3 +246,42 @@ def _table(title: str, head: list[str], rows: list) -> list[str]:
         return [f"\n## {title}\n", "無。"]
     return ([f"\n## {title}（{len(rows):,}）\n", "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
             + ["| " + " | ".join(str(x).replace("|", "\\|") for x in r) + " |" for r in rows])
+
+
+def release(dist: Path, version: str) -> tuple[dict, str]:
+    """Manifest and Release notes for the audio packs in dist; refuse when a report lists missing clips."""
+    files, base = [], None
+    for f in sorted(dist.glob("*.kpack")):
+        missing = re.search(r"缺 ([\d,]+) 段", f.with_suffix(".md").read_text(encoding="utf-8"))
+        if not missing or missing[1] != "0":
+            raise ValueError(f"{f.name} 缺音檔，先補齊再發佈（見 {f.with_suffix('.md').name}）")
+        db = sqlite3.connect(f)
+        meta = dict(db.execute("SELECT key, value FROM pack_meta"))
+        media, = db.execute("SELECT count(*) FROM media").fetchone()
+        db.close()
+        base = meta["base_pack_version"]
+        files.append(dict(file=f.name, title=meta["title"], media=media, size=f.stat().st_size,
+                          sha256=hashlib.sha256(f.read_bytes()).hexdigest()))
+    if not files:
+        raise ValueError(f"{dist} 沒有音檔包")
+    rows = "\n".join(f"| `{x['file']}` | {x['title']} | {x['media']:,} | {x['size'] / 1e6:.1f} MB |" for x in files)
+    sums = "\n".join(f"- `{x['file']}`：`{x['sha256']}`" for x in files)
+    notes = f"""## 內容
+言の葉的單字與例句錄音，以 VOICEVOX 的「四国めたん」語音合成，對應公開內容包 {base} 起的單字與例句。
+
+| 檔案 | 內容 | 音檔段數 | 大小 |
+|---|---|---|---|
+{rows}
+
+## 下載與使用
+1. 下載下方需要的音檔包：單字包涵蓋 N5–N1 全部單字；例句包依級數分開，只下載要學的級數即可。
+2. 在言の葉 APP（0.2.0 以上）的「書庫」選擇「匯入內容包」，選取下載的 `.kpack` 檔。
+3. 匯入後，單字卡與例句會播放錄音；沒有錄音的項目仍使用手機內建的日語語音。
+
+## 檔案完整性（SHA-256）
+{sums}
+
+## 授權
+VOICEVOX:四国めたん。音檔依 VOICEVOX 與四国めたん音源利用規約（https://zunko.jp/con_ongen_kiyaku.html ）使用；朗讀的文字來自言の葉公開內容包，完整署名見附件中各音檔包的 `-LICENSES.md`。
+"""
+    return dict(version=version, base_pack_version=base, files=files), notes
