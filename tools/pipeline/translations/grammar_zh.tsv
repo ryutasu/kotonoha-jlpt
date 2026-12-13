@@ -425,3 +425,518 @@ to-iu-named	notes	Introduces a name the listener may not know.	用來介紹對�
 to-iu-named	ex1	This is a dish called sukiyaki.	這是一道叫做壽喜燒的料理。
 to-iu-named	ex2	I work part-time at a shop called Sakura.	我在一家叫做「櫻」的店打工。
 to-iu-named	ex3	There was a call from someone named Yamada.	有一位叫做山田的人打電話來。
+ageru-kureru-morau	meaning	give (to someone else); give (to me or my group); receive	給（別人）；（別人）給我（或我方）；收到、得到
+ageru-kureru-morau	formation	Noun (receiver) + に + Noun + を + あげる / Noun (giver) + が + Noun + を + くれる / Noun (giver) + に + Noun + を + もらう	名詞（接受者）＋に＋名詞＋を＋あげる／名詞（給予者）＋が＋名詞＋を＋くれる／名詞（給予者）＋に＋名詞＋を＋もらう
+ageru-kureru-morau	notes	くれる is used only when the receiver is the speaker or someone in the speaker's group. With もらう the giver can be marked with に or から.	くれる 只用在接受者是說話者或說話者這一方的人時。もらう 的給予者可以用 に 或 から 標示。
+ageru-kureru-morau	ex1	I gave my old game to my little brother.	我把舊遊戲給了弟弟。
+ageru-kureru-morau	ex2	My older sister gave me a cute bag for my birthday.	姊姊在我生日時送了我一個可愛的包包。
+ageru-kureru-morau	ex3	I got a souvenir from my friend's trip.	朋友送了我旅行帶回來的伴手禮。
+te-ageru	meaning	do something for someone (as a favor)	為別人做（某事）
+te-ageru	notes	Said directly to a superior it can sound condescending; use the humble お〜しましょうか (お持ちしましょうか) instead.	直接對長輩、上司說可能顯得高高在上，要改用謙讓的 お〜しましょうか（お持ちしましょうか）。
+te-ageru	ex1	I helped my little sister with her homework.	我幫妹妹做了功課。
+te-ageru	ex2	I showed someone who was lost how to get to the station.	我告訴迷路的人怎麼去車站。
+te-ageru	ex3	That looks heavy. Want me to carry it for you?	看起來好重喔，我幫你拿吧？
+te-kureru	meaning	someone does something for me (or my group)	（別人）為我（或我方）做某事
+te-kureru	notes	The subject is the person doing the favor; the one who benefits is the speaker or someone close to them.	主語是幫忙的人；受益的是說話者或和說話者親近的人。
+te-kureru	ex1	A friend helped me move.	朋友幫我搬了家。
+te-kureru	ex2	My father drove me to the station.	爸爸開車送我到車站。
+te-kureru	ex3	My mother makes me a boxed lunch every morning.	媽媽每天早上幫我做便當。
+te-morau	meaning	have someone do something (for me); get someone to do	請別人（為我）做某事；得到別人幫忙做
+te-morau	notes	The receiver of the favor is the subject, and the person who does the action is marked with に.	受到幫忙的人是主語，做動作的人用 に 標示。
+te-morau	ex1	I had a senior student look over my report.	我請學長幫我看了報告。
+te-morau	ex2	I had a friend take my picture.	我請朋友幫我拍了照。
+te-morau	ex3	I had the teacher explain the parts I didn't understand.	不懂的地方我請老師解釋了。
+te-kudasaru-te-itadaku	meaning	(honorific) someone kindly does for me; (humble) I receive the favor of someone doing	（尊敬）對方為我做；（謙讓）承蒙對方為我做
+te-kudasaru-te-itadaku	notes	くださる is the honorific version of くれる (ます-form: くださいます); いただく is the humble version of もらう.	くださる 是 くれる 的尊敬語（ます形：くださいます）；いただく 是 もらう 的謙讓語。
+te-kudasaru-te-itadaku	ex1	My teacher kindly corrected my essay.	老師幫我修改了作文。
+te-kudasaru-te-itadaku	ex2	The hotel staff kindly told me about a good restaurant.	飯店的人告訴我一家好吃的店。
+te-kudasaru-te-itadaku	ex3	Thank you very much for coming today.	今天謝謝您特地前來。
+te-iku	meaning	do something and go; go on doing (from now into the future)	做了再走；（從現在起）一直…下去
+te-iku	notes	Movement or change away from the speaker, or from now toward the future. Compare 〜てくる.	表示離開說話者的移動或變化，或從現在往未來的變化。比較 〜てくる。
+te-iku	ex1	It looks like rain, so I'll take an umbrella.	好像要下雨了，我帶傘去。
+te-iku	ex2	It will probably keep getting colder from now on.	接下來大概會越來越冷吧。
+te-iku	ex3	If you have time, won't you have some tea before you go?	有時間的話，要不要喝杯茶再走？
+te-kuru	meaning	do something and come back; come doing; (change) up to now; start to	去做了再回來；…著過來；（變化）到現在為止；開始…起來
+te-kuru	notes	Movement or change toward the speaker, or from the past up to now. 行ってきます literally means 'I'll go and come back.'	表示朝向說話者的移動或變化，或從過去到現在的變化。行ってきます 字面上是「我去了就回來」。
+te-kuru	ex1	I'm just popping out to the convenience store.	我去一下便利商店。
+te-kuru	ex2	I've gradually started to understand Japanese.	我漸漸懂日文了。
+te-kuru	ex3	I'm starting to get hungry.	肚子餓起來了。
+te-shimau-chau	meaning	finish completely; do by accident; end up doing (with regret)	（完全）做完；不小心做了；（遺憾地）…了
+te-shimau-chau	notes	In speech 〜てしまう contracts to 〜ちゃう, and 〜でしまう to 〜じゃう (飲んじゃう).	口語中 〜てしまう 縮約成 〜ちゃう，〜でしまう 縮約成 〜じゃう（飲んじゃう）。
+te-shimau-chau	ex1	I left my umbrella on the train.	我把傘忘在電車上了。
+te-shimau-chau	ex2	This book was so interesting that I read the whole thing in one night.	這本書太有趣了，我一個晚上就看完了。
+te-shimau-chau	ex3	Oops, I ate all the cake.	啊，我把蛋糕全吃光了。
+te-oku	meaning	do in advance (to prepare); do and leave as is	事先做好（準備）；做了之後保持原狀
+te-oku	notes	In casual speech 〜ておく often becomes 〜とく (買っとく), and 〜でおく becomes 〜どく (読んどく).	口語中 〜ておく 常變成 〜とく（買っとく），〜でおく 變成 〜どく（読んどく）。
+te-oku	ex1	I'll book the hotel before the trip.	旅行前我會先訂好飯店。
+te-oku	ex2	I chilled the drinks for the party.	為了派對，我先把飲料冰好了。
+te-oku	ex3	Please leave the air conditioner on.	冷氣請開著不要關。
+te-miru	meaning	try doing (to see what it is like)	試著做做看
+te-miru	notes	Means trying something out to see the result, not making an effort to do something difficult.	表示試試看、看看結果，不是努力去做困難的事。
+te-miru	ex1	May I try this shirt on?	這件襯衫可以試穿嗎？
+te-miru	ex2	I went to check out the new ramen shop.	我去了新開的拉麵店看看。
+te-miru	ex3	I want to try making Japanese food myself.	我想自己試著做日本料理。
+te-aru	meaning	has been done (and stays that way); resulting state of a deliberate action	（已經被做好）…著；有人刻意做的動作所留下的狀態
+te-aru	notes	Used with transitive verbs, and the object usually takes が. It implies someone did it on purpose, unlike 〜ている with intransitive verbs (窓が開いている).	和他動詞連用，受詞通常用 が。表示有人刻意做的，和自動詞的 〜ている（窓が開いている）不同。
+te-aru	ex1	There's a map put up at the entrance.	入口貼著地圖。
+te-aru	ex2	Plates had been set out on the table.	桌上擺著盤子。
+te-aru	ex3	If you want beer, I've put some in the fridge.	啤酒的話，我放在冰箱裡了喔。
+toki	meaning	when; at the time when	…的時候
+toki	notes	The verb's tense shows the order: 行くとき means before or on the way (the going isn't finished yet); 行ったとき means after arriving. Often written 時 in kanji.	動詞的時態表示先後：行くとき 是出發前或途中（還沒到）；行ったとき 是到了之後。常寫成漢字 時。
+toki	ex1	When I was a child, I often swam in the river.	小時候我常在河裡游泳。
+toki	ex2	I bought a new bag before my trip to Japan.	去日本之前，我買了新包包。
+toki	ex3	When I went to Japan, I bought souvenirs for my friends there.	去日本的時候，我買了伴手禮給那裡的朋友。
+aida-aida-ni	meaning	while; during (the whole time); at some point during	在…期間（一直）；在…期間（的某個時候）
+aida-aida-ni	notes	間 means the action continues through the whole period; 間に means it happens at some point within the period.	間 表示動作持續整段期間；間に 表示在這段期間內的某個時間點發生。
+aida-aida-ni	ex1	I stayed at my grandfather's house during the summer vacation.	暑假期間我都待在爺爺家。
+aida-aida-ni	ex2	I cleaned my room while my mother was asleep.	我趁媽媽睡覺的時候打掃了房間。
+aida-aida-ni	ex3	I read a book the whole time I was waiting for the train.	等電車的時候，我一直在看書。
+sou-da-appearance	pattern	〜そうだ（appearance）	〜そうだ（樣態）
+sou-da-appearance	meaning	looks like; seems; looks about to	看起來…、好像快要…
+sou-da-appearance	notes	A judgment from what you see. いい → よさそう, ない → なさそう. Not used with adjectives for plainly visible traits (赤い, かわいい); かわいそう means 'pitiful'.	根據看到的樣子判斷。いい→よさそう，ない→なさそう。一眼就看得出的特徵（赤い、かわいい）不用；かわいそう 是「可憐」的意思。
+sou-da-appearance	ex1	That curry looks spicy.	那個咖哩看起來好辣。
+sou-da-appearance	ex2	The sky is dark. It looks like it's going to rain.	天空好暗，好像快要下雨了。
+sou-da-appearance	ex3	My grandfather, whom I hadn't seen in a while, looked well.	好久不見的爺爺看起來很有精神。
+sou-da-hearsay	pattern	〜そうだ（hearsay）	〜そうだ（傳聞）
+sou-da-hearsay	meaning	I heard that; they say that	聽說…、據說…
+sou-da-hearsay	notes	Attaches to full plain forms, unlike the 'looks like' そうだ, which attaches to stems. It has no past or negative form.	接在完整的普通形後面；表示「看起來」的 そうだ 則接在語幹後面。沒有過去式和否定形。
+sou-da-hearsay	ex1	The weather forecast says it will snow tomorrow.	氣象預報說明天會下雪。
+sou-da-hearsay	ex2	I heard the bookstore in front of the station is closing down next month.	聽說車站前的書店下個月要收了。
+sou-da-hearsay	ex3	I hear Lin's older brother is a doctor.	聽說林同學的哥哥是醫生。
+rashii	pattern	〜らしい（hearsay/conjecture）	〜らしい（傳聞・推測）
+rashii	meaning	apparently; it seems; I hear	好像…、似乎…、聽說…
+rashii	notes	Based on something heard or read, so the speaker sounds a little detached. The 'typical of' らしい (男らしい) is a separate N3 point.	根據聽到或讀到的消息，所以語氣比較客觀疏離。表示「有…的樣子」的 らしい（男らしい）是另一個 N3 文法。
+rashii	ex1	Apparently a new café has opened near the station.	車站附近好像開了一家新的咖啡店。
+rashii	ex2	The light in the room is off. Looks like they've already gone to bed.	房間的燈關了，好像已經睡了。
+rashii	ex3	Apparently that shop's ramen is really famous.	那家店的拉麵好像很有名。
+you-da	meaning	it seems; it appears (judging from evidence)	好像…、似乎…（根據跡象判斷）
+you-da	notes	A somewhat formal way to state a judgment from what you observe or feel; みたいだ is the casual equivalent. The 'like, as if' use is covered at N3.	根據觀察或感覺做判斷，語氣稍微正式；口語說法是 みたいだ。「像…一樣」的用法在 N3。
+you-da	ex1	It seems nobody's here.	好像沒有人在呢。
+you-da	ex2	I seem to have caught a cold; my throat has hurt since this morning.	我好像感冒了，從早上就喉嚨痛。
+you-da	ex3	It seems cold outside. Everyone is wearing a coat.	外面好像很冷，大家都穿著大衣。
+mitai	meaning	seems like; looks like; like (casual)	好像…、像…一樣（口語）
+mitai	notes	Casual equivalent of ようだ. It attaches directly to nouns and na-adjectives (静かみたい) without な or の. Before a noun it becomes みたいな.	ようだ 的口語說法。直接接在名詞和な形容詞後面（静かみたい），不加 な 或 の。接名詞時變成 みたいな。
+mitai	ex1	Sounds like someone has come to the room next door.	隔壁房間好像有人來了。
+mitai	ex2	She doesn't seem very cheerful today, does she?	她今天好像沒什麼精神耶。
+mitai	ex3	This cake is just like a store-bought one!	這個蛋糕好像店裡賣的一樣！
+sugiru	meaning	too; too much; excessively	太…、過於…
+sugiru	notes	Conjugates like a Group 2 verb (すぎた, すぎて). いい → よすぎる, and the adjective ない → なさすぎる.	變化和第二類（一段）動詞一樣（すぎた、すぎて）。いい→よすぎる，形容詞 ない→なさすぎる。
+sugiru	ex1	I drank too much last night, and now I have a headache.	昨晚喝太多了，頭好痛。
+sugiru	ex2	These shoes are too big for me.	這雙鞋對我來說太大了。
+sugiru	ex3	This question is too easy, so it's boring.	這個問題太簡單了，好無聊。
+kata	meaning	how to; way of doing	…的方法、做法
+kata	notes	The result is a noun, so the object takes の instead of を (日本語の話し方). With する-verbs: 勉強のしかた.	結果是名詞，所以受詞用 の 不用 を（日本語の話し方）。する動詞要說：勉強のしかた。
+kata	ex1	Please show me how to use this machine.	請教我這台機器的使用方法。
+kata	ex2	I don't know how to read this kanji.	我不知道這個漢字怎麼唸。
+kata	ex3	I learned how to make tasty miso soup from my grandmother.	我跟奶奶學了美味味噌湯的做法。
+chuu-juu	meaning	in the middle of; during (ちゅう); throughout; all over (じゅう)	正在…中、…期間（ちゅう）；整個…、遍及（じゅう）
+chuu-juu	notes	ちゅう marks an ongoing activity or a period (会議中, 午前中, 今週中); じゅう means 'throughout' a time or place (一日中, 世界中).	ちゅう 表示正在進行的活動或一段期間（会議中、午前中、今週中）；じゅう 表示「整個」時間或地方（一日中、世界中）。
+chuu-juu	ex1	My father is on the phone right now.	我爸爸現在正在講電話。
+chuu-juu	ex2	It rained all day yesterday.	昨天下了一整天的雨。
+chuu-juu	ex3	This song is known all over the world.	這首歌全世界都知道。
+tsumori	meaning	intend to; plan to	打算…
+tsumori	notes	States a firm personal intention. 〜つもりはない means 'have no intention of'. Asking a superior 〜つもりですか can sound blunt.	表示個人明確的打算。〜つもりはない 是「沒有…的打算」。問長輩、上司 〜つもりですか 可能顯得不禮貌。
+tsumori	ex1	I intend to travel around Hokkaido during the summer break.	暑假我打算去北海道旅行。
+tsumori	ex2	I intend not to drink alcohol today.	我今天打算不喝酒。
+tsumori	ex3	What do you plan to do after you graduate from university?	大學畢業後你打算做什麼？
+yotei	meaning	plan to; be scheduled to	預定…、計畫…
+yotei	notes	Refers to a fixed schedule or arrangement, often involving other people; more objective than つもり.	指已經定好的行程或安排，常牽涉到其他人；比 つもり 客觀。
+yotei	ex1	I'm planning to move to Osaka next month.	我預定下個月搬到大阪。
+yotei	ex2	The meeting is scheduled to end at three.	會議預定三點結束。
+yotei	ex3	Departure is scheduled for eight in the morning.	預定早上八點出發。
+koto-ni-suru	meaning	decide to	決定…
+koto-ni-suru	notes	A decision made by the speaker; compare 〜ことになる. 〜ことにしている (N3) means 'make it a rule to'.	說話者自己做的決定；比較 〜ことになる。〜ことにしている（N3）是「習慣、規定自己…」。
+koto-ni-suru	ex1	I decided to walk every morning for my health.	為了健康，我決定每天早上走路。
+koto-ni-suru	ex2	It was expensive, so I decided not to buy it.	太貴了，所以我決定不買。
+koto-ni-suru	ex3	It's already late, so let's take a taxi home.	已經很晚了，我們搭計程車回去吧。
+koto-ni-naru	meaning	it has been decided that; it turns out that	決定…（由別人或情況決定）；結果變成…
+koto-ni-naru	notes	Presents a decision as made by others or by circumstances. People also use it for their own decisions to sound less assertive.	表示由別人或情況做出的決定。自己的決定也常用這個說法，聽起來比較不強勢。
+koto-ni-naru	ex1	It's been decided that I'll work at the Nagoya store from next spring.	明年春天起，我要到名古屋的分店工作。
+koto-ni-naru	ex2	It's been settled that the whole class will have a barbecue this Sunday.	這個星期天，全班決定一起去烤肉。
+koto-ni-naru	ex3	It turns out I'll be giving a speech at my friend's wedding.	朋友的婚禮上，結果由我來致詞。
+koto-ga-dekiru	meaning	can; be able to; be possible to	能夠…、可以…
+koto-ga-dekiru	notes	A bit more formal than the potential form. Also used for what is possible or allowed (ここでたばこを吸うことはできません).	比可能形稍微正式。也用來表示可能或允許的事（ここでたばこを吸うことはできません）。
+koto-ga-dekiru	ex1	At this library, you can borrow books for two weeks.	這間圖書館的書可以借兩個星期。
+koto-ga-dekiru	ex2	My little sister can play the piano.	妹妹會彈鋼琴。
+koto-ga-dekiru	ex3	You can't see Mt. Fuji from here.	從這裡看不到富士山。
+eru-rareru-potential	pattern	〜える / 〜られる（potential）	〜える / 〜られる（可能）
+eru-rareru-potential	meaning	can; be able to (potential form)	能、會（可能形）
+eru-rareru-potential	formation	Verb-dict (Group 1: final u → e) + る / Verb-nai stem + られる (Group 2)	動詞辭書形（第一類動詞：字尾 う段→え段）＋る／動詞ない形（去ない）＋られる（第二類動詞）
+eru-rareru-potential	notes	Irregular: する → できる, 来る → 来られる. The object often takes が instead of を. In casual speech Group 2 verbs often drop ら (見れる).	不規則：する→できる，来る→来られる。受詞常用 が 不用 を。口語中第二類動詞常省略 ら（見れる）。
+eru-rareru-potential	ex1	I can read about two hundred kanji.	我大概會讀兩百個漢字。
+eru-rareru-potential	ex2	My older brother can't eat spicy food.	哥哥不敢吃辣。
+eru-rareru-potential	ex3	Can you come to the party tomorrow?	明天的派對你能來嗎？
+reru-rareru-passive	pattern	〜れる / 〜られる（passive）	〜れる / 〜られる（被動）
+reru-rareru-passive	meaning	be done (by someone); passive voice	被…（被動形）
+reru-rareru-passive	formation	Verb-nai stem + れる (Group 1) / Verb-nai stem + られる (Group 2)	動詞ない形（去ない）＋れる（第一類動詞）／動詞ない形（去ない）＋られる（第二類動詞）
+reru-rareru-passive	notes	Irregular: する → される, 来る → 来られる. The doer is marked with に. Often shows that the subject was troubled by someone's action (雨に降られた).	不規則：する→される，来る→来られる。做動作的人用 に 標示。常表示主語因別人的行為而困擾（雨に降られた）。
+reru-rareru-passive	ex1	My essay was praised by my teacher.	我的作文被老師稱讚了。
+reru-rareru-passive	ex2	Someone stepped on my foot on the train.	在電車裡被人踩到腳。
+reru-rareru-passive	ex3	This temple was built six hundred years ago.	這座寺廟建於六百年前。
+seru-saseru	meaning	make someone do; let someone do (causative)	讓（某人）做、叫（某人）做（使役形）
+seru-saseru	formation	Verb-nai stem + せる (Group 1) / Verb-nai stem + させる (Group 2)	動詞ない形（去ない）＋せる（第一類動詞）／動詞ない形（去ない）＋させる（第二類動詞）
+seru-saseru	notes	Irregular: する → させる, 来る → 来させる. With intransitive verbs the person takes を; with transitive verbs, に. Context decides 'make' or 'let'.	不規則：する→させる，来る→来させる。自動詞的話，做動作的人用 を；他動詞用 に。是「強迫」還是「允許」要看上下文。
+seru-saseru	ex1	My mother makes my little brother eat vegetables every day.	媽媽每天叫弟弟吃蔬菜。
+seru-saseru	ex2	The coach made the players run every day.	教練每天叫選手們跑步。
+seru-saseru	ex3	My son said he wanted to go, so I let him travel on his own.	兒子說他想去，所以我讓他一個人去旅行。
+serareru-saserareru	meaning	be made to do (against one's will)	被迫做…（違反自己的意願）
+serareru-saserareru	formation	Verb-nai stem + せられる (Group 1; short form される) / Verb-nai stem + させられる (Group 2)	動詞ない形（去ない）＋せられる（第一類動詞；縮短形為 される）／動詞ない形（去ない）＋させられる（第二類動詞）
+serareru-saserareru	notes	Irregular: する → させられる, 来る → 来させられる. The short Group 1 form (待たされる) is common in speech, but not with verbs ending in す (話させられる).	不規則：する→させられる，来る→来させられる。第一類動詞的縮短形（待たされる）在口語中很常見，但字尾是 す 的動詞不用（話させられる）。
+serareru-saserareru	ex1	When I was a child, my mother made me practice the piano every day.	小時候媽媽每天逼我練鋼琴。
+serareru-saserareru	ex2	I was kept waiting at the station for a whole thirty minutes.	我在車站足足被迫等了三十分鐘。
+serareru-saserareru	ex3	I was made to sing at the company drinking party.	在公司聚餐時被迫唱了歌。
+ou-you	meaning	let's (casual); I'll (volitional form)	…吧（口語）；我要…（意向形）
+ou-you	formation	Verb-dict (Group 1: final u → o) + う / Verb-stem + よう (Group 2)	動詞辭書形（第一類動詞：字尾 う段→お段）＋う／動詞ます形（去ます）＋よう（第二類動詞）
+ou-you	notes	Irregular: する → しよう, 来る → 来よう. The plain equivalent of 〜ましょう.	不規則：する→しよう，来る→来よう。是 〜ましょう 的普通形。
+ou-you	ex1	That was tiring, huh? Let's take a short break.	好累喔，稍微休息一下吧。
+ou-you	ex2	Let's watch a movie together this weekend.	週末一起去看電影嘛。
+ou-you	ex3	Right, starting today I'll write in my diary every day.	好，從今天起每天都要寫日記。
+you-to-omou	meaning	be thinking of doing; plan to	打算…、想要…
+you-to-omou	notes	〜と思う often reports a decision made just now; 〜と思っている shows a plan held for some time. Softer than つもり.	〜と思う 常表示剛做的決定；〜と思っている 表示一段時間以來的打算。語氣比 つもり 委婉。
+you-to-omou	ex1	I'm thinking of going to the beach this summer.	今年夏天我打算去海邊。
+you-to-omou	ex2	I think I'll get up early tomorrow and go for a run in the park.	明天我想早點起床去公園跑步。
+you-to-omou	ex3	I was going to buy a new computer, but I decided against it.	我本來想買新電腦，但後來作罷了。
+e-ro	meaning	do it! (imperative form; blunt command)	給我…！（命令形；粗魯的命令）
+e-ro	formation	Verb-dict (Group 1: final u → e) / Verb-stem + ろ (Group 2)	動詞辭書形（第一類動詞：字尾 う段→え段）／動詞ます形（去ます）＋ろ（第二類動詞）
+e-ro	notes	Irregular: する → しろ, 来る → 来い, くれる → くれ. Very blunt; heard mainly from men, on signs, in emergencies and in cheering (がんばれ).	不規則：する→しろ，来る→来い，くれる→くれ。語氣非常粗魯；主要出現在男性用語、標示、緊急情況和加油聲（がんばれ）。
+e-ro	ex1	Get up already! You'll be late.	快起床！要遲到了！
+e-ro	ex2	Look out! Stop!	危險！停下來！
+e-ro	ex3	Go for it! Just a little more!	加油！只差一點了！
+na-prohibition	pattern	〜な（prohibition）	〜な（禁止）
+na-prohibition	meaning	don't! (strong prohibition)	不准…！（強烈禁止）
+na-prohibition	notes	Very strong and blunt. Do not confuse it with the sentence-ending な that expresses feeling (いいな).	語氣非常強烈、粗魯。不要和表達感受的句尾 な（いいな）搞混。
+na-prohibition	ex1	It's dangerous, so don't swim in this river.	很危險，不准在這條河游泳。
+na-prohibition	ex2	Don't cry anymore. It's all right.	別再哭了，沒事的。
+na-prohibition	ex3	It says "Don't dump garbage here" on the wall.	牆上寫著「不准在這裡丟垃圾」。
+nasai	meaning	do (instruction from a parent, teacher, etc.)	要…、去…（父母、老師等的指示）
+nasai	notes	Softer than the imperative form but still a firm instruction; used by parents, teachers and in exam directions, never toward superiors.	比命令形緩和，但仍是明確的指示；用於父母、老師和考題說明，絕不對長輩、上司使用。
+nasai	ex1	It's already nine. Go to bed now.	已經九點了，快去睡覺。
+nasai	ex2	Read the following passage and answer the questions.	請閱讀下列文章並回答問題。
+nasai	ex3	Wash your hands before eating.	吃飯前要洗手。
+ba	meaning	if	如果…
+ba	notes	Focuses on the condition needed for a result. When the main clause is a request or invitation, たら is usually more natural unless the ば-clause is a state (ある, いる, adjectives).	著重在得到某結果所需的條件。後句是請求或邀約時，通常用 たら 比較自然，除非 ば 的子句是狀態（ある、いる、形容詞）。
+ba	ex1	If you go straight along this road, you'll reach the station.	沿著這條路直走，就會到車站。
+ba	ex2	If it's cheap, I'd like to buy it.	如果便宜的話，我想買。
+ba	ex3	If there's anything you don't understand, feel free to ask anytime.	如果有不懂的地方，隨時都可以問我。
+tara	meaning	if; when; after	如果…；…之後
+tara	notes	The most versatile conditional and very common in speech. With events certain to happen it means 'when/after'.	用途最廣的條件句，口語非常常用。用在一定會發生的事時，表示「…之後」。
+tara	ex1	Please call me when you get to the station.	到了車站請打電話給我。
+tara	ex2	If it rains tomorrow, let's watch a movie at home.	如果明天下雨，我們就在家看電影吧。
+tara	ex3	If you're hot, feel free to open the window.	如果覺得熱，可以開窗喔。
+nara	meaning	if (it's the case that); if you're talking about	如果是…的話；說到…的話
+nara	notes	Takes up what the listener said or a situation assumed to be true, then gives advice or an opinion. Unlike たら, the main action can come before the なら-clause.	接著對方說的話或假定為真的情況，給出建議或意見。和 たら 不同，主要的動作可以發生在 なら 子句之前。
+nara	ex1	If you're going to Kyoto, autumn is a good time.	如果要去京都，秋天最好喔。
+nara	ex2	If it's about computers, you should ask my older brother.	電腦的事的話，去問我哥哥就對了。
+nara	ex3	If you're that sleepy, why not go to bed early today?	那麼睏的話，今天早點睡如何？
+to	pattern	〜と（conditional）	〜と（條件）
+to	meaning	when; if; whenever (natural or automatic result)	一…就…；如果…就…（自然或必然的結果）
+to	notes	For natural results, how machines work, directions and habits. The main clause cannot be a request, wish or invitation.	用於自然的結果、機器的操作、指路和習慣。後句不能是請求、希望或邀約。
+to	ex1	When you press this button, tea comes out.	按下這個按鈕，就會有茶出來。
+to	ex2	When spring comes, the cherry blossoms bloom.	一到春天，櫻花就會開。
+to	ex3	If you turn right on this road, there's a post office on the left.	在這條路右轉，左邊就有郵局。
+te-mo-de-mo	meaning	even if; even though	即使…也…
+te-mo-de-mo	notes	With question words or いくら it means 'no matter ...' (何を食べても, いくら待っても).	和疑問詞或 いくら 連用時，表示「不管…都…」（何を食べても、いくら待っても）。
+te-mo-de-mo	ex1	Even if it rains, the game will go ahead.	即使下雨，比賽也照常舉行。
+te-mo-de-mo	ex2	No matter how much I practice, I just don't get any better.	不管怎麼練習，就是一直沒有進步。
+te-mo-de-mo	ex3	This shop is open even on Sundays.	這家店星期天也有開。
+noni-although	pattern	〜のに（although）	〜のに（逆接）
+noni-although	meaning	although; even though (with surprise or dissatisfaction)	明明…卻…（帶有意外或不滿）
+noni-although	notes	Carries surprise, disappointment or complaint. The main clause cannot be a request or intention; use けど or ても there.	帶有意外、失望或抱怨的語氣。後句不能是請求或意志，這時要用 けど 或 ても。
+noni-although	ex1	Even though I studied really hard, I failed the exam.	明明拚命讀書了，考試卻沒過。
+noni-although	ex2	Even though it's Sunday, I have to go to work.	明明是星期天，卻得去上班。
+noni-although	ex3	He didn't come, even though he promised.	明明約好了，他卻沒來。
+noni-purpose	pattern	〜のに（purpose）	〜のに（用途）
+noni-purpose	meaning	for; in order to (with use, time or cost)	用於…、為了…（說明用途、時間或費用）
+noni-purpose	notes	Usually followed by words like 使う, いい, 便利, 必要 or かかる. With a noun, just に is used (旅行に便利).	後面通常接 使う、いい、便利、必要、かかる 等詞。接名詞時只用 に（旅行に便利）。
+noni-purpose	ex1	This bag is handy for traveling.	這個包包去旅行很方便。
+noni-purpose	ex2	It takes twenty minutes to walk from my house to the station.	從我家走到車站要二十分鐘。
+noni-purpose	ex3	It cost about 100,000 yen to move.	搬家大約花了十萬日圓。
+node	meaning	because; since	因為…
+node	notes	Sounds softer and more objective than から, so it is preferred when giving reasons politely or apologizing.	聽起來比 から 柔和、客觀，所以禮貌地說明原因或道歉時比較常用。
+node	ex1	I have a headache, so I'm going home early today.	我頭痛，所以今天要早點回去。
+node	ex2	I have a test tomorrow, so I'm studying tonight.	明天有考試，所以今晚要讀書。
+node	ex3	The roads were crowded, so I was a little late.	路上塞車，所以我遲到了一點。
+te-reason	pattern	〜て（reason）	〜て（原因）
+te-reason	meaning	because; so (cause of a feeling or state)	因為…（引起感受或狀態的原因）
+te-reason	notes	The second part is usually a feeling, a potential form or a result, not a request or intention (use から or ので for those). Negative: 〜なくて (会えなくて寂しい).	後半通常是感受、可能形或結果，不能是請求或意志（這時用 から 或 ので）。否定：〜なくて（会えなくて寂しい）。
+te-reason	ex1	I was surprised to hear the news.	聽到這個消息，我嚇了一跳。
+te-reason	ex2	This soup is too hot to drink.	這個湯太燙了，沒辦法喝。
+te-reason	ex3	I stayed home from school with a cold.	我因為感冒向學校請假了。
+shi	meaning	and what's more; and besides (listing reasons)	又…又…、而且（列舉理由）
+shi	notes	Lists several reasons or points. A single し hints that there are other reasons too.	列舉幾個理由或要點。只用一個 し 時，暗示還有其他理由。
+shi	ex1	This apartment is spacious and close to the station, so I really like it.	這間房子又大，離車站又近，我非常喜歡。
+shi	ex2	It's raining and I'm tired, so I don't want to go anywhere today.	今天下雨，我又很累，哪裡都不想去。
+shi	ex3	It's getting late, so shall we head home?	已經很晚了，我們差不多該回去了吧？
+kedo-keredomo	meaning	but; although; (soft lead-in)	但是、雖然；（委婉的開場）
+kedo-keredomo	notes	More conversational than が; けれども is a little more formal than けど. Often used as a soft lead-in before a question or request.	比 が 口語；けれども 比 けど 稍微正式。常放在問題或請求前面當作委婉的開場。
+kedo-keredomo	ex1	This place is expensive, but the food is good.	這家店很貴，但是很好吃。
+kedo-keredomo	ex2	Excuse me, I'd like to get to the station. How do I get there?	不好意思，我想去車站，請問該怎麼走？
+kedo-keredomo	ex3	I called several times, but nobody answered.	打了好幾次電話，但是都沒人接。
+tame-ni	meaning	in order to; for (the sake of); because of	為了…；因為…
+tame-ni	notes	For purpose, the verb must be something the subject can control (compare 〜ように). The 'because of' use sounds fairly formal.	表示目的時，動詞必須是主語能控制的動作（比較 〜ように）。表示原因的用法相當正式。
+tame-ni	ex1	I study every day in order to get into a Japanese university.	為了進日本的大學，我每天都在讀書。
+tame-ni	ex2	I work hard for my family.	我為了家人拚命工作。
+tame-ni	ex3	The trains stopped because of the heavy snow.	因為大雪，電車停駛了。
+you-ni	pattern	〜ように（purpose）	〜ように（目的）
+you-ni	meaning	so that; in order that	為了…、以便…
+you-ni	notes	Used with verbs the subject can't directly control: potential forms, 分かる, 見える, negatives. For deliberate actions use ために.	用於主語無法直接控制的動詞：可能形、分かる、見える、否定形。刻意的動作要用 ために。
+you-ni	ex1	Please speak loudly so that the people in the back can hear too.	為了讓後面的人也聽得到，請大聲說話。
+you-ni	ex2	I wrote a note on my hand so I wouldn't forget.	為了不要忘記，我在手上寫了筆記。
+you-ni	ex3	Keep warm when you sleep so you don't catch a cold.	為了不要感冒，睡覺時要保暖。
+you-ni-suru	meaning	try to; make sure to; make a habit of	盡量…、設法做到…、養成…的習慣
+you-ni-suru	notes	〜ようにしている describes a habit you keep up. Compare 〜ようになる, a change that comes about.	〜ようにしている 表示持續的習慣。比較 〜ようになる，表示自然產生的變化。
+you-ni-suru	ex1	I make a point of eating vegetables every day.	我盡量每天吃蔬菜。
+you-ni-suru	ex2	From now on, I'll make sure not to be late.	以後我會注意不遲到。
+you-ni-suru	ex3	I try not to look at my phone before bed.	我盡量睡前不看手機。
+you-ni-naru	meaning	come to; reach the point where (change in ability or habit)	變得能…、開始…（能力或習慣的變化）
+you-ni-naru	notes	Often used with potential verbs. For 'no longer', 〜なくなる is usually more natural than 〜ないようになる.	常和可能動詞連用。表示「不再…」時，通常用 〜なくなる 比 〜ないようになる 自然。
+you-ni-naru	ex1	After practicing, I became able to ride a bike.	練習之後，我會騎腳踏車了。
+you-ni-naru	ex2	Since coming to Japan, I've started eating breakfast.	來日本之後，我開始吃早餐了。
+you-ni-naru	ex3	Our baby is gradually learning to talk.	寶寶漸漸會說話了。
+te-hoshii	meaning	want someone to do	希望（別人）做…
+te-hoshii	notes	The person you want to act is marked with に. Said to a superior it can sound demanding; 〜ていただきたいです is more polite.	希望他做動作的人用 に 標示。對長輩、上司說可能顯得強求；〜ていただきたいです 比較禮貌。
+te-hoshii	ex1	I'd like you to speak a little more slowly.	希望你說慢一點。
+te-hoshii	ex2	I don't want you to tell anyone about this.	這件事希望你不要告訴任何人。
+te-hoshii	ex3	I wish spring would hurry up and come.	真希望春天快點來啊。
+tagaru	meaning	(someone else) wants to	（別人）想要…
+tagaru	notes	Used for other people, since you can't directly know their wishes. Current wishes are usually expressed with 〜たがっている.	用於別人，因為無法直接知道別人的願望。現在的願望通常用 〜たがっている。
+tagaru	ex1	The children want to play outside.	孩子們想去外面玩。
+tagaru	ex2	My little brother always wants to play my games.	弟弟老是想玩我的遊戲。
+tagaru	ex3	The dog wants to go for a walk.	狗想去散步。
+garu	meaning	(someone else) feels; shows signs of feeling	（別人）覺得…、表現出…的樣子
+garu	notes	Turns feeling adjectives (怖い, 寂しい, ほしい) into verbs describing how others seem to feel. The object of the feeling takes を.	把表示感受的形容詞（怖い、寂しい、ほしい）變成動詞，描述別人看起來的感受。感受的對象用 を。
+garu	ex1	My little sister is scared of dark places.	妹妹怕暗的地方。
+garu	ex2	My grandmother is lonely because she can't see her grandchildren.	奶奶見不到孫子，覺得很寂寞。
+garu	ex3	My son wants a new bicycle.	兒子想要一台新腳踏車。
+kamo-shirenai	meaning	might; may; possibly	也許…、可能…
+kamo-shirenai	notes	About 50% certainty or less. In casual speech it is often shortened to かも.	把握大約五成或更低。口語常縮短成 かも。
+kamo-shirenai	ex1	It might rain in the afternoon.	下午也許會下雨。
+kamo-shirenai	ex2	My keys are gone. I might have dropped them on the train.	鑰匙不見了，可能掉在電車上了。
+kamo-shirenai	ex3	That story might be true.	那件事也許是真的。
+darou	meaning	probably; I suppose (plain form of でしょう)	大概…吧、我想…（でしょう 的普通形）
+darou	notes	Common in writing and in men's casual speech; でしょう is the polite form. Often used with たぶん or きっと, or as 〜だろうと思う.	常用於書面和男性的口語；でしょう 是禮貌形。常和 たぶん、きっと 一起用，或說成 〜だろうと思う。
+darou	ex1	It will probably be sunny tomorrow.	明天大概會放晴吧。
+darou	ex2	She has probably gotten home by now.	她大概已經到家了吧。
+darou	ex3	I think this problem is probably too hard for children.	我想這個問題對小孩來說大概太難了。
+hazu-da	meaning	should be; is expected to (based on reasoning)	應該…（根據推論）
+hazu-da	notes	A confident expectation based on facts or logic, not a guess. It does not mean 'should' as a duty.	根據事實或邏輯的有把握的預期，不是瞎猜。不是「應該（義務）」的意思。
+hazu-da	ex1	The package should arrive tomorrow.	包裹應該明天會到。
+hazu-da	ex2	He lived in America for ten years, so his English should be good.	他在美國住了十年，英文應該很好。
+hazu-da	ex3	That's strange. I'm sure I put the keys here.	好奇怪，我明明把鑰匙放在這裡的。
+hazu-ga-nai	meaning	can't be; there's no way that	不可能…
+hazu-ga-nai	notes	Strong denial based on reasoning. 〜ないはずだ ('should not be') is a milder expectation.	根據推論的強烈否定。〜ないはずだ（應該不會）是較緩和的預期。
+hazu-ga-nai	ex1	There's no way someone that earnest would lie.	那麼認真的人不可能說謊。
+hazu-ga-nai	ex2	It's Sunday, so the bank can't be open.	今天是星期天，銀行不可能有開。
+hazu-ga-nai	ex3	I definitely locked it, so there's no way the door is open.	我確實鎖了門，門不可能是開著的。
+n-desu-no-desu	meaning	it's that ...; (explaining or asking for an explanation)	是因為…、其實是…（說明或詢問原因）
+n-desu-no-desu	notes	Adds a sense of explaining a situation or asking for the background. Casual forms are 〜んだ and 〜の. Overusing it can sound pushy.	加上說明情況或詢問背景的語氣。口語形是 〜んだ 和 〜の。用太多可能顯得咄咄逼人。
+n-desu-no-desu	ex1	What's the matter? You look pale.	怎麼了？你臉色很差耶。
+n-desu-no-desu	ex2	Sorry I'm late. The trains had stopped.	對不起，我遲到了。因為電車停駛了。
+n-desu-no-desu	ex3	I want to write a letter in Japanese. Could you help me?	我想用日文寫信，可以幫我嗎？
+ka-dou-ka	meaning	whether or not	是否…、會不會…
+ka-dou-ka	notes	Embeds a yes-no question in a sentence. For questions with a question word, use 〜か alone (何時に来るか).	把是非問句放進句子裡。有疑問詞的問句只用 〜か（何時に来るか）。
+ka-dou-ka	ex1	I don't know yet whether I can go tomorrow.	明天能不能去，我還不知道。
+ka-dou-ka	ex2	I'll try this on to see whether it suits me.	我試穿看看這件衣服適不適合我。
+ka-dou-ka	ex3	I'll ask my friend whether that restaurant is any good.	我去問朋友那家餐廳好不好吃。
+ka-embedded-question	pattern	〜か（embedded question）	〜か（間接疑問）
+ka-embedded-question	meaning	embedded question (what, where, who, etc.)	間接疑問（什麼、哪裡、誰等）
+ka-embedded-question	notes	After a noun or na-adjective, だ is dropped (誰の傘か知らない).	接在名詞或な形容詞後面時省略 だ（誰の傘か知らない）。
+ka-embedded-question	ex1	Please tell me what time the meeting starts.	請告訴我會議幾點開始。
+ka-embedded-question	ex2	I don't remember where I lost my wallet.	我不記得錢包是在哪裡弄丟的。
+ka-embedded-question	ex3	Do you know who broke the window?	你知道是誰打破窗戶的嗎？
+to-omou	meaning	I think that	我認為…、我覺得…
+to-omou	notes	Japanese usually negates the quoted clause (来ないと思う) rather than 思う. For another person's opinion, use 〜と思っている.	日文通常否定引用的部分（来ないと思う），而不是否定 思う。別人的意見用 〜と思っている。
+to-omou	ex1	I'm sure this movie will become popular.	我覺得這部電影一定會受歡迎。
+to-omou	ex2	I don't think she's coming today.	我覺得她今天不會來。
+to-omou	ex3	I think trains in Japan are very convenient.	我覺得日本的電車非常方便。
+to-iu-say	meaning	say that; tell (quotation)	說…（引用）
+to-iu-say	formation	「Sentence」 + と言う / Sentence (plain) + と言う	「句子」＋と言う／句子（普通形）＋と言う
+to-iu-say	notes	Direct quotes go inside 「」; indirect quotes use plain forms. 〜と言っていた is common when passing on what someone said.	直接引用放在「」裡；間接引用用普通形。轉述別人說的話時常用 〜と言っていた。
+to-iu-say	ex1	The teacher said, "There's a test tomorrow."	老師說：「明天有考試。」
+to-iu-say	ex2	My older brother said he'd be home late tonight.	哥哥說他今晚會晚回家。
+to-iu-say	ex3	In Japan, people say "itadakimasu" before eating.	在日本，吃飯前要說「我開動了」。
+shika-nai	meaning	only; nothing but	只…、只有…
+shika-nai	notes	Always paired with a negative verb. Compared with だけ, it stresses that the amount is small or not enough.	一定接否定動詞。和 だけ 相比，強調數量少或不夠。
+shika-nai	ex1	I only have 500 yen in my wallet.	我錢包裡只有五百日圓。
+shika-nai	ex2	I haven't told anyone but you about this.	這件事我只跟你說過。
+shika-nai	ex3	I only drink coffee in the morning.	早上我只喝咖啡。
+bakari	meaning	nothing but; only; all	光是…、淨是…、全是…
+bakari	notes	Often implies there is too much of one thing. 〜てばかりいる (N3) and 〜たばかり ('just did') are separate points.	常暗示某樣東西太多。〜てばかりいる（N3）和 〜たばかり（剛剛…）是另外的文法。
+bakari	ex1	My little brother eats nothing but meat and won't touch vegetables.	弟弟光吃肉，不吃蔬菜。
+bakari	ex2	This class is all girls.	這個班全是女生。
+bakari	ex3	It's been nothing but rainy days lately, so I can't do the laundry.	最近淨是下雨天，都沒辦法洗衣服。
+ta-bakari	meaning	have just done	剛…不久
+ta-bakari	notes	Shows the speaker feels little time has passed, even if it was weeks ago. 〜たところ refers to only moments ago.	表示說話者覺得才過不久，即使實際上已經過了幾個星期。〜たところ 是指才剛剛（片刻之前）。
+ta-bakari	ex1	I've only just come to Japan, so I don't understand Japanese well yet.	我才剛來日本，所以日文還不太懂。
+ta-bakari	ex2	I just had lunch, so I'm full.	我剛剛才吃過午餐，所以很飽。
+ta-bakari	ex3	I lost the umbrella I had just bought.	我把剛買的傘弄丟了。
+tokoro-da	meaning	be about to; be in the middle of; have just done	正要…；正在…；剛剛…
+tokoro-da	notes	Dictionary form: about to. 〜ているところ: in the middle of. 〜たところ: just finished. It pinpoints the stage of an action.	辭書形：正要做；〜ているところ：正在做；〜たところ：剛做完。用來指出動作所在的階段。
+tokoro-da	ex1	I'm just about to go out.	我現在正要出門。
+tokoro-da	ex2	I'm in the middle of making dinner, so I'll call you later.	我現在正在煮晚餐，等一下再打給你喔。
+tokoro-da	ex3	I've just this moment arrived at the station.	我現在剛好到車站。
+yasui-nikui	meaning	easy to; hard to	容易…；不容易…
+yasui-nikui	notes	Both conjugate like i-adjectives. やすい can also mean 'tends to' (この服は汚れやすい).	兩者的變化都和い形容詞一樣。やすい 也可以表示「容易…（傾向）」（この服は汚れやすい）。
+yasui-nikui	ex1	This pen is easy to write with.	這支筆很好寫。
+yasui-nikui	ex2	The teacher's explanations are easy to understand.	老師的說明很容易懂。
+yasui-nikui	ex3	This fish has a lot of bones, so it's hard to eat.	這種魚刺很多，很難吃。
+hajimeru-owaru-tsuzukeru	meaning	start doing; finish doing; keep doing	開始…；…完；持續…
+hajimeru-owaru-tsuzukeru	notes	〜終わる is used with actions that have a clear end (読む, 食べる, 書く). 〜終える is a more formal alternative.	〜終わる 用於有明確終點的動作（読む、食べる、書く）。〜終える 是較正式的說法。
+hajimeru-owaru-tsuzukeru	ex1	I started learning guitar last year.	我從去年開始學吉他。
+hajimeru-owaru-tsuzukeru	ex2	When you finish reading that book, could you lend it to me?	那本書看完之後可以借我嗎？
+hajimeru-owaru-tsuzukeru	ex3	My feet started to hurt after walking for three hours straight.	連續走了三個小時，腳都痛了。
+dasu	meaning	suddenly start doing; burst out	突然…起來
+dasu	notes	Implies a sudden, often uncontrolled start. Unlike 〜始める, it is not used for planned actions or in requests.	表示突然、常常是不受控制的開始。和 〜始める 不同，不用於計畫好的動作或請求。
+dasu	ex1	The baby suddenly burst out crying.	寶寶突然哭了起來。
+dasu	ex2	It was sunny until a moment ago, but suddenly it started to rain.	剛剛還是晴天，突然就下起雨來了。
+hodo-nai	meaning	not as ... as	沒有…那麼…
+hodo-nai	notes	The item before ほど is the standard of comparison. Always followed by a negative.	ほど 前面的是比較的基準。後面一定接否定。
+hodo-nai	ex1	This summer isn't as hot as last year.	今年夏天沒有去年那麼熱。
+hodo-nai	ex2	My town isn't as lively as Tokyo.	我住的城鎮沒有東京那麼熱鬧。
+hodo-nai	ex3	The test wasn't as hard as I'd expected.	考試沒有我想像的那麼難。
+nakanaka-nai	meaning	not easily; just won't; not readily	不容易…、怎麼也不…
+nakanaka-nai	notes	Shows that something doesn't happen as quickly or easily as hoped. With a positive form, なかなか means 'quite' (なかなかおいしい).	表示事情沒有像期望的那樣快或順利發生。接肯定形時，なかなか 是「相當」的意思（なかなかおいしい）。
+nakanaka-nai	ex1	The bus just isn't coming.	公車一直不來。
+nakanaka-nai	ex2	I just can't seem to memorize kanji.	漢字怎麼也記不住。
+nakanaka-nai	ex3	The kids just won't go to sleep.	孩子怎麼都不肯睡。
+zutsu	meaning	each; at a time; little by little	每…、各…；一點一點地
+zutsu	formation	Noun (quantity) + ずつ	名詞（數量）＋ずつ
+zutsu	ex1	I handed out two apples to each person.	我發給每個人各兩顆蘋果。
+zutsu	ex2	I'm learning kanji a little at a time every day.	我每天一點一點地記漢字。
+zutsu	ex3	Please enter the room one at a time.	請一個一個進房間。
+mo-emphasis	pattern	〜も（emphasis）	〜も（強調）
+mo-emphasis	meaning	as many as; as much as; (with a negative) not even one	多達…、竟有…；（接否定）連一…也沒有
+mo-emphasis	formation	Noun (number + counter) + も	名詞（數字＋助數詞）＋も
+mo-emphasis	notes	Shows the speaker feels the amount is large. With 一 + counter and a negative verb, it means 'not even one'.	表示說話者覺得數量很多。「一＋助數詞」接否定動詞時，表示「連一個也沒有」。
+mo-emphasis	ex1	I slept for a whole ten hours yesterday.	昨天竟然睡了十個小時。
+mo-emphasis	ex2	This bag costs as much as 50,000 yen?	這個包包要五萬日圓這麼貴嗎？
+mo-emphasis	ex3	I don't have a single yen in my wallet.	我錢包裡連一塊錢也沒有。
+made-ni	meaning	by (a deadline); before	在…之前（期限）
+made-ni	notes	までに marks a deadline for a one-time action; まで marks how long something continues (六時まで働く).	までに 表示一次性動作的期限；まで 表示持續到什麼時候（六時まで働く）。
+made-ni	ex1	Please hand in the report by Friday.	報告請在星期五之前交。
+made-ni	ex2	I have to be home by six.	我必須在六點前回到家。
+made-ni	ex3	Let's get down the mountain before it gets dark.	我們在天黑前下山吧。
+koto-ga-aru	meaning	sometimes; there are times when	有時…、偶爾會…
+koto-ga-aru	notes	Takes the dictionary or ない form. With the past form (〜たことがある) it means 'have done before' instead.	接辭書形或ない形。接過去式（〜たことがある）時，則是「曾經做過」的意思。
+koto-ga-aru	ex1	When I'm busy, I sometimes skip breakfast.	忙的時候，我有時不吃早餐。
+koto-ga-aru	ex2	In winter, this road sometimes becomes impassable because of snow.	這條路到了冬天，有時會因為下雪而無法通行。
+koto-ga-aru	ex3	On weekends, my family sometimes cooks together.	週末我們家有時會一起做菜。
+nai-to-ikenai-nakucha	meaning	have to; must (conversational)	必須…、得…（口語）
+nai-to-ikenai-nakucha	notes	Everyday alternatives to なければならない. なくちゃ comes from なくては; なきゃ (from なければ) is also very common.	なければならない 的日常說法。なくちゃ 來自 なくては；なきゃ（來自 なければ）也非常常用。
+nai-to-ikenai-nakucha	ex1	I have an early start tomorrow, so I need to go to bed now.	明天要早起，我得去睡了。
+nai-to-ikenai-nakucha	ex2	Oh, look at the time! I have to go home.	啊，已經這麼晚了！我得回家了。
+nai-to-ikenai-nakucha	ex3	You have to take this medicine every day.	這個藥必須每天吃。
+sasete-kudasai	meaning	please let me (do)	請讓我…
+sasete-kudasai	formation	Verb-nai stem + せてください (Group 1) / Verb-nai stem + させてください (Group 2)	動詞ない形（去ない）＋せてください（第一類動詞）／動詞ない形（去ない）＋させてください（第二類動詞）
+sasete-kudasai	notes	Built on the causative て-form (する → させて). 〜させていただけませんか is more polite.	由使役形的て形構成（する→させて）。〜させていただけませんか 更禮貌。
+sasete-kudasai	ex1	Please let me think about it for a bit.	請讓我考慮一下。
+sasete-kudasai	ex2	Please let me pay today.	今天請讓我付錢。
+sasete-kudasai	ex3	I'm not feeling well, so please let me go home early today.	我身體不太舒服，今天請讓我早點回去。
+sonkeigo	meaning	honorific verbs; respectful language for others' actions	尊敬語：抬高對方動作的敬語
+sonkeigo	notes	Raises the actions of people you respect, such as customers, teachers and superiors. Never use it for your own actions.	抬高客人、老師、上司等你尊敬的人的動作。絕不用於自己的動作。
+sonkeigo	ex1	Around what time will the company president be here?	社長大約幾點會到？
+sonkeigo	ex2	Please help yourself, sensei.	老師，請用餐。
+sonkeigo	ex3	The department manager said so at the meeting.	部長在會議上是這麼說的。
+kenjougo	meaning	humble verbs; modest language for one's own actions	謙讓語：降低自己動作的敬語
+kenjougo	notes	Lowers your own actions, or your group's, toward someone you respect. 参る, おる, 申す and いたす also make speech sound formal in general.	降低自己或自己這一方的動作，以對你尊敬的人表示敬意。参る、おる、申す、いたす 也能讓整體說話變得正式。
+kenjougo	ex1	I'll come to your office tomorrow afternoon.	明天下午我會到貴公司拜訪。
+kenjougo	ex2	Nice to meet you. My name is Lin.	初次見面，我叫林。
+kenjougo	ex3	I have read your letter.	您的來信我已經拜讀了。
+o-ni-naru	meaning	(honorific) someone respected does	（尊敬）尊敬的人做…
+o-ni-naru	notes	Not used with one-syllable stems (見る, 寝る) or verbs that have special forms (行く → いらっしゃる). する-nouns take ご + Noun + になる (ご利用になる).	不用於語幹只有一個音節的動詞（見る、寝る），或有特殊尊敬語的動詞（行く→いらっしゃる）。する名詞用 ご＋名詞＋になる（ご利用になる）。
+o-ni-naru	ex1	The teacher has already gone home.	老師已經回去了。
+o-ni-naru	ex2	Have you read this book?	您看過這本書了嗎？
+o-ni-naru	ex3	The company president always stays at this hotel.	社長總是住在這間飯店。
+o-suru	meaning	(humble) I do (for someone respected)	（謙讓）我為對方做…
+o-suru	notes	Only for actions that affect or benefit the other person. お〜いたします is even more formal.	只用於影響對方或對對方有益的動作。お〜いたします 更正式。
+o-suru	ex1	That looks heavy. Shall I carry it for you?	看起來好重，我幫您拿吧？
+o-suru	ex2	I'll explain in detail later.	稍後我再詳細為您說明。
+o-suru	ex3	I'll see you to the station.	我送您到車站。
+de-gozaimasu	meaning	is; am; are (very polite copula)	是（非常禮貌的斷定）
+de-gozaimasu	notes	The very polite version of です, typical of shop and hotel staff speaking to customers. ございます on its own is the polite form of あります.	です 的非常禮貌說法，常見於商店和飯店人員對客人說話。單獨的 ございます 是 あります 的禮貌形。
+de-gozaimasu	ex1	The restroom is over there.	洗手間在那邊。
+de-gozaimasu	ex2	Here is your room key.	這是您房間的鑰匙。
+de-gozaimasu	ex3	Hello, Yamada Shoten speaking.	您好，這裡是山田商店。
+te-mo-kamawanai	meaning	don't mind if; it's fine if	…也沒關係
+te-mo-kamawanai	notes	A little more formal than 〜てもいい. 〜なくても構わない means 'it's fine not to'.	比 〜てもいい 稍微正式。〜なくても構わない 是「不…也沒關係」。
+te-mo-kamawanai	ex1	Do you mind if I leave my bags here?	我可以把行李放在這裡嗎？
+te-mo-kamawanai	ex2	I don't mind if it's a bit pricey; I want to buy a good dictionary.	貴一點也沒關係，我想買一本好字典。
+te-mo-kamawanai	ex3	It's fine if you answer tomorrow.	明天再回覆也沒關係喔。
+no-koto-nominalizer	pattern	〜の / 〜こと（nominalizer）	〜の / 〜こと（名詞化）
+no-koto-nominalizer	meaning	the act of doing (turns a verb phrase into a noun)	把動詞片語變成名詞（做…這件事）
+no-koto-nominalizer	notes	の is preferred with perception verbs (見る, 聞こえる) and in casual speech; こと is needed before です/だ and in set patterns such as 〜ことができる.	感官動詞（見る、聞こえる）和口語中多用 の；接 です／だ 前面和 〜ことができる 等固定句型要用 こと。
+no-koto-nominalizer	ex1	I like taking photos.	我喜歡拍照。
+no-koto-nominalizer	ex2	My hobby is watching old movies.	我的興趣是看老電影。
+no-koto-nominalizer	ex3	I forgot to lock the door.	我忘了鎖門。
+ba-yokatta	meaning	should have (done); I wish I had	要是…就好了、早知道就…
+ba-yokatta	notes	Expresses regret about the past. 〜たらよかった is a common conversational alternative.	表示對過去的後悔。〜たらよかった 是常見的口語說法。
+ba-yokatta	ex1	I should have left home earlier.	要是早點出門就好了。
+ba-yokatta	ex2	I wish I hadn't said that.	早知道就不要說那種話了。
+ba-yokatta	ex3	I wish I'd brought an umbrella.	要是有帶傘來就好了。
+tara-dou	meaning	why don't you ...?; how about ...?	…如何？要不要…？
+tara-dou	notes	Often shortened to 〜たら？. Can sound pushy toward superiors; 〜たらいかがですか is the polite version.	常縮短成 〜たら？。對長輩、上司說可能顯得強勢；禮貌的說法是 〜たらいかがですか。
+tara-dou	ex1	If you're tired, why not rest a bit?	累的話，稍微休息一下如何？
+tara-dou	ex2	If you don't understand, why don't you try asking the teacher?	不懂的話，去問問老師如何？
+hou-ga-ii	meaning	had better; should	最好…、還是…比較好
+hou-ga-ii	notes	For advice, the past form (行ったほうがいい) is the usual choice and sounds stronger. The negative uses the ない form, not the past.	給建議時通常用過去式（行ったほうがいい），語氣較強。否定用ない形，不用過去式。
+hou-ga-ii	ex1	If you have a fever, you'd better go to the hospital.	發燒的話，最好去醫院喔。
+hou-ga-ii	ex2	You'd better not walk alone late at night.	最好不要深夜一個人走路。
+hou-ga-ii	ex3	It's a good idea to make copies of important documents.	重要的文件最好先影印起來喔。
+toka-toka	meaning	things like A and B; A, B and so on (casual)	…啦…啦、像是 A 或 B 之類（口語）
+toka-toka	notes	More casual than 〜や〜など, and it can also list verbs or whole phrases.	比 〜や〜など 口語，也可以列舉動詞或整個片語。
+toka-toka	ex1	There are things like eggs and milk in the fridge.	冰箱裡有蛋啦牛奶啦之類的。
+toka-toka	ex2	On my days off, I go to the movies, go shopping, that kind of thing.	休假日我會去看看電影、買買東西之類的。
+toka-toka	ex3	For your health, you should do something, like eating vegetables or exercising.	為了健康，最好做點什麼，像是吃蔬菜或運動之類的。
+nado	meaning	etc.; and so on; such as	…等等、像…之類
+nado	notes	Often paired with や (AやBなど). After a single noun it softens a suggestion.	常和 や 搭配（AやBなど）。接在單一名詞後面時，讓提議聽起來比較委婉。
+nado	ex1	On the desk there are books, notebooks and so on.	桌上有書、筆記本等等。
+nado	ex2	During summer vacation I went to places like Kyoto and Nara.	暑假我去了京都、奈良等地方。
+nado	ex3	Would you care for some tea or something?	要不要喝點茶什麼的？
+de-mo-suggestion	pattern	〜でも（suggestion）	〜でも（提議）
+de-mo-suggestion	meaning	or something (softening a suggestion)	…之類的（讓提議委婉）
+de-mo-suggestion	notes	Offers one example while leaving other options open, which makes invitations and advice sound less pushy.	舉出一個例子，同時保留其他選擇，讓邀約和建議聽起來不那麼強勢。
+de-mo-suggestion	ex1	Why don't we take a break and have a coffee or something?	休息一下，喝杯咖啡什麼的吧？
+de-mo-suggestion	ex2	It's raining, so let's play a game or something at home.	下雨了，我們在家打個電動吧。
+de-mo-suggestion	ex3	If you're bored, why not read a book or something?	無聊的話，看看書之類的如何？
+sa	meaning	-ness (turns an adjective into a noun of degree)	…度（把形容詞變成表示程度的名詞）
+sa	notes	いい becomes よさ. Common for measurements (高さ, 重さ, 大きさ, 長さ).	いい 變成 よさ。常用於表示量測（高さ、重さ、大きさ、長さ）。
+sa	ex1	How long is this bridge?	這座橋有多長？
+sa	ex2	I was surprised by how cold it was at the top of the mountain.	山上的寒冷讓我嚇了一跳。
+sa	ex3	You can't understand how tough this job is until you try it.	這份工作有多辛苦，不做做看是不會懂的。
+me	meaning	-th (ordinal: first, second, third ...)	第…（順序：第一、第二、第三…）
+me	formation	Noun (number + counter) + 目	名詞（數字＋助數詞）＋目
+me	ex1	The third building from the right is the library.	從右邊數來第三棟建築物是圖書館。
+me	ex2	This is my second time coming to Japan.	這次是我第二次來日本。
+me	ex3	Please turn left at the second corner.	請在第二個轉角左轉。
+oki-ni	meaning	every other; at intervals of	每隔…
+oki-ni	formation	Noun (number + counter) + おきに	名詞（數字＋助數詞）＋おきに
+oki-ni	notes	With days (一日おき) it skips one unit, meaning 'every other day'. With minutes or distances it usually just means 'every X'.	接天數時（一日おき）表示跳過一個單位，即「每隔一天」。接分鐘或距離時通常只是「每…」的意思。
+oki-ni	ex1	This bus comes every fifteen minutes.	這班公車每十五分鐘來一班。
+oki-ni	ex2	I go jogging every other day.	我每隔一天去慢跑。
+oki-ni	ex3	Trees are planted every five meters on both sides of the road.	道路兩旁每隔五公尺種著一棵樹。
+ku-suru-ni-suru	pattern	〜くする / 〜にする（make）	〜くする / 〜にする（使變成）
+ku-suru-ni-suru	meaning	make (something) ...; change something to a state	把…弄得…、使…變成某種狀態
+ku-suru-ni-suru	notes	Someone deliberately changes something. Compare 〜くなる / 〜になる, where the change happens by itself.	表示有人刻意改變某事物。比較 〜くなる／〜になる，表示自然發生的變化。
+ku-suru-ni-suru	ex1	Please turn the TV down.	請把電視的聲音調小。
+ku-suru-ni-suru	ex2	We have guests coming, so let's tidy up the room.	有客人要來，我們把房間整理乾淨吧。
+ku-suru-ni-suru	ex3	It's hot, so I had my hair cut short.	因為很熱，我把頭髮剪短了。
+ga-suru	meaning	(a smell, sound, taste or feeling) is perceived	感覺到（氣味、聲音、味道或感覺）
+ga-suru	notes	Used with におい, 音, 声, 味 and 気 (〜気がする: 'have a feeling that').	和 におい、音、声、味、気 連用（〜気がする：覺得好像…）。
+ga-suru	ex1	There's a nice smell coming from the kitchen.	廚房傳來好香的味道。
+ga-suru	ex2	I heard a strange noise outside.	外面有奇怪的聲音。
+ga-suru	ex3	This tea tastes slightly sweet.	這個茶喝起來有點甜。
+kana-kashira	meaning	I wonder	…呢？（我在想…）
+kana-kashira	notes	A soft question, often said to oneself. かしら sounds feminine and a little old-fashioned. 〜ないかな can express a wish (早く来ないかな).	委婉的疑問，常是自言自語。かしら 聽起來偏女性化，也有點過時。〜ないかな 可以表示期望（早く来ないかな）。
+kana-kashira	ex1	I wonder if it'll be sunny tomorrow.	明天會不會放晴呢？
+kana-kashira	ex2	I wonder who bought these snacks.	這些零食是誰買來的呢？
+kana-kashira	ex3	I wonder if this outfit suits me.	這件衣服適不適合我呢？
+te-kuremasen-ka-te-itadakemasen-ka	meaning	could you please ...? (polite request)	可以請你…嗎？（禮貌的請求）
+te-kuremasen-ka-te-itadakemasen-ka	notes	Softer than 〜てください. Politeness rises from 〜てくれませんか to 〜てもらえませんか to 〜ていただけませんか.	比 〜てください 委婉。禮貌程度依序為 〜てくれませんか＜〜てもらえませんか＜〜ていただけませんか。
+te-kuremasen-ka-te-itadakemasen-ka	ex1	Excuse me, could you take my picture?	不好意思，可以幫我拍照嗎？
+te-kuremasen-ka-te-itadakemasen-ka	ex2	Could you please show me how to fill out this form?	可以請您教我這份文件怎麼填嗎？
+te-kuremasen-ka-te-itadakemasen-ka	ex3	Could you speak a little louder, please?	可以請您說大聲一點嗎？
+naide	meaning	without doing; instead of doing	沒有…就…、不…而…
+naide	notes	〜ずに (N3) means the same but is more formal. Differs from 〜なくて, which gives a reason.	〜ずに（N3）意思相同但較正式。和 〜なくて 不同，〜なくて 表示原因。
+naide	ex1	This morning I went to school without eating breakfast.	今天早上我沒吃早餐就去學校了。
+naide	ex2	I went out without an umbrella and got soaked.	我沒帶傘就出門，結果淋濕了。
+naide	ex3	Let's take the stairs instead of the elevator.	我們不搭電梯，走樓梯上去吧。
