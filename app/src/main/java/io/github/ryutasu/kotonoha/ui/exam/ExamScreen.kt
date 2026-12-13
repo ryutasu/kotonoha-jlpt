@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -282,7 +283,7 @@ fun ExamScreen(onClose: () -> Unit, vm: ExamViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun Intro(s: ExamUi.Intro, onClose: () -> Unit, onStart: () -> Unit) {
+private fun ColumnScope.Intro(s: ExamUi.Intro, onClose: () -> Unit, onStart: () -> Unit) {
     val spec = s.exam.spec
     val current = s.progress.sitting
     TopBar(s.exam.title, onClose, closeLabel = "離開模擬考")
@@ -315,7 +316,7 @@ private fun Intro(s: ExamUi.Intro, onClose: () -> Unit, onStart: () -> Unit) {
 }
 
 @Composable
-private fun Running(s: ExamUi.Running, tts: TtsStatus, onClose: () -> Unit, vm: ExamViewModel) {
+private fun ColumnScope.Running(s: ExamUi.Running, tts: TtsStatus, onClose: () -> Unit, vm: ExamViewModel) {
     var confirmSubmit by remember { mutableStateOf(false) }
     val sitting = s.exam.spec.sittings[s.progress.sitting]
     val remaining = s.limitMillis - s.elapsed
@@ -452,7 +453,7 @@ private fun Grid(s: ExamUi.Running, onGo: (Int) -> Unit) {
 }
 
 @Composable
-private fun Done(s: ExamUi.Done, onClose: () -> Unit) {
+private fun ColumnScope.Done(s: ExamUi.Done, onClose: () -> Unit) {
     TopBar(s.exam.title, onClose)
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(
