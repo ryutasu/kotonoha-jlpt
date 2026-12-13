@@ -9,7 +9,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** A progress.db written by v0.1.0–v0.3.0 (schema 1) opens with the current app and keeps every record. */
+/** A progress.db written by v0.1.0–v0.3.0 (schema 1) migrates through every version, keeps every record, and Room validates the result. */
 @RunWith(RobolectricTestRunner::class)
 class ProgressMigrationTest {
     private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -45,6 +45,8 @@ class ProgressMigrationTest {
             assertEquals(1, dao.allLogs().size)
             dao.insertAttempt(AttemptEntity(packId = "p", questionKey = "q", picked = 1, correct = false, answeredMillis = 5, durationMillis = null))
             assertEquals(1, dao.allAttempts().size)
+            dao.insertSession(ExamSessionEntity(examId = "book|mock|1", startedMillis = 1, finishedMillis = null, state = "{}"))
+            assertEquals("book|mock|1", dao.openSession("book|mock|1")?.examId)
         } finally {
             room.close()
         }
