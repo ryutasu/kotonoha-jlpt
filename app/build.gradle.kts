@@ -57,6 +57,8 @@ android {
         buildConfig = true
     }
     testOptions { unitTests.isIncludeAndroidResources = true }
+    // Room's exported schemas, for MigrationTestHelper in the Robolectric tests.
+    sourceSets.getByName("test").assets.srcDir("$projectDir/schemas")
 }
 
 room { schemaDirectory("$projectDir/schemas") }
@@ -94,6 +96,7 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.room.testing)
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

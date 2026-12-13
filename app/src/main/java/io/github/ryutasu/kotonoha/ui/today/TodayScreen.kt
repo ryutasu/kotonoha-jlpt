@@ -44,6 +44,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.ryutasu.kotonoha.data.ExamRepository
 import io.github.ryutasu.kotonoha.data.PracticeRepository
 import io.github.ryutasu.kotonoha.data.StudyRepository
 import io.github.ryutasu.kotonoha.data.TodaySummary
@@ -52,6 +53,7 @@ import io.github.ryutasu.kotonoha.ui.theme.Kc
 import io.github.ryutasu.kotonoha.ui.theme.SerifJp
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.format.DateTimeFormatter
@@ -61,9 +63,10 @@ import javax.inject.Inject
 import kotlin.math.roundToInt
 
 @HiltViewModel
-class TodayViewModel @Inject constructor(repo: StudyRepository, practice: PracticeRepository) : ViewModel() {
+class TodayViewModel @Inject constructor(repo: StudyRepository, practice: PracticeRepository, exams: ExamRepository) : ViewModel() {
     val summary: StateFlow<TodaySummary?> = repo.today().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-    val hasPractice: StateFlow<Boolean> = practice.groups.map { it.isNotEmpty() }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    val hasPractice: StateFlow<Boolean> = combine(practice.groups, exams.exams) { g, e -> g.isNotEmpty() || e.isNotEmpty() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 }
 
 @Composable

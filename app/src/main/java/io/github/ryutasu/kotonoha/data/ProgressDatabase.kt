@@ -60,6 +60,16 @@ data class AttemptEntity(
     val durationMillis: Long?,
 )
 
+/** One sitting-through of a mock or past exam; [state] is core ExamProgress as JSON, [finishedMillis] null while in progress. */
+@Entity(tableName = "exam_session", indices = [Index("examId")])
+data class ExamSessionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val examId: String,
+    val startedMillis: Long,
+    val finishedMillis: Long?,
+    val state: String,
+)
+
 data class DueRow(val key: String, val dueMillis: Long)
 
 @Dao
@@ -122,6 +132,37 @@ interface ProgressDao {
     @Insert
     suspend fun insertAttempts(attempts: List<AttemptEntity>)
 
+    @Insert
+    suspend fun insertSession(session: ExamSessionEntity): Long
+
+    @Query("UPDATE exam_session SET state = :state WHERE id = :id")
+    suspend fun saveSessionState(id: Long, state: String)
+
+    @Query("SELECT * FROM exam_session WHERE examId = :examId AND finishedMillis IS NULL ORDER BY id DESC LIMIT 1")
+    suspend fun openSession(examId: String): ExamSessionEntity?
+
+    @Query("SELECT * FROM exam_session ORDER BY startedMillis, id")
+    fun sessions(): Flow<List<ExamSessionEntity>>
+
+    @Query("SELECT * FROM exam_session ORDER BY startedMillis, id")
+    suspend fun allSessions(): List<ExamSessionEntity>
+
+    @Query("DELETE FROM exam_session")
+    suspend fun clearSessions()
+
+    @Insert
+    suspend fun insertSessions(sessions: List<ExamSessionEntity>)
+
+    @Query("UPDATE exam_session SET state = :state, finishedMillis = :finishedMillis WHERE id = :id")
+    suspend fun finishSessionRow(id: Long, state: String, finishedMillis: Long)
+
+    /** Hand-in: the session is closed and every answer joins the question history in one transaction. */
+    @Transaction
+    suspend fun finishSession(id: Long, state: String, finishedMillis: Long, attempts: List<AttemptEntity>) {
+        finishSessionRow(id, state, finishedMillis)
+        insertAttempts(attempts)
+    }
+
     @Query("DELETE FROM card")
     suspend fun clearCards()
 
@@ -135,13 +176,15 @@ interface ProgressDao {
     suspend fun insertLogs(logs: List<ReviewLogEntity>)
 
     @Transaction
-    suspend fun replaceAll(cards: List<CardEntity>, logs: List<ReviewLogEntity>, attempts: List<AttemptEntity>) {
+    suspend fun replaceAll(cards: List<CardEntity>, logs: List<ReviewLogEntity>, attempts: List<AttemptEntity>, sessions: List<ExamSessionEntity>) {
         clearCards()
         clearLogs()
         clearAttempts()
+        clearSessions()
         insertCards(cards)
         insertLogs(logs)
         insertAttempts(attempts)
+        insertSessions(sessions)
     }
 
     @Transaction
@@ -151,13 +194,13 @@ interface ProgressDao {
     }
 }
 
-@Database(entities = [CardEntity::class, ReviewLogEntity::class, AttemptEntity::class], version = 2, exportSchema = true)
+@Database(entities = [CardEntity::class, ReviewLogEntity::class, AttemptEntity::class, ExamSessionEntity::class], version = 3, exportSchema = true)
 abstract class ProgressDatabase : RoomDatabase() {
     abstract fun dao(): ProgressDao
 
     companion object {
         /** v0.4.0: question answers. SQL as Room generates it for [AttemptEntity], so schema validation passes. */
-        private val MIGRATION_1_2 = object : Migration(1, 2) {
+        internal val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `question_attempt` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
@@ -168,6 +211,17 @@ abstract class ProgressDatabase : RoomDatabase() {
             }
         }
 
-        val MIGRATIONS = arrayOf(MIGRATION_1_2)
+        /** v0.5.0: mock exam sittings. */
+        internal val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `exam_session` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `examId` TEXT NOT NULL, " +
+                        "`startedMillis` INTEGER NOT NULL, `finishedMillis` INTEGER, `state` TEXT NOT NULL)",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_exam_session_examId` ON `exam_session` (`examId`)")
+            }
+        }
+
+        val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
     }
 }

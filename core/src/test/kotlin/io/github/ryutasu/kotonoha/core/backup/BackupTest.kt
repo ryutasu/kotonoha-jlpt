@@ -10,6 +10,7 @@ class BackupTest {
         logs = listOf(LogRecord("vocab", "本|ほん", 3, 100L, 4200L)),
         settings = mapOf("daily_new" to "20"),
         attempts = listOf(AttemptRecord("book", "q1", 2, false, 200L, 9000L)),
+        exams = listOf(ExamRecord("book|mock|1", 100L, null, "{}")),
     )
 
     @Test fun roundTrips() = assertEquals(sample, Backup.decode(Backup.encode(sample)))
@@ -18,7 +19,7 @@ class BackupTest {
     fun rejectsForeignJson() { Backup.decode("""{"format":"anki","version":1,"exportedAt":0}""") }
 
     @Test(expected = IllegalArgumentException::class)
-    fun rejectsNewerVersion() { Backup.decode(Backup.encode(sample).replace("\"version\":2", "\"version\":99")) }
+    fun rejectsNewerVersion() { Backup.decode(Backup.encode(sample).replace("\"version\":3", "\"version\":99")) }
 
     @Test(expected = IllegalArgumentException::class)
     fun rejectsCorruptState() { Backup.decode(Backup.encode(sample.copy(cards = listOf(sample.cards[0].copy(state = 9))))) }

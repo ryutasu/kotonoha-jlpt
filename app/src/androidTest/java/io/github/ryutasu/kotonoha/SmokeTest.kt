@@ -6,7 +6,9 @@ import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -137,6 +139,10 @@ class SmokeTest {
                 arrayOf<Any>("r1", "reading", "", "p.10", "r1", "<u>新しい店</u>とは何の店か。", "[\"パン屋\",\"本屋\",\"花屋\"]", 0, "毎朝パンを買いに行く，所以是麵包店。"),
                 arrayOf<Any>("r2", "reading", "", "p.10", "r1", "店が休みなのはいつか。", "[\"月曜日\",\"土曜日\",\"日曜日\"]", 2, ""),
                 arrayOf<Any>("l1", "listening", "課題理解", "音声 01-02", "l1", "男の人はこのあとどうしますか。", "[\"先に行く\",\"待つ\",\"帰る\"]", 0, ""),
+                // A made-up mock test: one question per sitting of N5.
+                arrayOf<Any>("m1", "vocab", "漢字読み", "模擬試験第1回 問1", "", "<u>{駅|えき}</u>で{待|ま}つ", "[\"えき\",\"みせ\",\"いえ\"]", 0, ""),
+                arrayOf<Any>("m2", "grammar", "文法形式の判断", "模擬試験第1回 問2", "", "{毎朝|まいあさ}パン（　）{食|た}べます。", "[\"を\",\"に\",\"へ\"]", 0, ""),
+                arrayOf<Any>("m3", "listening", "課題理解", "模擬試験第1回 聴解 問題1 1番", "l1", "男の人はこのあとどうしますか。", "[\"先に行く\",\"待つ\",\"帰る\"]", 0, ""),
             ).forEach {
                 db.execSQL(
                     "INSERT INTO question VALUES (?, 'b', 5, ?, NULLIF(?, ''), ?, NULLIF(?, ''), 1, ?, ?, ?, NULLIF(?, ''), NULL, NULL)", it,
@@ -262,6 +268,30 @@ class SmokeTest {
             compose.waitUntilAtLeastOneExists(hasText("音軌 01-02"), 5_000)
             shot("4k-practice-listening")
             compose.onNodeWithContentDescription("結束練習").performClick()
+
+            compose.onNodeWithText("N5 模擬考 · 第 1 回").performScrollTo().performClick()
+            compose.waitUntilAtLeastOneExists(hasText("開始第 1 節"), 5_000)
+            shot("4l-exam-intro")
+            for ((n, choice) in listOf(1 to "1　えき", 2 to "1　を", 3 to "1　先に行く")) {
+                if (n > 1) compose.waitUntilAtLeastOneExists(hasText("開始第 $n 節"), 5_000)
+                compose.onNodeWithText("開始第 $n 節").performClick()
+                compose.waitUntilAtLeastOneExists(hasText(choice), 5_000)
+                compose.onNodeWithText(choice).performScrollTo().performClick()
+                if (n == 1) {
+                    shot("4m-exam-running")
+                    compose.onNodeWithText("暫停").performClick()
+                    compose.waitUntilAtLeastOneExists(hasText("已暫停"), 5_000)
+                    shot("4n-exam-paused")
+                    compose.onNodeWithText("繼續").performClick()
+                }
+                if (n == 3) shot("4o-exam-listening")
+                compose.onAllNodesWithText("交卷").onFirst().performClick()
+                compose.onNode(hasText("交卷") and hasAnyAncestor(isDialog())).performClick()
+            }
+            compose.waitUntilAtLeastOneExists(hasText("估計分數", substring = true), 5_000)
+            shot("4p-exam-done")
+            compose.onNodeWithText("回到練習清單").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("上次", substring = true), 5_000)
             compose.onNodeWithContentDescription("返回").performClick()
             compose.waitUntilAtLeastOneExists(hasText("今日任務"), 5_000)
 
