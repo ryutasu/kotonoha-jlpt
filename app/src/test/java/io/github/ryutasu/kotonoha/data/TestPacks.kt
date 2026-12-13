@@ -77,7 +77,7 @@ object TestPacks {
                     val meaning = if (kind == "public") m else null
                     db.execSQL(
                         "INSERT INTO grammar VALUES (?, ?, 's', 2, ?, ?, NULL, NULL, NULL, ?, '意味', NULL, NULL)",
-                        arrayOf("$id-g$i", p, "〜$p", meaning, i.toDouble()),
+                        arrayOf<Any?>("$id-g$i", p, "〜$p", meaning, i.toDouble()),
                     )
                 }
                 db.execSQL("INSERT INTO grammar_example VALUES ('$id-g0', 1, '雨にもかかわらず行われた。', '{雨|あめ}<b>にもかかわらず</b>{行|おこな}われた。', '儘管下雨仍舉行。', 's', NULL)")
