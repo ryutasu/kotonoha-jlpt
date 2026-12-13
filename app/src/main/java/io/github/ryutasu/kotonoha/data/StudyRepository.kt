@@ -2,6 +2,7 @@ package io.github.ryutasu.kotonoha.data
 
 import io.github.ryutasu.kotonoha.core.backup.AttemptRecord
 import io.github.ryutasu.kotonoha.core.backup.Backup
+import io.github.ryutasu.kotonoha.core.backup.ExamRecord
 import io.github.ryutasu.kotonoha.core.backup.CardRecord
 import io.github.ryutasu.kotonoha.core.backup.LogRecord
 import io.github.ryutasu.kotonoha.core.fsrs.FsrsCard
@@ -151,6 +152,7 @@ class StudyRepository @Inject constructor(
             logs = dao.allLogs().map { LogRecord(it.itemType, it.key, it.rating, it.reviewedMillis, it.durationMillis) },
             settings = settingsRepo.asMap(settingsRepo.current()),
             attempts = dao.allAttempts().map { AttemptRecord(it.packId, it.questionKey, it.picked, it.correct, it.answeredMillis, it.durationMillis) },
+            exams = dao.allSessions().map { ExamRecord(it.examId, it.startedMillis, it.finishedMillis, it.state) },
         ),
     )
 
@@ -165,6 +167,7 @@ class StudyRepository @Inject constructor(
             b.attempts.map {
                 AttemptEntity(packId = it.packId, questionKey = it.questionKey, picked = it.picked, correct = it.correct, answeredMillis = it.answeredMillis, durationMillis = it.durationMillis)
             },
+            b.exams.map { ExamSessionEntity(examId = it.examId, startedMillis = it.startedMillis, finishedMillis = it.finishedMillis, state = it.state) },
         )
         val restored = settingsRepo.fromMap(b.settings)
         settingsRepo.update { restored }

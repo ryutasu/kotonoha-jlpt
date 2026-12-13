@@ -48,6 +48,10 @@ import io.github.ryutasu.kotonoha.core.practice.Passage
 import io.github.ryutasu.kotonoha.core.practice.Practice
 import io.github.ryutasu.kotonoha.core.practice.PracticeGroup
 import io.github.ryutasu.kotonoha.core.practice.Question
+import io.github.ryutasu.kotonoha.core.exam.ExamProgress
+import io.github.ryutasu.kotonoha.core.exam.Exams
+import io.github.ryutasu.kotonoha.core.exam.MockExam
+import io.github.ryutasu.kotonoha.data.ExamRepository
 import io.github.ryutasu.kotonoha.data.PracticeRepository
 import io.github.ryutasu.kotonoha.tts.Pronouncer
 import io.github.ryutasu.kotonoha.tts.TtsStatus
@@ -63,24 +67,70 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZoneId
 import javax.inject.Inject
 
 data class PracticeRow(val group: PracticeGroup, val answered: Int, val correct: Int, val wrong: Int)
 
+/** [status]: 作答中, 上次 total／max・date, or 未作答. */
+data class ExamRow(val exam: MockExam, val status: String)
+
 @HiltViewModel
-class PracticeListViewModel @Inject constructor(repo: PracticeRepository) : ViewModel() {
+class PracticeListViewModel @Inject constructor(repo: PracticeRepository, exams: ExamRepository) : ViewModel() {
     val rows: StateFlow<List<PracticeRow>?> = combine(repo.groups, repo.lastAttempts) { groups, last ->
         groups.map { PracticeRow(it, it.answered(last), it.correct(last), it.wrong(last).size) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val exams: StateFlow<List<ExamRow>> = combine(exams.exams, exams.sessions) { list, sessions ->
+        list.map { exam ->
+            val mine = sessions.filter { it.examId == exam.id }
+            val last = mine.filter { it.finishedMillis != null }.maxByOrNull { it.finishedMillis!! }
+            val status = when {
+                mine.any { it.finishedMillis == null } -> "作答中"
+                last != null -> {
+                    val score = Exams.score(exam, ExamProgress.decode(last.state).answers)
+                    val day = Instant.ofEpochMilli(last.finishedMillis!!).atZone(ZoneId.systemDefault()).toLocalDate()
+                    "上次 ${score.total}／${score.maxTotal}・${day.monthValue}/${day.dayOfMonth}"
+                }
+                else -> "未作答"
+            }
+            ExamRow(exam, status)
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 }
 
 @Composable
-fun PracticeListScreen(onBack: () -> Unit, onStart: (groupId: String, wrongOnly: Boolean) -> Unit, vm: PracticeListViewModel = hiltViewModel()) {
+fun PracticeListScreen(
+    onBack: () -> Unit,
+    onStart: (groupId: String, wrongOnly: Boolean) -> Unit,
+    onOpenExam: (examId: String) -> Unit,
+    vm: PracticeListViewModel = hiltViewModel(),
+) {
     val rows by vm.rows.collectAsStateWithLifecycle()
+    val exams by vm.exams.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp)) {
         TopBar("題目練習", onBack)
+        if (exams.isNotEmpty()) {
+            Text("模擬考", fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp).semantics { heading() })
+            Column(Modifier.fillMaxWidth().background(Kc.Card, RoundedCornerShape(16.dp)).border(1.dp, Kc.Line, RoundedCornerShape(16.dp))) {
+                exams.forEachIndexed { i, row ->
+                    if (i > 0) HorizontalDivider(color = Kc.Divider)
+                    Row(
+                        Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "開始模擬考") { onOpenExam(row.exam.id) }.padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(row.exam.title, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                            Text("${row.exam.packTitle}・${row.exam.questions.size} 題・${row.status}", fontSize = 12.sp, color = Kc.Muted)
+                        }
+                        Text("›", fontSize = 20.sp, color = Kc.Muted)
+                    }
+                }
+            }
+        }
         val all = rows ?: return@Column
-        if (all.isEmpty()) {
+        if (all.isEmpty() && exams.isEmpty()) {
             Text("已安裝的內容包沒有練習題。匯入含題目的個人內容包後，就會出現在這裡。", fontSize = 14.sp, color = Kc.Muted, modifier = Modifier.padding(top = 16.dp))
         }
         for ((section, inSection) in all.groupBy { it.group.section }) {
@@ -140,6 +190,7 @@ sealed interface SessionUi {
 class PracticeSessionViewModel @Inject constructor(
     saved: SavedStateHandle,
     private val repo: PracticeRepository,
+    private val exams: ExamRepository,
     private val pronouncer: Pronouncer,
 ) : ViewModel() {
     private val _ui = MutableStateFlow<SessionUi>(SessionUi.Loading)
@@ -154,8 +205,17 @@ class PracticeSessionViewModel @Inject constructor(
 
     init {
         val groupId: String = checkNotNull(saved["group"])
-        val wrongOnly = saved.get<String>("mode") == "wrong"
+        val mode = saved.get<String>("mode")
+        val wrongOnly = mode == "wrong"
         viewModelScope.launch {
+            // "exam": the questions missed in one finished mock-exam sitting, [groupId] being its session id.
+            if (mode == "exam") {
+                val (exam, wrong) = groupId.toLongOrNull()?.let { exams.wrong(it) } ?: run { _ui.value = SessionUi.Finished("", 0, 0); return@launch }
+                title = "${exam.title}・答錯的題"
+                questions = wrong
+                show(0)
+                return@launch
+            }
             val group = repo.groups().firstOrNull { it.id == groupId }
             if (group == null) { _ui.value = SessionUi.Finished("", 0, 0); return@launch }
             title = group.title
@@ -233,7 +293,7 @@ fun PracticeSessionScreen(onClose: () -> Unit, vm: PracticeSessionViewModel = hi
 }
 
 @Composable
-private fun PassageCard(p: Passage, showZh: Boolean) {
+internal fun PassageCard(p: Passage, showZh: Boolean) {
     Column(
         Modifier.fillMaxWidth().background(Kc.Card, RoundedCornerShape(16.dp)).border(1.dp, Kc.Line, RoundedCornerShape(16.dp)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),

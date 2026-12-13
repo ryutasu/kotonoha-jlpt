@@ -20,6 +20,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import android.net.Uri
 import io.github.ryutasu.kotonoha.ui.about.AboutScreen
+import io.github.ryutasu.kotonoha.ui.exam.ExamScreen
 import io.github.ryutasu.kotonoha.ui.grammar.GrammarDetailScreen
 import io.github.ryutasu.kotonoha.ui.grammar.GrammarListScreen
 import io.github.ryutasu.kotonoha.ui.grammar.GrammarStudyScreen
@@ -107,8 +108,10 @@ fun KotonohaNavHost() {
                 PracticeListScreen(
                     onBack = { nav.popBackStack() },
                     onStart = { group, wrongOnly -> nav.navigate("practice/${if (wrongOnly) "wrong" else "all"}/${Uri.encode(group)}") },
+                    onOpenExam = { nav.navigate("exam/${Uri.encode(it)}") },
                 )
             }
+            composable("exam/{exam}") { ExamScreen(onClose = { nav.popBackStack() }, onPracticeWrong = { nav.navigate("practice/exam/$it") }) }
             composable("practice/{mode}/{group}") { PracticeSessionScreen(onClose = { nav.popBackStack() }) }
             composable("about") { AboutScreen(onBack = { nav.popBackStack() }) }
         }
