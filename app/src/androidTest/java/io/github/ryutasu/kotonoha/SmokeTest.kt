@@ -304,6 +304,11 @@ class SmokeTest {
             compose.onAllNodesWithText("書庫").onFirst().performClick()
             compose.waitUntilAtLeastOneExists(hasText("言の葉 公開內容包"), 5_000)
             shot("5-library")
+            // Reads the real audio-manifest.json from the audio-latest release; nothing is downloaded.
+            compose.onNodeWithText("下載音檔包").performScrollTo().performClick()
+            compose.waitUntilAtLeastOneExists(hasText("例句 N5"), 30_000)
+            shot("5b-audio-download")
+            compose.onNodeWithText("取消").performClick()
 
             compose.onNodeWithText("我的").performClick()
             compose.waitUntilAtLeastOneExists(hasText("備份"), 5_000)
