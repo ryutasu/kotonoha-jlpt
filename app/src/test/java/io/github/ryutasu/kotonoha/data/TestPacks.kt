@@ -18,6 +18,7 @@ object TestPacks {
         kanji: Boolean = false,
         grammar: Boolean = false,
         questions: Boolean = false,
+        kanjiZh: Boolean = false,
     ): File {
         val f = File(context.cacheDir, "$id-${System.nanoTime()}.kpack")
         SQLiteDatabase.openOrCreateDatabase(f, null).use { db ->
@@ -54,6 +55,11 @@ object TestPacks {
                         "jlpt_old INTEGER, radical INTEGER, on_readings TEXT, kun_readings TEXT, nanori TEXT, meanings_en TEXT)",
                 )
                 db.execSQL("INSERT INTO kanji VALUES ('本', 's', 1, 5, 10, 4, 75, '[\"ホン\"]', '[\"もと\"]', '[]', '[\"book\",\"origin\"]')")
+                if (kanjiZh) {
+                    db.execSQL("ALTER TABLE kanji ADD COLUMN meanings_zh TEXT")
+                    db.execSQL("UPDATE kanji SET meanings_zh = '[\"書\",\"根本\"]' WHERE literal = '本'")
+                    db.execSQL("INSERT INTO kanji VALUES ('日', 's', 1, 4, 1, 4, 72, '[\"ニチ\"]', '[\"ひ\"]', '[]', '[\"day\",\"sun\"]', NULL)")
+                }
                 db.execSQL("CREATE TABLE kanji_strokes (literal TEXT PRIMARY KEY, source_id TEXT, viewbox TEXT, strokes TEXT)")
                 db.execSQL("INSERT INTO kanji_strokes VALUES ('本', 's', '0 0 109 109', '[{\"d\":\"M10,20L90,20\"},{\"d\":\"M54,5L54,100\"}]')")
             }

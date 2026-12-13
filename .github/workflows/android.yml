@@ -46,6 +46,16 @@ jobs:
           KOTONOHA_TEST_PACK: ${{ runner.temp }}/kotonoha-public.kpack
         run: ./gradlew --no-daemon :core:test :app:testDebugUnitTest
 
+      # Room exports the progress.db schema at compile time; committed copies let migration tests check every upgrade.
+      - name: Room schemas are committed
+        run: |
+          changed=$(git status --porcelain --untracked-files=all app/schemas | awk '{print $2}')
+          if [ -n "$changed" ]; then
+            for f in $changed; do echo "ROOM-SCHEMA-BEGIN $f"; cat "$f"; echo "ROOM-SCHEMA-END"; done
+            echo "::error::The progress.db schema changed. Commit the files under app/schemas printed above."
+            exit 1
+          fi
+
       - name: Debug APK
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         run: ./gradlew --no-daemon :app:assembleDebug

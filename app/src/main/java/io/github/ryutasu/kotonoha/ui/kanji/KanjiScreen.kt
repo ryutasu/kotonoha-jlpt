@@ -201,8 +201,10 @@ private fun Head(d: KanjiDetail) {
             Field("音讀", info?.onReadings?.joinToString("、"), big = true)
             Field("訓讀", info?.kunReadings?.joinToString("、"), big = true)
             Field("筆畫", info?.strokeCount?.let { "$it 畫" })
-            // KANJIDIC2 has no Chinese meanings; English is shown only until packs carry Traditional Chinese ones.
-            Field("英文字義", info?.meaningsEn?.take(4)?.joinToString(", "))
+            // English (KANJIDIC2) only for kanji whose Traditional Chinese meanings aren't written yet.
+            val zh = info?.meaningsZh.orEmpty()
+            if (zh.isNotEmpty()) Field("字義", zh.take(4).joinToString("、"))
+            else Field("英文字義", info?.meaningsEn?.take(4)?.joinToString(", "))
         }
     }
     if (strokes.isNotEmpty()) {
