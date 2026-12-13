@@ -48,6 +48,25 @@ class PackStoreTest {
     }
 
     @Test
+    fun synonymNotesReadBothSchemaMinorsAndLinkToWords() = runTest {
+        val store = PackStore(context)
+        store.import(pack("kotonoha-public", "public", listOf(arrayOf("p1", "本|ほん", 5, 1.0, "本", "ほん", "書"), arrayOf("p2", "本|もと", 1, 2.0, "本", "もと", "根本"), arrayOf("p3", "犬|いぬ", 5, 3.0, "犬", "いぬ", "狗"))).inputStream())
+        store.import(TestPacks.build(context, "personal-old", "personal", emptyList(), synonymMinor = 1).inputStream())
+        store.import(TestPacks.build(context, "personal-new", "personal", emptyList(), synonymMinor = 2).inputStream())
+
+        val notes = store.synonymNotes()
+        assertEquals(3, notes.size)
+        val old = notes.first { it.packId == "personal-old" }
+        assertEquals(null, old.explanationJa)
+        assertEquals("{本|ほん}を{読|よ}む。", old.examples.single().ruby)
+        assertEquals("日本語の説明", notes.first { it.key == "n2" }.explanationJa)
+
+        val entry = io.github.ryutasu.kotonoha.core.synonym.Synonyms.resolve(listOf(old), store.wordRefs()).single()
+        assertEquals(listOf("本|ほん", "本|もと"), entry.members[0].words.map { it.mergeKey })
+        assertEquals(1, entry.level)
+    }
+
+    @Test
     fun audioPackServesClipsByMediaKey() = runTest {
         val store = PackStore(context)
         store.import(pack("kotonoha-public", "public", listOf(arrayOf("p1", "本|ほん", 5, 1.0, "本", "ほん", "書"))).inputStream())

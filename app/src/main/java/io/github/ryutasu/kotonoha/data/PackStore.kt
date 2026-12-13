@@ -19,7 +19,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
+import io.github.ryutasu.kotonoha.core.synonym.SynonymExample
+import io.github.ryutasu.kotonoha.core.synonym.SynonymNote
+import io.github.ryutasu.kotonoha.core.synonym.WordRef
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.io.InputStream
 import javax.inject.Inject
@@ -497,6 +504,58 @@ class PackStore @Inject constructor(@ApplicationContext private val context: Con
             }
         }
     }
+
+    /** Every synonym note of every pack; explanation_ja only exists from schema_minor 2. */
+    suspend fun synonymNotes(): List<SynonymNote> = withContext(Dispatchers.IO) {
+        query { conn, packs ->
+            packs.filter { (alias, _) -> hasTable(conn, alias, "synonym_note") }.flatMap { (alias, pack) ->
+                val ja = if (hasColumn(conn, alias, "synonym_note", "explanation_ja")) "explanation_ja" else "NULL"
+                conn.rawQuery("SELECT note_key, title, members, explanation_zh, $ja, examples FROM $alias.synonym_note ORDER BY rowid", null).use { c ->
+                    buildList {
+                        while (c.moveToNext()) {
+                            add(
+                                SynonymNote(
+                                    pack.meta.packId, pack.meta.title, c.getString(0), c.getString(1), parseTags(c.getString(2)),
+                                    explanationJa = c.getString(4), explanationZh = c.getString(3), examples = parseExamples(c.getString(5)),
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** One entry per vocab merge_key: the public pack's spelling and meaning first, the easiest level across packs. */
+    suspend fun wordRefs(): List<WordRef> = withContext(Dispatchers.IO) {
+        query { conn, packs ->
+            val out = LinkedHashMap<String, WordRef>()
+            for ((alias, _) in packs.sortedBy { it.second.meta.kind != PackKind.Public }) {
+                if (!hasTable(conn, alias, "vocab")) continue
+                conn.rawQuery("SELECT merge_key, headword, reading, meaning_zh, level FROM $alias.vocab", null).use { c ->
+                    while (c.moveToNext()) {
+                        val level = if (c.isNull(4)) null else c.getInt(4)
+                        val old = out[c.getString(0)]
+                        out[c.getString(0)] = old?.copy(
+                            meaningZh = old.meaningZh ?: c.getString(3),
+                            level = listOfNotNull(old.level, level).maxOrNull(),
+                        ) ?: WordRef(c.getString(0), c.getString(1), c.getString(2), c.getString(3), level)
+                    }
+                }
+            }
+            out.values.toList()
+        }
+    }
+
+    private fun parseExamples(json: String?): List<SynonymExample> = json?.let { text ->
+        runCatching {
+            Json.parseToJsonElement(text).jsonArray.map { e ->
+                val o = e.jsonObject
+                val ja = o["ja"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                SynonymExample(ja, o["ruby"]?.jsonPrimitive?.contentOrNull ?: ja, o["zh"]?.jsonPrimitive?.contentOrNull)
+            }
+        }.getOrNull()
+    }.orEmpty()
 
     /** The reading text or listening script [key] of pack [packId]. */
     suspend fun passage(packId: String, key: String): Passage? = withContext(Dispatchers.IO) {

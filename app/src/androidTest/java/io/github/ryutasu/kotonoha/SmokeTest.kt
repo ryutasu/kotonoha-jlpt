@@ -149,6 +149,18 @@ class SmokeTest {
                 )
             }
         }
+        // A made-up synonym note (no book content) in the same personal pack: links from the 天気 card.
+        SQLiteDatabase.openDatabase(File(packs, "personal-practice.kpack").path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            db.execSQL(
+                "CREATE TABLE synonym_note (note_key TEXT PRIMARY KEY, source_id TEXT, level INTEGER, title TEXT, members TEXT, " +
+                    "explanation_zh TEXT, examples TEXT, explanation_ja TEXT)",
+            )
+            db.execSQL(
+                "INSERT INTO synonym_note VALUES ('s1', 'b', NULL, '天気／天候', '[\"天気|てんき\",\"天候|\"]', NULL, " +
+                    "'[{\"ja\":\"今日は天気がいい。\",\"ruby\":\"{今日|きょう}は<b>{天気|てんき}</b>がいい。\",\"zh\":\"今天天氣很好。\"}]', " +
+                    "'{天気|てんき}は<b>毎日</b>の{話|はなし}で{使|つか}う。{天候|てんこう}はもう{少|すこ}し{長|なが}い{期間|きかん}。')",
+            )
+        }
         // An audio pack whose clip is not playable: the speaker button must fall back to TTS without crashing.
         SQLiteDatabase.openOrCreateDatabase(File(packs, "kotonoha-audio-words.kpack"), null).use { db ->
             db.version = 1
@@ -205,6 +217,11 @@ class SmokeTest {
             compose.onNodeWithText("筆順動畫", substring = true).performClick()
             compose.mainClock.advanceTimeBy(1_500)
             shot("3c-kanji-strokes")
+            compose.onNodeWithContentDescription("返回").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("記得"), 5_000)
+            compose.onNodeWithText("近義詞辨析：天気／天候 ›").performScrollTo().performClick()
+            compose.waitUntilAtLeastOneExists(hasText("天気（てんき）"), 5_000)
+            shot("3d-synonym")
             compose.onNodeWithContentDescription("返回").performClick()
             compose.waitUntilAtLeastOneExists(hasText("記得"), 5_000)
 
@@ -298,6 +315,12 @@ class SmokeTest {
             compose.waitUntilAtLeastOneExists(hasText("回到練習清單"), 5_000)
             compose.onNodeWithText("回到練習清單").performClick()
             compose.waitUntilAtLeastOneExists(hasText("上次", substring = true), 5_000)
+            compose.onNodeWithContentDescription("返回").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("今日任務"), 5_000)
+
+            compose.onNodeWithText("近義詞辨析").performScrollTo().performClick()
+            compose.waitUntilAtLeastOneExists(hasText("N5 · 1 條"), 5_000)
+            shot("4r-synonym-list")
             compose.onNodeWithContentDescription("返回").performClick()
             compose.waitUntilAtLeastOneExists(hasText("今日任務"), 5_000)
 

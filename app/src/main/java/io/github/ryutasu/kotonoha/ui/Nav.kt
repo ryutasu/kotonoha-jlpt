@@ -32,6 +32,8 @@ import io.github.ryutasu.kotonoha.ui.practice.PracticeListScreen
 import io.github.ryutasu.kotonoha.ui.practice.PracticeSessionScreen
 import io.github.ryutasu.kotonoha.ui.review.ReviewScreen
 import io.github.ryutasu.kotonoha.ui.settings.SettingsScreen
+import io.github.ryutasu.kotonoha.ui.synonym.SynonymDetailScreen
+import io.github.ryutasu.kotonoha.ui.synonym.SynonymListScreen
 import io.github.ryutasu.kotonoha.ui.theme.Kc
 import io.github.ryutasu.kotonoha.ui.today.TodayScreen
 
@@ -90,9 +92,20 @@ fun KotonohaNavHost() {
                     onStartGrammar = { nav.navigate("grammar") },
                     onOpenGrammarList = { nav.navigate("grammar-list") },
                     onOpenPractice = { nav.navigate("practice") },
+                    onOpenSynonyms = { nav.navigate("synonym-list") },
                 )
             }
-            composable("review") { ReviewScreen(onClose = { nav.popBackStack() }, onOpenKanji = { nav.navigate("kanji/${Uri.encode(it)}") }) }
+            composable("review") {
+                ReviewScreen(
+                    onClose = { nav.popBackStack() },
+                    onOpenKanji = { nav.navigate("kanji/${Uri.encode(it)}") },
+                    onOpenSynonym = { pack, key -> nav.navigate("synonym/${Uri.encode(pack)}/${Uri.encode(key)}") },
+                )
+            }
+            composable("synonym-list") {
+                SynonymListScreen(onBack = { nav.popBackStack() }, onOpen = { pack, key -> nav.navigate("synonym/${Uri.encode(pack)}/${Uri.encode(key)}") })
+            }
+            composable("synonym/{pack}/{key}") { SynonymDetailScreen(onBack = { nav.popBackStack() }) }
             composable("library") { LibraryScreen(onOpenAbout = { nav.navigate("about") }) }
             composable("settings") { SettingsScreen(onOpenAbout = { nav.navigate("about") }) }
             composable("kanji-list") {

@@ -40,6 +40,9 @@ class Pronouncer @Inject constructor(private val tts: JapaneseTts, private val s
     fun speak(vocabKey: String, example: VocabExample) =
         play(listOf("vocab_example:$vocabKey#${example.ord}"), fallback = example.ja)
 
+    /** Text with no recording of its own, e.g. a synonym-note example: always TTS. */
+    fun speak(text: String) = play(emptyList(), text)
+
     /** A listening item: the recording from an audio pack, otherwise the script read turn by turn with TTS. */
     fun speakScript(mediaKeys: List<String>, turns: List<String>) {
         scope.launch {
