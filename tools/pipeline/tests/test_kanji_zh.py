@@ -50,7 +50,7 @@ class KanjiZhTest(unittest.TestCase):
             inputs = build.Inputs(notes=FIX / "notes.csv", notes_version="abc", kanjidic2=FIX / "kanjidic2.xml",
                                   kanjivg_dir=FIX / "kanjivg" / "kanji", kanjivg_version="r1",
                                   zh_fixes=FIX / "zh_tw.tsv", kanji_zh=TSV)
-            build.build(inputs, out, pack_version="1.2.3")
+            manifest = build.build(inputs, out, pack_version="1.2.3")
             kp = out / "kotonoha-public.kpack"
             self.assertEqual(pack.validate(kp), [])
             db = sqlite3.connect(kp)
@@ -58,6 +58,9 @@ class KanjiZhTest(unittest.TestCase):
             db.close()
             self.assertIn("繁中字義由言の葉撰寫", (out / "LICENSES.md").read_text(encoding="utf-8"))
             self.assertIn("繁中字義：1", (out / "report.md").read_text(encoding="utf-8"))
+            notes = build.release_notes(manifest, "## 1.2.3\n\n- 新增\n")
+            self.assertIn("1 字附繁體中文字義", notes)
+            self.assertIn("KANJIDIC2，繁中字義由言の葉撰寫", notes)
 
 
 if __name__ == "__main__":

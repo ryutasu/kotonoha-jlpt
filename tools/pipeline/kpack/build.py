@@ -158,7 +158,7 @@ def release_notes(manifest: dict, changelog: str) -> str:
 - 檔案完整性 SHA-256：`{manifest['sha256']}`
 
 ## 授權
-內容包由多個來源彙編而成，各依原授權：單字與例句 CC BY-NC 4.0（egg rolls），漢字 CC BY-SA 4.0（KANJIDIC2），筆順 CC BY-SA 3.0（KanjiVG）{"，文法 CC BY-SA 4.0（OpenJLPT，繁中由言の葉翻譯）" if 'grammar' in c else ''}。完整署名見附件 `LICENSES.md`，品質檢查結果見附件 `report.md`。
+內容包由多個來源彙編而成，各依原授權：單字與例句 CC BY-NC 4.0（egg rolls），漢字 CC BY-SA 4.0（KANJIDIC2{"，繁中字義由言の葉撰寫" if "kanji_zh" in c else ""}），筆順 CC BY-SA 3.0（KanjiVG）{"，文法 CC BY-SA 4.0（OpenJLPT，繁中由言の葉翻譯）" if 'grammar' in c else ''}。完整署名見附件 `LICENSES.md`，品質檢查結果見附件 `report.md`。
 """
 
 
