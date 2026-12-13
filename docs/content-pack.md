@@ -1,6 +1,6 @@
-# 言の葉 Kotonoha 內容包格式規格（.kpack）v1.1
+# 言の葉 Kotonoha 內容包格式規格（.kpack）v1.3
 
-狀態：schema_version 1、schema_minor 2（2026-12-12）。Android 匯入、公開資料管線、個人內容包腳本三方都依此規格。
+狀態：schema_version 1、schema_minor 3（2026-12-13）。Android 匯入、公開資料管線、個人內容包腳本三方都依此規格。
 變更規則：新增欄位或新表＝小版本（`schema_minor` +1）；改名、刪除、改語意＝大版本（`schema_version` +1）。
 
 **相容規則（APP 必須遵守）**
@@ -170,9 +170,30 @@ APP 可直接用 Android `PathParser` 繪出並做筆順動畫。
 
 書庫整理師的中間結構確定後，若需調整會在這一節以小版本更新。
 
-**`grammar`**：`grammar_key TEXT PK, merge_key TEXT（NFKC 句型）, source_id, level INTEGER?, pattern TEXT（句型，可含 §3 標記）, meaning_zh TEXT?, connection TEXT?（接續）, explanation_zh TEXT?, note TEXT?, sort_key REAL?`；minor 1 新增 `meaning_ja TEXT?`（日文意思）、`forms JSON?`（變化形，例 `["ばかりだ","ばかりの"]`）、`chapter TEXT?`（所屬章節名），`meaning_zh` 改為可 NULL。
+**`grammar`**：`grammar_key TEXT PK, merge_key TEXT（句型正規化，見 §4.8.1）, source_id, level INTEGER?, pattern TEXT（句型，可含 §3 標記）, meaning_zh TEXT?, connection TEXT?（接續）, explanation_zh TEXT?, note TEXT?, sort_key REAL?`；minor 1 新增 `meaning_ja TEXT?`（日文意思）、`forms JSON?`（變化形，例 `["ばかりだ","ばかりの"]`）、`chapter TEXT?`（所屬章節名），`meaning_zh` 改為可 NULL。
 
 **`grammar_example`**：`grammar_key, ord, ja, ruby, zh, source_id, audio_media_key?`，PK `(grammar_key, ord)`。
+
+#### 4.8.1 文法的 `merge_key`（minor 3）
+
+文法的學習進度以 `merge_key` 為單位，公開包與個人包要能對齊，所以所有包都用同一個函式產生：`tools/pipeline/kpack/markup.py` 的 `grammar_merge_key(pattern)`，回傳 `(merge_key, 其他寫法)`。步驟依序為：
+
+1. NFKC 正規化（全形括號、斜線、波浪號 `～` 會變成 `()`、`/`、`~`）。
+2. 括號連同內容一起去掉。
+3. 以 `/` 拆成多個寫法；每個寫法去掉所有空白，`~` 統一成 `〜`（U+301C），再去掉開頭與結尾的 `〜`（句中的保留）。
+4. 第一個寫法當 `merge_key`，其餘依序放 `forms`（去重）。
+
+括號裡若是替換寫法（例「〜ないでは（ずには）おかない」），或斜線前後共用前綴（例「お / ご〜願う」），由各來源的解析程式先展開，函式不推導。
+
+| 句型 | `merge_key` | `forms` |
+|---|---|---|
+| `〜ことにしている` 與 `～ことにしている` | `ことにしている` | |
+| `～ことになる（～ことにはならない）` | `ことになる` | |
+| `〜(よ)うが〜まいが` | `うが〜まいが` | |
+| `〜たら最後 / 〜が最後` | `たら最後` | `["が最後"]` |
+| `〜くらい / 〜ぐらい（extent）` | `くらい` | `["ぐらい"]` |
+
+同形不同義的句型（例「〜に（時間）」與「〜に（目的地）」）會得到同一個 `merge_key`，依 §4.3.1 顯示成一張卡、多個義項。minor 3 起，驗證會檢查 `grammar.merge_key` 已經是正規化後的結果；minor 2 以前的文法 `merge_key` 是「NFKC 句型」，公開包在 minor 3 之前沒有文法資料。
 
 **`passage`**（讀解／聽力的文章或腳本）：`passage_key TEXT PK, source_id, level INTEGER?, title TEXT?, ruby TEXT（§3 標記）, zh TEXT?, audio_media_key?`
 
@@ -229,6 +250,7 @@ APP 可直接用 Android `PathParser` 繪出並做筆順動畫。
 5. `ruby` 去標記後等於 `ja`；文字欄位不含 §3 以外的標記。
 6. `level` 在 1..5 或 NULL；`question.answer` 是 `choices` 的有效索引。
 7. 外鍵（`vocab_example.vocab_key` 等）都指得到。
+8. minor 3 起：`grammar.merge_key` 已依 §4.8.1 正規化。
 
 ## 6. `pack-manifest.json`（Release 附檔，給 APP 檢查更新）
 
@@ -264,6 +286,7 @@ APP 流程：讀 manifest → `schema_version` 不支援就停止並提示更新
 | `eggrolls-jlpt10k` | [5mdld/anki-jlpt-decks](https://github.com/5mdld/anki-jlpt-decks)（egg rolls JLPT N1–N5 一万词）`deck-source/notes.csv` 的繁中欄位 | CC BY-NC 4.0 | vocab、vocab_example |
 | `kanjidic2` | [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project)，EDRDG | CC BY-SA 4.0 | kanji |
 | `kanjivg` | [KanjiVG](https://kanjivg.tagaini.net/)，Ulrich Apel | CC BY-SA 3.0 | kanji_strokes |
+| `openjlpt-grammar` | [evanclan/OpenJLPT](https://github.com/evanclan/OpenJLPT) `data/json/grammar/`（上游說明：解說與例句皆為專案自行撰寫）；繁中由言の葉翻譯（`tools/pipeline/translations/grammar_zh.tsv`）；分級依常見教材共識，非官方 | CC BY-SA 4.0 | grammar、grammar_example |
 
 不收：Anki 牌組的單字音檔（NHK）與例句音檔（VOICEPEAK）——授權未確認；簡體中文欄位（介面為繁中）。
-三個來源各自完整保留於不同表中，整個內容包屬於「彙編（Collection）」而非改作；BY-SA 部分的改作（格式轉換）仍以原授權釋出，BY-NC 部分僅供非商業使用。
+各來源各自完整保留於不同表中，整個內容包屬於「彙編（Collection）」而非改作；BY-SA 部分的改作（格式轉換）仍以原授權釋出，BY-NC 部分僅供非商業使用。

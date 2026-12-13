@@ -28,6 +28,20 @@ class MarkupTest(unittest.TestCase):
         self.assertEqual(markup.pitch("①"), "1")
         self.assertIsNone(markup.pitch(""))
 
+    def test_grammar_merge_key(self):
+        cases = {
+            "～ことになる（～ことにはならない）": ("ことになる", []),  # brackets go with their content
+            "〜ないでは（ずには）おかない": ("ないではおかない", []),
+            "〜(よ)うが〜まいが": ("うが〜まいが", []),  # inner wave dash kept
+            "〜こと（instruction）": ("こと", []),
+            "〜たら最後 / 〜が最後": ("たら最後", ["が最後"]),
+            "〜くらい / 〜ぐらい（extent）": ("くらい", ["ぐらい"]),
+            "お～願う／ご~願う": ("お〜願う", ["ご〜願う"]),  # ～ and ~ become 〜
+            "～ ことにしている": ("ことにしている", []),
+        }
+        for pattern, want in cases.items():
+            self.assertEqual(markup.grammar_merge_key(pattern), want, pattern)
+
     def test_bad_markup_detected(self):
         self.assertEqual(markup.problems("{a|b}<b>c</b>"), [])
         self.assertTrue(markup.problems("<i>c</i>"))
@@ -230,6 +244,19 @@ if __name__ == "__main__":
 
 
 class BuildTest(unittest.TestCase):
+    def test_build_with_translated_grammar(self):
+        from kpack import build
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            g = FIX / "openjlpt"
+            inputs = build.Inputs(notes=FIX / "notes.csv", notes_version="abc", kanjidic2=FIX / "kanjidic2.xml",
+                                  kanjivg_dir=FIX / "kanjivg" / "kanji", kanjivg_version="r1", zh_fixes=FIX / "zh_tw.tsv",
+                                  grammar=sorted(g.glob("n*.json")), grammar_version="c1", grammar_zh=g / "grammar_zh.tsv")
+            manifest = build.build(inputs, out, pack_version="1.2.3")
+            self.assertEqual((manifest["counts"]["grammar"], manifest["counts"]["grammar_example"]), (2, 6))
+            self.assertIn("openjlpt-grammar", (out / "LICENSES.md").read_text(encoding="utf-8"))
+            self.assertIn("文法抽樣", (out / "report.md").read_text(encoding="utf-8"))
+
     def test_build_from_local_inputs(self):
         from kpack import build
         with tempfile.TemporaryDirectory() as d:
@@ -244,6 +271,7 @@ class BuildTest(unittest.TestCase):
             self.assertEqual(json.loads((out / "pack-manifest.json").read_text())["sha256"], manifest["sha256"])
             self.assertEqual(manifest["size"], kpack_file.stat().st_size)
             self.assertEqual(manifest["build"], "b1")
+            self.assertNotIn("grammar", manifest["counts"])
             db = sqlite3.connect(kpack_file)
             self.assertEqual(dict(db.execute("SELECT key, value FROM pack_meta"))["build"], "b1")
             db.close()
@@ -348,7 +376,7 @@ class SchemaMinor1Test(unittest.TestCase):
             self.assertEqual(dict(db.execute("SELECT key, value FROM pack_meta"))["schema_minor"], str(pack.SCHEMA_MINOR))
             db.execute("UPDATE vocab SET meaning_zh = NULL")
             db.execute("INSERT INTO grammar (grammar_key, merge_key, source_id, pattern, meaning_zh, meaning_ja, forms, chapter)"
-                       " VALUES ('g','〜ばかり','s1','〜ばかり',NULL,'…だけ','[\"ばかりだ\"]','第1章')")
+                       " VALUES ('g','ばかり','s1','〜ばかり',NULL,'…だけ','[\"ばかりだ\"]','第1章')")
             db.execute("INSERT INTO question (question_key, source_id, section, stem, choices, answer, explanation_ja)"
                        " VALUES ('q','s1','vocab','<u>字</u>','[\"a\",\"b\"]',0,'説明')")
             db.execute("INSERT INTO passage (passage_key, source_id, ruby) VALUES ('p','s1','<u>{字|じ}</u>を読む')")
@@ -370,6 +398,19 @@ class SchemaMinor1Test(unittest.TestCase):
             errors = "\n".join(pack.validate(p))
             for word in ("kanji_mnemonic.level", "kanji_mnemonic.components", "kanji_example.ruby", "grammar.forms"):
                 self.assertIn(word, errors)
+
+    def test_grammar_merge_key_must_be_normalized(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.make(d)
+            db = sqlite3.connect(p)
+            db.execute("INSERT INTO grammar (grammar_key, merge_key, source_id, pattern) VALUES ('g1','ことにする','s1','〜ことにする')")
+            db.execute("INSERT INTO grammar (grammar_key, merge_key, source_id, pattern) VALUES ('g2','〜ことになる','s1','〜ことになる')")
+            db.commit()
+            db.close()
+            errors = "\n".join(pack.validate(p))
+            self.assertIn("grammar.merge_key", errors)
+            self.assertIn("〜ことになる", errors)
+            self.assertNotIn("'ことにする'", errors)
 
     def test_minor_0_pack_without_new_tables_still_validates(self):
         with tempfile.TemporaryDirectory() as d:

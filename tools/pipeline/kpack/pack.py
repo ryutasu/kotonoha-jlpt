@@ -9,7 +9,7 @@ from pathlib import Path
 from . import markup
 
 SCHEMA_VERSION = 1
-SCHEMA_MINOR = 2
+SCHEMA_MINOR = 3
 GENERATOR = "kotonoha-pipeline 1.0"
 META_KEYS = ("format", "schema_version", "schema_minor", "pack_id", "pack_version", "kind", "title",
              "created_at", "generator")
@@ -131,6 +131,10 @@ def validate(path: Path, limit: int = 5) -> list[str]:
     bad("question.answer 不是 choices 的有效索引",
         [k for k, c, a in db.execute("SELECT question_key, choices, answer FROM question")
          if not _is_json_list(c) or not 0 <= a < len(json.loads(c))])
+
+    if has("grammar", "merge_key") and int(meta.get("schema_minor") or 0) >= 3:  # §4.8.1 normalization
+        bad("grammar.merge_key 未依規格 §4.8.1 正規化",
+            [k for (k,) in db.execute("SELECT merge_key FROM grammar") if markup.grammar_merge_key(k)[0] != k])
 
     for child, col, parent, pcol in FOREIGN_KEYS:
         bad(f"{child}.{col} 指不到 {parent}",

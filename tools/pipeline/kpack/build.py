@@ -15,7 +15,7 @@ import urllib.request
 from collections import Counter
 from pathlib import Path
 
-from . import eggrolls, fixes, kanjidic2, kanjivg, markup, pack
+from . import eggrolls, fixes, kanjidic2, kanjivg, markup, openjlpt, pack
 
 PACK_FILE = "kotonoha-public.kpack"
 SOURCES_TOML = Path(__file__).parent.parent / "sources.toml"
@@ -29,6 +29,9 @@ class Inputs:
     kanjivg_dir: Path
     kanjivg_version: str
     zh_fixes: Path = fixes.FIXES_DIR / "zh_tw.tsv"
+    grammar: list[Path] = dataclasses.field(default_factory=list)  # OpenJLPT data/json/grammar/n5..n1.json
+    grammar_version: str = ""
+    grammar_zh: Path = openjlpt.TRANSLATIONS
 
 
 def configured_version() -> str:
@@ -57,7 +60,9 @@ def _download(url: str, dest: Path) -> Path:
 def fetch(cache: Path, kanjidic2_path: Path | None = None) -> Inputs:
     """Download pinned inputs into cache (re-used when present). kanjidic2_path overrides the EDRDG download."""
     cfg = tomllib.loads(SOURCES_TOML.read_text(encoding="utf-8"))
-    e, v, k = cfg["eggrolls"], cfg["kanjivg"], cfg["kanjidic2"]
+    e, v, k, o = cfg["eggrolls"], cfg["kanjivg"], cfg["kanjidic2"], cfg["openjlpt"]
+    grammar = [_download(f"https://raw.githubusercontent.com/{o['repo']}/{o['commit']}/data/json/grammar/n{lv}.json",
+                         cache / f"openjlpt-{o['commit'][:12]}-n{lv}.json") for lv in range(5, 0, -1)]
     notes = _download(f"https://raw.githubusercontent.com/{e['repo']}/{e['commit']}/{e['notes']}",
                       cache / f"notes-{e['commit'][:12]}.csv")
     kanjivg_dir = cache / f"kanjivg-{v['tag']}"
@@ -79,7 +84,7 @@ def fetch(cache: Path, kanjidic2_path: Path | None = None) -> Inputs:
         except urllib.error.URLError as err:
             print(f"KANJIDIC2 mirror failed ({err}); falling back to EDRDG")
             kd = _download(k["url"], cache / "kanjidic2.xml.gz")
-    return Inputs(notes, f"{e['commit']}", Path(kd), kanjivg_dir, v["tag"])
+    return Inputs(notes, f"{e['commit']}", Path(kd), kanjivg_dir, v["tag"], grammar=grammar, grammar_version=o["commit"])
 
 
 def build(inputs: Inputs, out: Path, pack_version: str, build_id: str | None = None) -> dict:
@@ -89,11 +94,14 @@ def build(inputs: Inputs, out: Path, pack_version: str, build_id: str | None = N
     hits = fixes.term_hits(vocab, examples)
     kanji, kd_version = kanjidic2.parse(inputs.kanjidic2)
     strokes = kanjivg.parse(inputs.kanjivg_dir)
+    grammar, grammar_examples = openjlpt.parse(inputs.grammar, inputs.grammar_zh) if inputs.grammar else ([], [])
     sources = [dict(eggrolls.SOURCE, version=inputs.notes_version),
                dict(kanjidic2.SOURCE, version=kd_version, attribution=kanjidic2.SOURCE["attribution"] + (
                    "資料檔取自 jmdict-simplified 的 JSON 轉換版（https://github.com/scriptin/jmdict-simplified）。"
                    if str(inputs.kanjidic2).endswith(".json.zip") else "")),
                dict(kanjivg.SOURCE, version=inputs.kanjivg_version)]
+    if grammar:
+        sources.append(dict(openjlpt.SOURCE, version=inputs.grammar_version))
 
     path = out / PACK_FILE
     with pack.create(path, pack_id="kotonoha-public", pack_version=pack_version, kind="public",
@@ -102,13 +110,16 @@ def build(inputs: Inputs, out: Path, pack_version: str, build_id: str | None = N
         pack.insert(db, "vocab_example", examples)
         pack.insert(db, "kanji", kanji)
         pack.insert(db, "kanji_strokes", strokes)
+        pack.insert(db, "grammar", grammar)
+        pack.insert(db, "grammar_example", grammar_examples)
 
     errors = pack.validate(path)
     manifest = dict(
         format="kotonoha-pack", schema_version=pack.SCHEMA_VERSION, schema_minor=pack.SCHEMA_MINOR,
         pack_id="kotonoha-public", pack_version=pack_version, build=build_id, file=PACK_FILE,
         size=path.stat().st_size, sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
-        counts={"vocab": len(vocab), "vocab_example": len(examples), "kanji": len(kanji), "kanji_strokes": len(strokes)},
+        counts={"vocab": len(vocab), "vocab_example": len(examples), "kanji": len(kanji), "kanji_strokes": len(strokes)}
+        | ({"grammar": len(grammar), "grammar_example": len(grammar_examples)} if grammar else {}),
         sources=[{k: s[k] for k in ("source_id", "license", "version")} for s in sources],
     )
     (out / "pack-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -133,7 +144,7 @@ def release_notes(manifest: dict, changelog: str) -> str:
 - 單字 {c['vocab']:,} 筆（N5–N1，繁體中文釋義）
 - 例句、關聯詞與反義詞 {c['vocab_example']:,} 筆
 - 漢字 {c['kanji']:,} 字，其中 {c['kanji_strokes']:,} 字附筆順
-
+{f"- 文法 {c['grammar']:,} 條（N5–N1，附接續、解說與例句 {c['grammar_example']:,} 句）" + chr(10) if 'grammar' in c else ''}
 ## 下載與使用
 - 在言の葉 APP 中選擇「下載公開內容包」，會自動取得最新版。
 - 手動下載：下方附件 `{manifest['file']}`（{manifest['size'] / 1e6:.1f} MB），在 APP 中選擇「匯入內容包」。
@@ -141,7 +152,7 @@ def release_notes(manifest: dict, changelog: str) -> str:
 - 檔案完整性 SHA-256：`{manifest['sha256']}`
 
 ## 授權
-內容包由多個來源彙編而成，各依原授權：單字與例句 CC BY-NC 4.0（egg rolls），漢字 CC BY-SA 4.0（KANJIDIC2），筆順 CC BY-SA 3.0（KanjiVG）。完整署名見附件 `LICENSES.md`，品質檢查結果見附件 `report.md`。
+內容包由多個來源彙編而成，各依原授權：單字與例句 CC BY-NC 4.0（egg rolls），漢字 CC BY-SA 4.0（KANJIDIC2），筆順 CC BY-SA 3.0（KanjiVG）{"，文法 CC BY-SA 4.0（OpenJLPT，繁中由言の葉翻譯）" if 'grammar' in c else ''}。完整署名見附件 `LICENSES.md`，品質檢查結果見附件 `report.md`。
 """
 
 
@@ -220,9 +231,29 @@ def _report(path: Path, manifest: dict, errors: list[str], fixed: int = 0, hits:
                                           "JOIN kanji_strokes s USING(literal)") if len(json.loads(st)) != cnt]
     lines.append(f"\n- KANJIDIC2 畫數與 KanjiVG 筆畫數不一致：{len(mismatch)} 字"
                  f"{'，例 ' + ''.join(mismatch[:30]) if mismatch else ''}")
-    lines.append("\n## 已知限制\n\n- 繁中釋義來自原牌組（作者註明採台灣用語），本管線未另做用語校正。"
+    lines += _grammar_report(q, rnd)
+    lines.append("\n## 已知限制\n\n- 繁中釋義來自原牌組（作者註明採台灣用語），另以 fixes/zh_tw.tsv 修正部分用語。"
                  "\n- KANJIDIC2 沒有中文字義，漢字表只有英文字義。"
                  "\n- KANJIDIC2 畫數與 KanjiVG 筆畫數不一致的字，多為字形差異（如辶的一點／兩點、飠），筆順以 KanjiVG 字形為準。"
                  "\n- 漢字新制 N 級不寫入內容包，由 APP 依單字表推算（規格 §7）。")
     db.close()
     return "\n".join(lines) + "\n"
+
+
+def _grammar_report(q, rnd) -> list[str]:
+    rows = q("SELECT grammar_key, level, pattern, meaning_zh, connection, explanation_zh FROM grammar ORDER BY level DESC, sort_key")
+    if not rows:
+        return []
+    per_level = Counter(f"N{r[1]}" for r in rows)
+    shared = q("SELECT merge_key, GROUP_CONCAT(pattern, '、') FROM grammar GROUP BY merge_key HAVING COUNT(*) > 1")
+    hits = fixes.term_hits([{"meaning_zh": r[3]} for r in rows], [{"zh": z} for (z,) in q("SELECT zh FROM grammar_example")])
+    cell = lambda s: (s or "").replace("|", "｜")  # noqa: E731
+    lines = ["\n## 文法\n", f"- 條數：{dict(per_level)}（分級依常見教材共識，非官方）",
+             f"- 共用 merge_key 的句型組（同形不同義，APP 顯示成一張卡多個義項）：{len(shared)}"
+             + (f"，{'；'.join(f'{k}＝{v}' for k, v in shared)}" if shared else ""),
+             f"- 大陸用語檢查清單命中：{hits or '無'}",
+             "\n### 文法抽樣（20 條）\n", "| 級 | 句型 | 意思 | 接續 | 解說 | 例句 | 翻譯 |", "|---|---|---|---|---|---|---|"]
+    for key, level, pattern, meaning, conn, expl in sorted(rnd.sample(rows, min(20, len(rows))), key=lambda r: (-r[1], r[0])):
+        ruby, zh = q("SELECT ruby, zh FROM grammar_example WHERE grammar_key=? ORDER BY ord LIMIT 1", key)[0]
+        lines.append(f"| N{level} | {cell(pattern)} | {cell(meaning)} | {cell(conn)} | {cell(expl)} | {cell(ruby)} | {cell(zh)} |")
+    return lines

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "koto-ni-shite-iru",
+  "pattern": "〜ことにしている",
+  "romaji": "koto ni shite iru",
+  "level": "N3",
+  "meaning": "make it a rule to; make a point of",
+  "formation": "Verb-dict / Verb-nai + ことにしている",
+  "examples": [
+   {
+    "ja": "健康のために、週に三回はジムに通うことにしている。",
+    "furigana": "{健康|けんこう}のために、{週|しゅう}に{三|さん}{回|かい}はジムに{通|かよ}うことにしている。",
+    "en": "For my health, I make it a rule to go to the gym at least three times a week."
+   },
+   {
+    "ja": "夜十時以降は、スマホを見ないことにしています。",
+    "furigana": "{夜|よる}{十|じゅう}{時|じ}{以降|いこう}は、スマホを{見|み}ないことにしています。",
+    "en": "I make a point of not looking at my phone after 10 p.m."
+   },
+   {
+    "ja": "父は、給料日には家族を外食に連れていくことにしている。",
+    "furigana": "{父|ちち}は、{給料|きゅうりょう}{日|び}には{家族|かぞく}を{外食|がいしょく}に{連|つ}れていくことにしている。",
+    "en": "My dad makes a point of taking the family out to eat on payday."
+   }
+  ],
+  "tags": [
+   "decision",
+   "tendency"
+  ],
+  "notes": "A personal rule the speaker (or subject) decided on and keeps. Compare 〜ことになっている, a rule or plan set by others."
+ }
+]
