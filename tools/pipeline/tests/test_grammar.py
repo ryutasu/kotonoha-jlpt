@@ -23,6 +23,11 @@ class OpenJLPTTest(unittest.TestCase):
         self.assertEqual(g["connection"], "名詞＋ではありません／な形容詞＋ではありません／名詞＋じゃない／な形容詞＋じゃない")
         self.assertEqual(self.grammar[0]["pattern"], "〜に（時間）")  # English note in the pattern translated
 
+    def test_homographs_in_one_source_get_sense_suffix(self):
+        # 〜に（time） shares に with the untranslated 〜に（destination）: both upstream entries count
+        self.assertEqual(self.grammar[0]["merge_key"], "に#ni-time")
+        self.assertEqual(self.grammar[1]["merge_key"], "ではありません")  # unique: no suffix
+
     def test_examples_keep_ruby_and_get_zh(self):
         e = [x for x in self.examples if x["grammar_key"] == "ni-time"]
         self.assertEqual([x["ord"] for x in e], [1, 2, 3])

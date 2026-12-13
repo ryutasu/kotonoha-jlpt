@@ -1,6 +1,7 @@
 """OpenJLPT grammar points (CC BY-SA 4.0) + our Traditional Chinese translation table -> grammar rows."""
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 from . import markup
@@ -36,9 +37,12 @@ def _translations(path: Path) -> dict[tuple[str, str], tuple[str, str]]:
 def parse(files: list[Path], translations: Path = TRANSLATIONS) -> tuple[list[dict], list[dict]]:
     """Entries with a translation become grammar rows; untranslated entries are left out, a half-done one fails."""
     tr = _translations(translations)
+    levels = [json.loads(Path(f).read_text(encoding="utf-8")) for f in files]
+    # §4.8.1: homographs within this source get "#<upstream id>"; counted over every upstream entry, translated or not
+    shared = Counter(markup.grammar_merge_key(g["pattern"])[0] for entries in levels for g in entries)
     grammar, examples = [], []
-    for f in files:
-        for order, g in enumerate(json.loads(Path(f).read_text(encoding="utf-8"))):
+    for entries in levels:
+        for order, g in enumerate(entries):
             gid = g["id"]
             if not any(k[0] == gid for k in tr):
                 continue
@@ -52,6 +56,7 @@ def parse(files: list[Path], translations: Path = TRANSLATIONS) -> tuple[list[di
                     raise ValueError(f"{translations}: {gid} {field} 缺翻譯或上游英文已改，請（重新）翻譯：{en}")
             zh = {field: tr[(gid, field)][1] for field in need}
             key, forms = markup.grammar_merge_key(g["pattern"])
+            key += f"#{gid}" if shared[key] > 1 else ""
             grammar.append(dict(
                 grammar_key=gid, merge_key=key, source_id=SOURCE_ID, level=int(g["level"][1]),
                 pattern=zh.get("pattern", g["pattern"]), meaning_zh=zh["meaning"],

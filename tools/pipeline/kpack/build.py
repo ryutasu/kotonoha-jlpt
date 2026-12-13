@@ -249,7 +249,7 @@ def _grammar_report(q, rnd) -> list[str]:
     hits = fixes.term_hits([{"meaning_zh": r[3]} for r in rows], [{"zh": z} for (z,) in q("SELECT zh FROM grammar_example")])
     cell = lambda s: (s or "").replace("|", "｜")  # noqa: E731
     lines = ["\n## 文法\n", f"- 條數：{dict(per_level)}（分級依常見教材共識，非官方）",
-             f"- 共用 merge_key 的句型組（同形不同義，APP 顯示成一張卡多個義項）：{len(shared)}"
+             f"- 共用 merge_key 的句型組（同來源的同形句型已加義項後綴，跨來源才會共用）：{len(shared)}"
              + (f"，{'；'.join(f'{k}＝{v}' for k, v in shared)}" if shared else ""),
              f"- 大陸用語檢查清單命中：{hits or '無'}",
              "\n### 文法抽樣（20 條）\n", "| 級 | 句型 | 意思 | 接續 | 解說 | 例句 | 翻譯 |", "|---|---|---|---|---|---|---|"]

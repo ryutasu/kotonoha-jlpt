@@ -411,6 +411,7 @@ class SchemaMinor1Test(unittest.TestCase):
             self.assertIn("grammar.merge_key", errors)
             self.assertIn("〜ことになる", errors)
             self.assertNotIn("'ことにする'", errors)
+            self.assertEqual(markup.grammar_merge_key("に#ni-time"), ("に#ni-time", []))  # §4.8.1 sense suffix passes
 
     def test_minor_0_pack_without_new_tables_still_validates(self):
         with tempfile.TemporaryDirectory() as d:

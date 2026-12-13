@@ -58,5 +58,34 @@
    "negation"
   ],
   "notes": "じゃありません and じゃないです are more conversational polite forms. Past: ではありませんでした / じゃなかった. い-adjectives use 〜くない instead."
+ },
+ {
+  "id": "ni-destination",
+  "pattern": "〜に（destination）",
+  "romaji": "ni (destination)",
+  "level": "N5",
+  "meaning": "to; into (the destination of movement)",
+  "formation": "Noun + に + 行く / 来る / 帰る",
+  "examples": [
+   {
+    "ja": "毎日バスで学校に行きます。",
+    "furigana": "{毎日|まいにち}バスで{学校|がっこう}に{行|い}きます。",
+    "en": "I go to school by bus every day."
+   },
+   {
+    "ja": "夜10時に家に帰りました。",
+    "furigana": "{夜|よる}10{時|じ}に{家|いえ}に{帰|かえ}りました。",
+    "en": "I got home at 10 p.m."
+   },
+   {
+    "ja": "来月、姉が日本に来ます。",
+    "furigana": "{来月|らいげつ}、{姉|あね}が{日本|にほん}に{来|き}ます。",
+    "en": "My older sister is coming to Japan next month."
+   }
+  ],
+  "tags": [
+   "particle"
+  ],
+  "notes": "Close in meaning to へ. に puts the focus on the arrival point, へ on the direction."
  }
 ]
