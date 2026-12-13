@@ -42,6 +42,11 @@ with pack.create("my.kpack", pack_id="personal-books", pack_version="1.0.0", kin
 
 完成後跑 `python -m kpack validate my.kpack`。
 
+## 音檔包
+
+1. Actions → `audio-build` → Run workflow：10 個 job 分別合成單字與各級例句（VOICEVOX:四国めたん），逾時中斷的 job 重跑時從快取續跑；`assemble` 產出 artifact `audio-packs` 與每包報告。
+2. 報告中「缺 0 段」且驗證通過後，Actions → `audio-publish` → 填入該次 `audio-build` 的執行 ID → Run workflow，建立 Release `audio-v<[audio].version>`。
+
 ## 繁中用語修正
 
 - `fixes/zh_tw.tsv`：人工確認過的台灣用語修正（指定列、原文片段→改為）。原文片段在來源更新後對不上時建置會失敗，避免誤改。

@@ -93,6 +93,33 @@ class AudioBuildTest(unittest.TestCase):
             self.assertIn(FALLBACK, report)  # engine-fallback words listed for a human to check
             self.assertIn("VOICEVOX:四国めたん", report)
 
+    def test_release_lists_every_pack_and_refuses_missing_clips(self):
+        with tempfile.TemporaryDirectory() as d:
+            dist = Path(d) / "dist"
+            dist.mkdir()
+
+            def assemble(kind, name):
+                clips = Path(d) / kind
+                audio.synthesize(audio.targets(self.pack, kind, self.level), FakeVoice, clips, encode=fake_encode)
+                out = dist / name
+                out.with_suffix(".md").write_text(audio.assemble(self.pack, kind, [(self.level, clips)], out, "1.0.0"),
+                                                  encoding="utf-8")
+                return out
+
+            ex = assemble("examples", f"kotonoha-audio-examples-n{self.level}.kpack")
+            manifest, notes = audio.release(dist, "1.0.0")
+            self.assertEqual((manifest["version"], manifest["base_pack_version"]), ("1.0.0", "1.1.0"))
+            f, = manifest["files"]
+            n = len(audio.targets(self.pack, "examples", self.level))
+            self.assertEqual((f["file"], f["media"], f["size"]), (ex.name, n, ex.stat().st_size))
+            self.assertEqual(len(f["sha256"]), 64)
+            for text in (ex.name, "VOICEVOX:四国めたん", "0.2.0", f"{n:,}"):
+                self.assertIn(text, notes)
+
+            assemble("words", "kotonoha-audio-words.kpack")  # one clip failed
+            with self.assertRaisesRegex(ValueError, "kotonoha-audio-words"):
+                audio.release(dist, "1.0.0")
+
 
 if __name__ == "__main__":
     unittest.main()

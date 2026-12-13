@@ -1,0 +1,48 @@
+name: audio-publish
+
+# Publishes the audio packs of a finished audio-build run as Release audio-v<[audio].version>.
+# Run it from the Actions tab with that run's ID. Refuses when any pack lacks clips or the tag already exists.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "audio-build 的執行 ID（Actions 網址 /actions/runs/ 後面的數字）"
+        required: true
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    defaults:
+      run:
+        working-directory: tools/pipeline
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: audio-packs
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: tools/pipeline/dist
+      - name: Check packs and write manifest and notes
+        run: |
+          version=$(python -c "import tomllib; print(tomllib.load(open('sources.toml','rb'))['audio']['version'])")
+          echo "version=$version" >> "$GITHUB_ENV"
+          python -m kpack validate dist/*.kpack
+          python -m kpack audio-release --dist dist --version "$version" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Release audio-v${{ env.version }} (only when the tag does not exist yet)
+        run: |
+          if gh release view "audio-v$version" >/dev/null 2>&1; then
+            echo "audio-v$version 已發佈，版本號沒變就不重發。"
+            exit 0
+          fi
+          gh release create "audio-v$version" dist/*.kpack dist/*-LICENSES.md dist/audio-manifest.json \
+            --target "$GITHUB_SHA" --latest=false --title "音檔包 v$version（VOICEVOX:四国めたん）" --notes-file dist/notes.md

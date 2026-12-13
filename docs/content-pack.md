@@ -165,6 +165,7 @@ APP 可直接用 Android `PathParser` 繪出並做筆順動畫。
 - 音訊：Ogg Opus 單聲道 24 kbps，`mime='audio/ogg'`；聲音為 VOICEVOX:四国めたん，APP 須在授權頁顯示署名「VOICEVOX:四国めたん」。
 - `media_key` 直接指向公開包的資料列：`vocab:<vocab_key>`、`vocab_example:<vocab_key>#<ord>`。公開包的 `audio_media_key` 維持 NULL，APP 依這個規則到已安裝的音檔包找，找不到就用 TTS。
 - `pack_meta.base_pack_version`：朗讀所依據的公開包版本。公開包更新後，只有文字改了的段落需要重新生成。
+- 發佈：Actions 的 `audio-build` 生成並組裝音檔包（成品為 artifact `audio-packs`），再以該次執行 ID 手動執行 `audio-publish`。任一包缺段時不發佈；`audio-vX.Y.Z` 已存在時不重發。Release 附件為各音檔包、各包的 `-LICENSES.md` 與 `audio-manifest.json`（版本、對應公開包版本，以及每個檔案的段數、大小與 SHA-256）。
 
 ### 4.8 預留表（v1 先定案，公開包 v1 為空表；個人包、之後的文法與模考使用）
 

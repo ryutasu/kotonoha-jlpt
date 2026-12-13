@@ -35,6 +35,9 @@ def main() -> int:
     m.add_argument("--version", required=True)
     m.add_argument("--build-id")
     m.add_argument("--voice-version", help="例 VOICEVOX CORE 0.17.1 / 0.vvm")
+    r = sub.add_parser("audio-release", help="檢查音檔包沒有缺段，寫出 audio-manifest.json 與 Release 說明 notes.md")
+    r.add_argument("--dist", type=Path, required=True, help="audio-assemble 的輸出資料夾")
+    r.add_argument("--version", required=True)
     v = sub.add_parser("validate", help="依 docs/content-pack.md §5 驗證 .kpack")
     v.add_argument("files", nargs="+", type=Path)
     args = ap.parse_args()
@@ -57,6 +60,15 @@ def main() -> int:
         args.out.with_suffix(".md").write_text(report, encoding="utf-8")
         print(report)
         return 0 if "驗證：通過" in report else 1
+
+    if args.cmd == "audio-release":
+        import json
+        from . import audio
+        manifest, notes = audio.release(args.dist, args.version)
+        (args.dist / "audio-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+        (args.dist / "notes.md").write_text(notes, encoding="utf-8")
+        print(notes)
+        return 0
 
     if args.cmd == "validate":
         failed = False
