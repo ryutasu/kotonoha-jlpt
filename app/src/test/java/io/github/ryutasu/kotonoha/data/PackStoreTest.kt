@@ -63,6 +63,33 @@ class PackStoreTest {
         assertEquals(null, store.media("vocab:missing"))
     }
 
+    @Test
+    fun kanjiPageDataComesFromAllPacks() = runTest {
+        val store = PackStore(context)
+        val words = listOf(arrayOf<Any?>("p1", "本|ほん", 5, 1.0, "本", "ほん", "書"), arrayOf<Any?>("p2", "日本|にほん", 5, 2.0, "日本", "にほん", "日本"), arrayOf<Any?>("p3", "本質|ほんしつ", 2, 1.0, "本質", "ほんしつ", null))
+        store.import(TestPacks.build(context, "kotonoha-public", "public", words, kanji = true).inputStream())
+        store.import(TestPacks.build(context, "personal-books", "personal", listOf(arrayOf("b1", "本|ほん", 3, 1.0, "本", "ほん", null)), kanji = true).inputStream())
+
+        val levels = store.kanjiLevels()
+        assertEquals(5, levels["本"])
+        assertEquals(listOf("本", "日", "質"), levels.keys.toList())
+        assertEquals(2, levels["質"])
+
+        val info = store.kanji("本")!!
+        assertEquals(listOf("ホン"), info.onReadings)
+        assertEquals(2, info.strokes.size)
+        assertEquals(null, store.kanji("謎"))
+
+        assertEquals(listOf("本", "日本", "本質"), store.wordsWithKanji("本").map { it.headword })
+        assertEquals("書", store.wordsWithKanji("本").first().meaningZh)
+        assertEquals(1, store.wordsWithKanji("本", limit = 1).size)
+
+        val m = store.kanjiMnemonics("本").single()
+        assertEquals("包 personal-books", m.packTitle)
+        assertEquals(listOf("木", "一"), m.components)
+        assertEquals("{日本|にほん}", m.examples.single().ruby)
+    }
+
     /** Runs against the real public pack when CI downloads it (KOTONOHA_TEST_PACK). */
     @Test
     fun importsRealPublicPack() = runTest {

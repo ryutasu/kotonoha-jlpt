@@ -28,6 +28,7 @@ object Icons {
     val Person = icon("person", "M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8Z", "M4 21a8 8 0 0 1 16 0")
     val Close = icon("close", "M18 6 6 18", "M6 6l12 12")
     val Back = icon("back", "m15 18-6-6 6-6")
+    val Play = icon("play", "m6 3 14 9-14 9V3z")
     val Speaker = icon("speaker", "M11 5 6 9H2v6h4l5 4V5z", "M15.5 8.5a5 5 0 0 1 0 7", "M19 5a10 10 0 0 1 0 14")
     val Check = icon("check", "M20 6 9 17l-5-5")
     val Book = icon("book", "M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20")

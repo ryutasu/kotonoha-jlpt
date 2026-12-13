@@ -33,6 +33,7 @@ object Kc {
     val ForgetBg = Color(0xFFFBF1EE)
     val ForgetLine = Color(0xFFE8C9C1)
     val Highlight = Color(0xFFFBE7A1)
+    val Grid = Color(0xFFE4D8C2)
 }
 
 private val provider = GoogleFont.Provider(

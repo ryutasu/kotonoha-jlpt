@@ -15,6 +15,7 @@ object TestPacks {
         redistributable: Int = 1,
         withOrigin: Boolean = true,
         media: Map<String, ByteArray> = emptyMap(),
+        kanji: Boolean = false,
     ): File {
         val f = File(context.cacheDir, "$id-${System.nanoTime()}.kpack")
         SQLiteDatabase.openOrCreateDatabase(f, null).use { db ->
@@ -45,6 +46,24 @@ object TestPacks {
                 )
             }
             db.execSQL("INSERT INTO vocab_example VALUES ('p1', 1, 'example', '本を読む', '<b>{本|ほん}</b>を{読|よ}む', '讀書', 's', NULL)")
+            if (kanji && kind == "public") {
+                db.execSQL(
+                    "CREATE TABLE kanji (literal TEXT PRIMARY KEY, source_id TEXT, grade INTEGER, stroke_count INTEGER, freq_rank INTEGER, " +
+                        "jlpt_old INTEGER, radical INTEGER, on_readings TEXT, kun_readings TEXT, nanori TEXT, meanings_en TEXT)",
+                )
+                db.execSQL("INSERT INTO kanji VALUES ('本', 's', 1, 5, 10, 4, 75, '[\"ホン\"]', '[\"もと\"]', '[]', '[\"book\",\"origin\"]')")
+                db.execSQL("CREATE TABLE kanji_strokes (literal TEXT PRIMARY KEY, source_id TEXT, viewbox TEXT, strokes TEXT)")
+                db.execSQL("INSERT INTO kanji_strokes VALUES ('本', 's', '0 0 109 109', '[{\"d\":\"M10,20L90,20\"},{\"d\":\"M54,5L54,100\"}]')")
+            }
+            if (kanji && kind == "personal") {
+                db.execSQL(
+                    "CREATE TABLE kanji_mnemonic (literal TEXT, source_id TEXT, level INTEGER, components TEXT, mnemonic_ja TEXT, " +
+                        "on_readings TEXT, kun_readings TEXT, glosses_ja TEXT, family TEXT, sort_key REAL, PRIMARY KEY (literal, source_id))",
+                )
+                db.execSQL("INSERT INTO kanji_mnemonic VALUES ('本', 's', 5, '[\"木\",\"一\"]', '{木|き}の根もと', '[\"ホン\"]', '[\"もと\"]', '[\"書物\"]', NULL, 1)")
+                db.execSQL("CREATE TABLE kanji_example (literal TEXT, source_id TEXT, ord INTEGER, ja TEXT, ruby TEXT, reading TEXT, PRIMARY KEY (literal, source_id, ord))")
+                db.execSQL("INSERT INTO kanji_example VALUES ('本', 's', 1, '日本', '{日本|にほん}', 'にほん')")
+            }
             if (media.isNotEmpty()) {
                 db.execSQL("CREATE TABLE media (media_key TEXT PRIMARY KEY, source_id TEXT NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL)")
                 media.forEach { (k, v) -> db.execSQL("INSERT INTO media VALUES (?, 's', 'audio/ogg', ?)", arrayOf(k, v)) }
