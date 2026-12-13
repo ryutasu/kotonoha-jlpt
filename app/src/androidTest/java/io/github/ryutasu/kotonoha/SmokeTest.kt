@@ -11,6 +11,7 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -64,6 +65,23 @@ class SmokeTest {
                     "jlpt_old INTEGER, radical INTEGER, on_readings TEXT, kun_readings TEXT, nanori TEXT, meanings_en TEXT)",
             )
             db.execSQL("INSERT INTO kanji VALUES ('天', 's', 1, 4, 512, 4, 37, '[\"テン\"]', '[\"あまつ\",\"あめ\",\"あま-\"]', '[]', '[\"heavens\",\"sky\",\"imperial\"]')")
+            db.execSQL(
+                "CREATE TABLE grammar (grammar_key TEXT PRIMARY KEY, merge_key TEXT NOT NULL, source_id TEXT NOT NULL, level INTEGER, " +
+                    "pattern TEXT NOT NULL, meaning_zh TEXT, connection TEXT, explanation_zh TEXT, note TEXT, sort_key REAL, " +
+                    "meaning_ja TEXT, forms TEXT, chapter TEXT)",
+            )
+            db.execSQL("CREATE TABLE grammar_example (grammar_key TEXT, ord INTEGER, ja TEXT, ruby TEXT, zh TEXT, source_id TEXT, audio_media_key TEXT)")
+            db.execSQL(
+                "INSERT INTO grammar VALUES ('g1', 'にもかかわらず', 's', 5, '〜にもかかわらず', '儘管⋯⋯卻⋯⋯；不顧⋯⋯', " +
+                    "'名詞／普通形 ＋ にもかかわらず', '語氣客觀，常見於書面與新聞；「のに」帶不滿或遺憾。', NULL, 1, NULL, '[\"にもかかわらず\"]', NULL)",
+            )
+            db.execSQL("INSERT INTO grammar VALUES ('g2', 'ばかりか', 's', 5, '〜ばかりか', '不僅⋯⋯而且', NULL, NULL, NULL, 2, NULL, NULL, NULL)")
+            db.execSQL("INSERT INTO grammar VALUES ('g3', 'に限って', 's', 5, '〜に{限|かぎ}って', '偏偏', NULL, NULL, NULL, 3, NULL, NULL, NULL)")
+            db.execSQL("INSERT INTO grammar VALUES ('g4', 'をはじめ', 's', 5, '〜をはじめ', '以⋯⋯為首', NULL, NULL, NULL, 4, NULL, NULL, NULL)")
+            db.execSQL(
+                "INSERT INTO grammar_example VALUES ('g1', 1, '雨にもかかわらず、試合は行われた。', " +
+                    "'{雨|あめ}<b>にもかかわらず</b>、{試合|しあい}は{行|おこな}われた。', '儘管下雨，比賽仍照常舉行。', 's', NULL)",
+            )
             db.execSQL("CREATE TABLE kanji_strokes (literal TEXT PRIMARY KEY, source_id TEXT, viewbox TEXT, strokes TEXT)")
             db.execSQL(
                 "INSERT INTO kanji_strokes VALUES ('天', 's', '0 0 109 109', '[{\"d\":\"M25,30L84,30\"},{\"d\":\"M15,55L94,55\"}," +
@@ -139,6 +157,24 @@ class SmokeTest {
             compose.onNodeWithText("漢字一覽").performScrollTo().performClick()
             compose.waitUntilAtLeastOneExists(hasText("N5 · 2 字"), 5_000)
             shot("4b-kanji-list")
+            compose.onNodeWithContentDescription("返回").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("今日任務"), 5_000)
+
+            compose.onAllNodesWithText("開始").onLast().performScrollTo().performClick()
+            compose.waitUntilAtLeastOneExists(hasText("練習　選出最適合的選項"), 5_000)
+            shot("4c-grammar-card")
+            compose.onNodeWithText("1　", substring = true).performScrollTo().performClick()
+            compose.waitUntilAtLeastOneExists(hasText("忘記"), 5_000)
+            shot("4d-grammar-answered")
+            compose.onNodeWithContentDescription("結束文法學習").performClick()
+            compose.waitUntilAtLeastOneExists(hasText("今日任務"), 5_000)
+
+            compose.onNodeWithText("文法一覽").performScrollTo().performClick()
+            compose.waitUntilAtLeastOneExists(hasText("N5 · 4 條"), 5_000)
+            shot("4e-grammar-list")
+            compose.onNodeWithContentDescription("〜ばかりか", useUnmergedTree = true).performClick()
+            compose.waitUntilAtLeastOneExists(hasText("不僅⋯⋯而且"), 5_000)
+            compose.onNodeWithContentDescription("返回").performClick()
             compose.onNodeWithContentDescription("返回").performClick()
             compose.waitUntilAtLeastOneExists(hasText("今日任務"), 5_000)
 

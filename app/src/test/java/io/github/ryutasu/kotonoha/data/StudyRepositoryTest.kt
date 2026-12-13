@@ -96,4 +96,27 @@ class StudyRepositoryTest {
             assertEquals(1, dao.allCards().size)
         }
     }
+
+    @Test
+    fun grammarStudiesSeparatelyFromWordsAndMergesPacks() = runTest {
+        packs.import(TestPacks.build(context, "kotonoha-public", "public", listOf(arrayOf("p1", "一|いち", 5, 1.0, "一", "いち", "一")), grammar = true).inputStream())
+        packs.import(TestPacks.build(context, "personal-books", "personal", emptyList(), grammar = true).inputStream())
+        settings.update { it.copy(levels = setOf(2), dailyNewGrammar = 1) }
+
+        val next = repo.next(itemType = GRAMMAR)!!
+        assertEquals(NextCard("にもかかわらず", isNew = true), next)
+        val card = repo.grammarCard(next.key)!!
+        assertEquals(listOf("kotonoha-public", "personal-books"), card.sections.map { it.packId })
+        assertEquals("儘管", card.primary.meaningZh)
+        assertEquals(null, card.sections[1].meaningZh)
+        assertEquals(4, packs.grammarOptions(2).distinctBy { it.mergeKey }.size)
+        assertEquals("〜にもかかわらず", packs.grammarPatterns()["にもかかわらず"])
+
+        repo.answer(next.key, Rating.Easy, 1000, GRAMMAR)
+        assertNull("daily new grammar is 1", repo.next(itemType = GRAMMAR))
+        assertTrue(dao.keys(VOCAB).isEmpty())
+
+        settings.update { it.copy(dailyNewGrammar = 0) }
+        assertNull(repo.next(itemType = GRAMMAR))
+    }
 }

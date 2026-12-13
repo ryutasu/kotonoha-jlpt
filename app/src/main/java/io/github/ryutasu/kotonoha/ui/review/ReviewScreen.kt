@@ -81,7 +81,7 @@ fun ReviewScreen(onClose: () -> Unit, onOpenKanji: (String) -> Unit, vm: ReviewV
             is ReviewUi.Showing -> {
                 CardFace(s, tts, canSpeak, onSpeak = vm::speak, onSpeakExample = vm::speakExample, onOpenKanji = onOpenKanji, onReveal = vm::reveal, modifier = Modifier.weight(1f))
                 Spacer(Modifier.height(16.dp))
-                if (s.revealed) RatingButtons(s.intervals, vm::answer)
+                if (s.revealed) RatingButtons(s.intervals, onAnswer = vm::answer)
                 else Button(
                     onClick = vm::reveal,
                     modifier = Modifier.fillMaxWidth().height(64.dp),
@@ -240,13 +240,18 @@ private fun SpeakButton(tts: TtsStatus, canSpeak: Boolean, onSpeak: () -> Unit) 
     }
 }
 
+/** Four FSRS ratings with their next intervals; [suggested] is the filled button. */
 @Composable
-private fun RatingButtons(intervals: Map<Rating, String>, onAnswer: (Rating) -> Unit) {
+internal fun RatingButtons(intervals: Map<Rating, String>, suggested: Rating = Rating.Good, onAnswer: (Rating) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        RatingButton("忘記", intervals[Rating.Again], Kc.ForgetBg, Kc.Forget, Kc.ForgetLine, Modifier.weight(1f)) { onAnswer(Rating.Again) }
-        RatingButton("困難", intervals[Rating.Hard], Kc.Card, Kc.Ink, Kc.Line, Modifier.weight(1f)) { onAnswer(Rating.Hard) }
-        RatingButton("記得", intervals[Rating.Good], Kc.Leaf, Color.White, null, Modifier.weight(1f)) { onAnswer(Rating.Good) }
-        RatingButton("簡單", intervals[Rating.Easy], Kc.Card, Kc.Ink, Kc.Line, Modifier.weight(1f)) { onAnswer(Rating.Easy) }
+        for ((rating, label) in listOf(Rating.Again to "忘記", Rating.Hard to "困難", Rating.Good to "記得", Rating.Easy to "簡單")) {
+            val (bg, fg, line) = when {
+                rating == suggested -> Triple(if (rating == Rating.Again) Kc.Forget else Kc.Leaf, Color.White, null)
+                rating == Rating.Again -> Triple(Kc.ForgetBg, Kc.Forget, Kc.ForgetLine)
+                else -> Triple(Kc.Card, Kc.Ink, Kc.Line)
+            }
+            RatingButton(label, intervals[rating], bg, fg, line, Modifier.weight(1f)) { onAnswer(rating) }
+        }
     }
 }
 

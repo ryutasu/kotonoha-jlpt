@@ -20,6 +20,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import android.net.Uri
 import io.github.ryutasu.kotonoha.ui.about.AboutScreen
+import io.github.ryutasu.kotonoha.ui.grammar.GrammarDetailScreen
+import io.github.ryutasu.kotonoha.ui.grammar.GrammarListScreen
+import io.github.ryutasu.kotonoha.ui.grammar.GrammarStudyScreen
 import io.github.ryutasu.kotonoha.ui.kanji.KanjiListScreen
 import io.github.ryutasu.kotonoha.ui.kanji.KanjiScreen
 import io.github.ryutasu.kotonoha.ui.components.Icons
@@ -81,6 +84,8 @@ fun KotonohaNavHost() {
                     onStartReview = { nav.navigate("review") },
                     onOpenLibrary = { nav.navigate("library") },
                     onOpenKanjiList = { nav.navigate("kanji-list") },
+                    onStartGrammar = { nav.navigate("grammar") },
+                    onOpenGrammarList = { nav.navigate("grammar-list") },
                 )
             }
             composable("review") { ReviewScreen(onClose = { nav.popBackStack() }, onOpenKanji = { nav.navigate("kanji/${Uri.encode(it)}") }) }
@@ -89,6 +94,11 @@ fun KotonohaNavHost() {
             composable("kanji-list") {
                 KanjiListScreen(onBack = { nav.popBackStack() }, onOpenKanji = { nav.navigate("kanji/${Uri.encode(it)}") })
             }
+            composable("grammar") { GrammarStudyScreen(onClose = { nav.popBackStack() }) }
+            composable("grammar-list") {
+                GrammarListScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate("grammar/${Uri.encode(it)}") })
+            }
+            composable("grammar/{key}") { GrammarDetailScreen(onBack = { nav.popBackStack() }) }
             composable("kanji/{literal}") { KanjiScreen(onBack = { nav.popBackStack() }) }
             composable("about") { AboutScreen(onBack = { nav.popBackStack() }) }
         }

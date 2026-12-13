@@ -143,6 +143,12 @@ fun SettingsScreen(onOpenAbout: () -> Unit, vm: SettingsViewModel = hiltViewMode
                 Text("${s.dailyNew} 個", fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 TextButton(onClick = { vm.update { it.copy(dailyNew = (it.dailyNew + 5).coerceAtMost(200)) } }) { Text("＋5", color = Kc.Leaf) }
             }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("每日新文法", fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                TextButton(onClick = { vm.update { it.copy(dailyNewGrammar = (it.dailyNewGrammar - 1).coerceAtLeast(0)) } }) { Text("－1", color = Kc.Leaf) }
+                Text(if (s.dailyNewGrammar == 0) "關閉" else "${s.dailyNewGrammar} 條", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                TextButton(onClick = { vm.update { it.copy(dailyNewGrammar = (it.dailyNewGrammar + 1).coerceAtMost(20)) } }) { Text("＋1", color = Kc.Leaf) }
+            }
         }
 
         Section("發音") {
