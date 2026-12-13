@@ -172,3 +172,14 @@ def test_scanned_pages_to_pack(tmp_path):
     assert db.execute("SELECT kind, ja, ruby FROM vocab_example WHERE vocab_key = 's:v:見る|みる' ORDER BY ord"
                       ).fetchall() == [("example", "空を1見る。", "{空|そら}を1<b>{見|み}</b>る。"),
                                        ("antonym", "隠す", "{隠す|かくす}"), ("related", "観る", "{観る|みる}")]
+
+
+def test_grammar_shorthand_expands_to_merge_key_and_forms():
+    from build_kpack import markup
+    cases = {"〜ないでは（ずには）おかない": ("ないではおかない", ["ずにはおかない"]),
+             "お / ご〜願う": ("お〜願う", ["ご〜願う"]),
+             "～からには / ～以上": ("からには", ["以上"]),
+             "～ことになる（～ことにはならない）": ("ことになる", []),
+             "〜ばかりか": ("ばかりか", [])}
+    for pattern, want in cases.items():
+        assert markup.grammar_merge_key(ichisatsu.expand_variants(pattern)) == want, pattern
