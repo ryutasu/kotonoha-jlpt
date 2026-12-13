@@ -58,3 +58,20 @@ data class PackManifest(
     val size: Long,
     val sha256: String,
 )
+
+/** audio-manifest.json on the audio release: one entry per audio pack, all sharing [version]. */
+@Serializable
+data class AudioManifest(val version: String, val files: List<AudioFile>) {
+    /** The vocabulary pack plus the example packs of the levels being studied (5 = N5). */
+    fun defaults(levels: Set<Int>): List<AudioFile> =
+        files.filter { it.level == null || it.level in levels }
+}
+
+@Serializable
+data class AudioFile(val file: String, val title: String, val media: Int = 0, val size: Long, val sha256: String) {
+    /** The pack_id inside the file, which is its file name without the extension. */
+    val packId: String get() = file.removeSuffix(".kpack")
+
+    /** JLPT level of an example pack (…-examples-n3 → 3); null for the vocabulary pack. */
+    val level: Int? get() = Regex("""-n(\d)$""").find(packId)?.groupValues?.get(1)?.toInt()
+}
