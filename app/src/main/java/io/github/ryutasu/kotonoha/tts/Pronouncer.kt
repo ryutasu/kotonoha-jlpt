@@ -40,6 +40,15 @@ class Pronouncer @Inject constructor(private val tts: JapaneseTts, private val s
     fun speak(vocabKey: String, example: VocabExample) =
         play(listOf("vocab_example:$vocabKey#${example.ord}"), fallback = example.ja)
 
+    /** A listening item: the recording from an audio pack, otherwise the script read turn by turn with TTS. */
+    fun speakScript(mediaKeys: List<String>, turns: List<String>) {
+        scope.launch {
+            stop()
+            val clip = mediaKeys.firstNotNullOfOrNull { store.media(it) }
+            if (clip == null || !playClip(clip)) tts.speakTurns(turns)
+        }
+    }
+
     private fun play(keys: List<String>, fallback: String) {
         scope.launch {
             stop()
@@ -63,7 +72,7 @@ class Pronouncer @Inject constructor(private val tts: JapaneseTts, private val s
         }
     }
 
-    private fun stop() {
+    fun stop() {
         player?.release()
         player = null
         tts.stop()

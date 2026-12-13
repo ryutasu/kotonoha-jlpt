@@ -222,6 +222,8 @@ APP 可直接用 Android `PathParser` 繪出並做筆順動畫。
 | `audio_media_key` | TEXT? | |
 | `explanation_ja` | TEXT? | 日文解說（minor 1） |
 
+`question_key` 必須跨重建穩定：APP 以 `(pack_id, question_key)` 記錄作答，同一題在重新產生內容包後若換了 key，使用者的作答紀錄就對不上。產生工具改版時不可改動既有題目的 key 規則；`passage_key` 同理。
+
 ### 4.9 漢字記憶法（minor 1，個人包用）
 
 **`kanji_mnemonic`**：一個來源對一個漢字的記憶法與讀音整理。PK `(literal, source_id)`。

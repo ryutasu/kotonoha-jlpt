@@ -1,6 +1,5 @@
 package io.github.ryutasu.kotonoha.ui.grammar
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -23,14 +21,12 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -53,7 +49,9 @@ import io.github.ryutasu.kotonoha.data.GRAMMAR
 import io.github.ryutasu.kotonoha.data.PackStore
 import io.github.ryutasu.kotonoha.data.SettingsRepository
 import io.github.ryutasu.kotonoha.data.StudyRepository
+import io.github.ryutasu.kotonoha.ui.components.ChoiceList
 import io.github.ryutasu.kotonoha.ui.components.Icons
+import io.github.ryutasu.kotonoha.ui.components.TopBar
 import io.github.ryutasu.kotonoha.ui.components.RubyText
 import io.github.ryutasu.kotonoha.ui.review.RatingButtons
 import io.github.ryutasu.kotonoha.ui.review.ReviewViewModel
@@ -185,23 +183,7 @@ private fun Quiz(q: Cloze, picked: Int?, onPick: (Int) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         RubyText(q.stem, fontSize = 16.sp)
-        q.choices.forEachIndexed { i, choice ->
-            val correct = picked != null && i == q.answer
-            val wrong = picked == i && i != q.answer
-            val border = when { correct -> BorderStroke(2.dp, Kc.Leaf); wrong -> BorderStroke(2.dp, Kc.Forget); else -> BorderStroke(1.dp, Kc.Line) }
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp))
-                    .background(when { correct -> Kc.LeafTint; wrong -> Kc.ForgetBg; else -> Kc.Card })
-                    .border(border, RoundedCornerShape(10.dp))
-                    .clickable(enabled = picked == null, role = Role.Button) { onPick(i) }
-                    .padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("${i + 1}　$choice", fontFamily = SerifJp, fontSize = 15.sp, modifier = Modifier.weight(1f))
-                if (correct) Text("正確", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Kc.LeafDark)
-                if (wrong) Text("不對", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Kc.Forget)
-            }
-        }
+        ChoiceList(q.choices, q.answer, picked, onPick)
         if (picked != null) {
             // Always show the full original sentence, so a question with more than one fitting answer still teaches the right one.
             HorizontalDivider(color = Kc.Divider)
@@ -313,15 +295,6 @@ fun GrammarDetailScreen(onBack: () -> Unit, vm: GrammarDetailViewModel = hiltVie
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TopBar(card?.level?.let { "文法 · N$it" } ?: "文法", onBack)
         card?.let { GrammarCardView(it) }
-    }
-}
-
-@Composable
-private fun TopBar(title: String, onBack: () -> Unit, closeLabel: String = "返回", trailing: @Composable () -> Unit = {}) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) { Icon(Icons.Back, contentDescription = closeLabel, tint = Kc.Ink) }
-        Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        trailing()
     }
 }
 

@@ -34,6 +34,15 @@ class JapaneseTts @Inject constructor(@ApplicationContext context: Context) : Te
         if (_status.value == TtsStatus.Ready) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, text)
     }
 
+    /** Reads [turns] one after another with a short silence between them, so a dialogue's speaker changes can be heard. */
+    fun speakTurns(turns: List<String>, pauseMillis: Long = 800) {
+        if (_status.value != TtsStatus.Ready) return
+        turns.forEachIndexed { i, t ->
+            if (i > 0) tts.playSilentUtterance(pauseMillis, TextToSpeech.QUEUE_ADD, "pause$i")
+            tts.speak(t, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, "turn$i")
+        }
+    }
+
     fun stop() {
         if (_status.value == TtsStatus.Ready) tts.stop()
     }

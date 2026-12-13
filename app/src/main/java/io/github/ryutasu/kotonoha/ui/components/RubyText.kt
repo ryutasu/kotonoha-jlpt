@@ -4,6 +4,9 @@ package io.github.ryutasu.kotonoha.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -16,18 +19,25 @@ import kotlin.math.roundToInt
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.ryutasu.kotonoha.core.pack.Ruby
 import io.github.ryutasu.kotonoha.ui.theme.Kc
 import io.github.ryutasu.kotonoha.ui.theme.SerifJp
 
 @Composable
-private fun RubyCell(ruby: String, text: String, fontSize: TextUnit, bold: Boolean, modifier: Modifier, overhangStart: Boolean, overhangEnd: Boolean) {
+private fun RubyCell(
+    ruby: String, text: String, fontSize: TextUnit, bold: Boolean, underline: Boolean, modifier: Modifier, overhangStart: Boolean, overhangEnd: Boolean,
+) {
     Layout(
         content = {
             Text(ruby, fontFamily = SerifJp, fontSize = fontSize * 0.5f, color = Kc.Muted, maxLines = 1, softWrap = false)
-            Text(text, fontFamily = SerifJp, fontSize = fontSize, fontWeight = if (bold) FontWeight.Bold else null, maxLines = 1, softWrap = false)
+            Text(
+                text, fontFamily = SerifJp, fontSize = fontSize, fontWeight = if (bold) FontWeight.Bold else null, maxLines = 1, softWrap = false,
+                textDecoration = if (underline) TextDecoration.Underline else null,
+            )
         },
         modifier = modifier,
     ) { (rubyM, baseM), _ ->
@@ -46,7 +56,7 @@ private fun RubyCell(ruby: String, text: String, fontSize: TextUnit, bold: Boole
     }
 }
 
-/** Renders `{漢字|かな}` furigana above the base text and `<b>` as a highlighter mark. */
+/** Renders `{漢字|かな}` furigana above the base text, `<b>` as a highlighter mark and `<u>` underlined. */
 @Composable
 fun RubyText(markup: String, modifier: Modifier = Modifier, fontSize: TextUnit = 16.sp) {
     val segments = remember(markup) { Ruby.parse(markup) }
@@ -61,16 +71,19 @@ fun RubyText(markup: String, modifier: Modifier = Modifier, fontSize: TextUnit =
             if (seg.ruby != null) {
                 // Ruby may hang over a neighbour that has no ruby of its own, so long readings don't space out the sentence.
                 val bare = { j: Int -> segments.getOrNull(j)?.let { it.ruby == null && it.text.isNotEmpty() } == true }
-                RubyCell(seg.ruby!!, seg.text, fontSize, seg.bold, mark, overhangStart = bare(i - 1), overhangEnd = bare(i + 1))
+                RubyCell(seg.ruby!!, seg.text, fontSize, seg.bold, seg.underline, mark, overhangStart = bare(i - 1), overhangEnd = bare(i + 1))
             } else {
                 // One item per character so long sentences wrap anywhere, as Japanese text should.
                 for (ch in seg.text) {
+                    // A full-width item can't share a row, so it ends the line (passages and scripts have line breaks).
+                    if (ch == '\n') { Spacer(Modifier.fillMaxWidth().height(4.dp)); continue }
                     Text(
                         ch.toString(),
                         modifier = mark,
                         fontFamily = SerifJp,
                         fontSize = fontSize,
                         fontWeight = if (seg.bold) FontWeight.Bold else null,
+                        textDecoration = if (seg.underline) TextDecoration.Underline else null,
                     )
                 }
             }
