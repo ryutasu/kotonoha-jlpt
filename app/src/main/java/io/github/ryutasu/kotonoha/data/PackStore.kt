@@ -38,10 +38,10 @@ data class KanjiInfo(
     val onReadings: List<String>,
     val kunReadings: List<String>,
     val meaningsEn: List<String>,
-    /** Traditional Chinese meanings (schema minor 4); empty when the pack has none yet. */
-    val meaningsZh: List<String> = emptyList(),
     /** SVG path data per stroke (KanjiVG, viewBox 0 0 109 109); empty when no pack has strokes for it. */
     val strokes: List<String>,
+    /** Traditional Chinese meanings (schema minor 4); empty when the pack has none yet. */
+    val meaningsZh: List<String> = emptyList(),
 )
 
 data class KanjiExample(val ruby: String, val reading: String?)
