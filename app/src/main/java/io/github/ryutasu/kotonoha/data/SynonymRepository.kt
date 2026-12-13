@@ -14,12 +14,12 @@ import kotlinx.coroutines.SupervisorJob
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Synonym notes of all installed packs, linked to the installed words; reloaded when packs change. */
+/** Synonym notes of all installed packs, linked to the installed words; reloaded when packs change. A malformed pack hides the notes rather than crashing the app-wide flow. */
 @Singleton
 class SynonymRepository @Inject constructor(store: PackStore) {
     @OptIn(ExperimentalCoroutinesApi::class)
     val entries: Flow<List<SynonymEntry>> = store.packs
-        .mapLatest { Synonyms.resolve(store.synonymNotes(), store.wordRefs()) }
+        .mapLatest { runCatching { Synonyms.resolve(store.synonymNotes(), store.wordRefs()) }.getOrDefault(emptyList()) }
         .shareIn(CoroutineScope(SupervisorJob() + Dispatchers.Default), SharingStarted.Lazily, replay = 1)
 
     suspend fun forWord(mergeKey: String): List<SynonymEntry> = entries.first().filter { it.contains(mergeKey) }
